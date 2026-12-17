@@ -1057,15 +1057,13 @@ Nová skupina
 </sc-for>
 </nav>
 
-<sc-if value="{{fabMenu}}" hint-placeholder-val="{{ false }}">
-<div onClick="{{closeFab}}" style="position: absolute; inset: 0; z-index: 8; background: rgba(10,8,7,0.5)"></div>
-<div data-fabmenu="1" style="position: absolute; left: 0; right: 0; bottom: 76px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 10px">
-<button onClick="{{fabScan}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 13v4"></path></svg>Naskenovať QR kód</button>
-<button onClick="{{fabManual}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg>Zapísať ručne</button>
+<div onClick="{{closeFab}}" style="position: absolute; inset: 0; z-index: 8; background: rgba(10,8,7,0.5); {{fab.overlay}}"></div>
+<div data-fabmenu="1" style="pointer-events: none; position: absolute; left: 0; right: 0; bottom: 76px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<button onClick="{{fabScan}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); {{fab.b1}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 13v4"></path></svg>Naskenovať QR kód</button>
+<button onClick="{{fabManual}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); {{fab.b2}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg>Zapísať ručne</button>
 </div>
-</sc-if>
 <button onClick="{{openAdd}}" aria-label="Pridať platbu alebo naskenovať bloček" aria-expanded="{{fabMenu}}" style="position: absolute; left: 50%; margin-left: -31px; bottom: 3px; z-index: 9; width: 62px; height: 62px; border-radius: 31px; border: 1px solid rgba(255,220,200,0.28); background: linear-gradient(135deg, rgba(239,164,127,0.82), rgba(224,104,62,0.82)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 1; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 3px 12px rgba(224, 104, 62, 0.3); display: flex; align-items: center; justify-content: center">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="{{fabIcon}}"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.3" style="{{fab.icon}}" stroke-linecap="round" aria-hidden="true"><path d="{{fabIcon}}"/></svg>
 </button>
 </sc-if>
 </div>
@@ -2866,7 +2864,15 @@ class Component extends DCLogic {
       addGroup: () => this.setState({ extra: s.extra + 1, acc: 'g' + (s.extra + 1) }),
       openAdd: () => this.setState({ fabMenu: !s.fabMenu }),
       fabMenu: !!s.fabMenu,
-      fabIcon: s.fabMenu ? 'M6 6l12 12M18 6L6 18' : 'M12 5v14M5 12h14',
+      fabIcon: 'M12 5v14M5 12h14', fab: (() => {
+        const on = !!s.fabMenu, ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const btn = (dOpen, dClose) => 'pointer-events: ' + (on ? 'auto' : 'none') + '; opacity: ' + (on ? 1 : 0) + '; transform: ' + (on ? 'none' : 'translateY(22px) scale(0.9)') + '; transition: opacity 0.22s ease ' + (on ? dOpen : dClose) + 'ms, transform 0.32s ' + ease + ' ' + (on ? dOpen : dClose) + 'ms;';
+        return {
+          overlay: 'opacity: ' + (on ? 1 : 0) + '; pointer-events: ' + (on ? 'auto' : 'none') + '; transition: opacity 0.25s ease;',
+          b1: btn(60, 0), b2: btn(0, 40),
+          icon: 'transform: rotate(' + (on ? 135 : 0) + 'deg); transition: transform 0.35s ' + ease + ';'
+        };
+      })(),
       closeFab: () => this.setState({ fabMenu: false }),
       fabScan: () => { if (LIVE && this.photoInput) { this.setState({ fabMenu: false, prevTab: tab }); this.photoInput.value = ''; this.photoInput.click(); } else this.setState({ fabMenu: false, tab: 'scan', prevTab: tab }); },
       photoInputRef: (el) => { this.photoInput = el; },
