@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.3.8
+ * Version:           1.3.9
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.3.8' );
+define( 'EMONEY_VERSION', '1.3.9' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -279,6 +279,7 @@ function emoney_output_app() {
 html,body{margin:0;height:100%;background:#111111;overscroll-behavior:none;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 #blocky-root{position:fixed;inset:0;box-sizing:border-box;padding-top:max(0px,calc(env(safe-area-inset-top,0px) - 34px));background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111111 100%)}
 #blocky-root>div{height:100%}
+@media (display-mode: standalone){#blocky-root{bottom:auto;height:calc(100vh + env(safe-area-inset-top,0px))}}
 /* celá obrazovka iPhonu: tlačidlo + a jeho menu nad indikátorom domovskej obrazovky */
 [aria-label="Pridať platbu alebo naskenovať bloček"],[data-fabmenu]{margin-bottom:env(safe-area-inset-bottom,0px)}
 input,textarea,select{font-size:16px}
@@ -289,7 +290,7 @@ input,textarea,select{font-size:16px}
 <div id="blocky-root"></div>
 <script>
 /* iOS appka z plochy: výška okna nezahŕňa pruh s hodinami, preto by dole ostal pás – výšku dorovnáme na celú obrazovku */
-(function(){var r=document.getElementById('blocky-root');function fit(){var a=screen.width,b=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),h=window.innerHeight;r.style.bottom='auto';r.style.height=(navigator.standalone&&full>h&&full-h<80?full:h)+'px';}fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300);});})();
+(function(){var r=document.getElementById('blocky-root');function fit(){var sa=navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));if(!sa)return;var a=screen.width,b=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),h=window.innerHeight;r.style.bottom='auto';r.style.height=Math.max(h,full)+'px';}fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300);});})();
 </script>
 <noscript>Appka eMoney potrebuje zapnutý JavaScript.</noscript>
 <script src="<?php echo esc_url( EMONEY_URL . 'assets/app.js?ver=' . rawurlencode( $ver ) ); ?>"></script>
