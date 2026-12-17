@@ -627,6 +627,7 @@ Upraviť widgety
 <svg style="position: relative" width="200" height="200" viewBox="0 0 210 210" fill="none" stroke="#F5D3BC" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 50V16a12 12 0 0 1 12-12h34M160 4h34a12 12 0 0 1 12 12v34M206 160v34a12 12 0 0 1-12 12h-34M50 206H16a12 12 0 0 1-12-12v-34"/></svg>
 <div style="position: absolute; left: 12px; right: 12px; bottom: 16px; text-align: center; font-size: 14px; color: #F3EFEB; text-shadow: 0 1px 4px rgba(0,0,0,0.8)">{{scanMsg}}</div>
 </div>
+<sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px"><button onClick="{{takePhoto}}" style="flex: 1; height: 54px; border: 0; border-radius: 27px; background: linear-gradient(90deg, {{accent}}, #F0B48E); color: #1B1715; font-size: 16px; font-weight: 600">Odfotiť QR kód</button><button onClick="{{startLive}}" style="height: 54px; padding: 0 18px; border: 1px solid rgba(255,255,255,0.18); border-radius: 27px; background: rgba(255,255,255,0.06); color: #F3EFEB; font-size: 15px; font-weight: 500">Kamera naživo</button></div></sc-if>
 <sc-if value="{{notLive}}" hint-placeholder-val="{{ true }}"><button onClick="{{scan}}" style="height: 54px; border: 0; border-radius: 27px; background: linear-gradient(90deg, {{accent}}, #F0B48E); color: #1B1715; font-size: 16px; font-weight: 600">Simulovať sken bločku</button></sc-if>
 <div style="border-radius: 24px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 18px; display: flex; flex-direction: column; gap: 10px">
 <label for="kod" style="font-size: 14px; font-weight: 500">Alebo zadaj kód dokladu ručne</label>
@@ -967,6 +968,7 @@ Nová skupina
 </sc-if>
 
 </main>
+<input type="file" accept="image/*" capture="environment" ref="{{photoInputRef}}" onChange="{{onScanPhoto}}" aria-hidden="true" tabindex="-1" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; top: -10px">
 <sc-if value="{{d.isDraft}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 40px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -1156,6 +1158,29 @@ class Component extends DCLogic {
       tick();
     }).catch(() => { this.scanOn = false; this.setState({ scanMsg: 'Prístup ku kamere bol zamietnutý. Zadaj kód dokladu ručne.' }); });
   }
+  // sken cez fotoaparát iPhonu (bez opakovaného povoľovania kamery): odfotí sa QR kód a prečíta sa z fotky
+  scanPhoto(file) {
+    if (!file) return;
+    this.setState({ tab: 'scan', scanMsg: 'Hľadám QR kód na fotke…' });
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let code = null;
+      const tryAt = (max) => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const W = Math.round(img.width * k), H = Math.round(img.height * k);
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+        const q = window.jsQR && window.jsQR(cx.getImageData(0, 0, W, H).data, W, H, { inversionAttempts: 'attemptBoth' });
+        return q && q.data ? q.data : null;
+      };
+      for (const m of [1000, 1600, 2400, 700]) { code = tryAt(m); if (code) break; }
+      URL.revokeObjectURL(url);
+      if (code) this.loadReceipt(code);
+      else this.setState({ scanMsg: 'QR kód sa na fotke nenašiel. Odfoť ho zblízka a ostro, alebo zadaj kód ručne.' });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); this.setState({ scanMsg: 'Fotku sa nepodarilo otvoriť.' }); };
+    img.src = url;
+  }
   stopScan() {
     this.scanOn = false;
     cancelAnimationFrame(this.scanRaf);
@@ -1186,7 +1211,7 @@ class Component extends DCLogic {
     const st = this.state;
     if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
     if (LIVE && prevState && PERSIST_KEYS.some((k) => prevState[k] !== st[k])) this.queueSave();
-    if (LIVE && prevState && prevState.tab !== st.tab) { if (st.tab === 'scan') this.startScan(); else if (prevState.tab === 'scan') this.stopScan(); }
+    if (LIVE && prevState && prevState.tab !== st.tab && prevState.tab === 'scan') this.stopScan();
     // kategórie, agenti a priradenia sa pamätajú v prehliadači
     if (prevState && ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay'].some((k) => prevState[k] !== st[k])) {
       try { window.localStorage.setItem('blocky-data-v1', JSON.stringify({ catTree: st.catTree, agents: st.agents, subCat: st.subCat, cat: st.cat, itemCat: st.itemCat, rcptAgent: st.rcptAgent, rcptNote: st.rcptNote, rcptType: st.rcptType, rcptTo: st.rcptTo, itemEdit: st.itemEdit, userRcpts: st.userRcpts, pay: st.pay })); } catch (e) {}
@@ -2718,7 +2743,11 @@ class Component extends DCLogic {
       fabMenu: !!s.fabMenu,
       fabIcon: s.fabMenu ? 'M6 6l12 12M18 6L6 18' : 'M12 5v14M5 12h14',
       closeFab: () => this.setState({ fabMenu: false }),
-      fabScan: () => this.setState({ fabMenu: false, tab: 'scan', prevTab: tab }),
+      fabScan: () => { if (LIVE && this.photoInput) { this.setState({ fabMenu: false, prevTab: tab }); this.photoInput.value = ''; this.photoInput.click(); } else this.setState({ fabMenu: false, tab: 'scan', prevTab: tab }); },
+      photoInputRef: (el) => { this.photoInput = el; },
+      onScanPhoto: (e) => this.scanPhoto(e.target.files && e.target.files[0]),
+      takePhoto: () => { if (this.photoInput) { this.stopScan(); this.photoInput.value = ''; this.photoInput.click(); } },
+      startLive: () => this.startScan(),
       fabManual: () => {
         const id = 'u' + Date.now().toString(36), now = new Date();
         const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -2732,7 +2761,7 @@ class Component extends DCLogic {
       scan: () => this.setState({ scanned: true, tab: 'detail', sel: 'r0', openItem: null, backTo: 'home' }),
       isLive: LIVE, notLive: !LIVE,
       scanVideoRef: (el) => { this.scanVideo = el; },
-      scanMsg: s.scanMsg || 'Namier kameru na QR kód bločku',
+      scanMsg: s.scanMsg || (LIVE ? 'Odfoť QR kód bločku alebo zapni kameru' : 'Namier kameru na QR kód bločku'),
       scanCode: s.scanCode || '',
       onScanCode: (e) => this.setState({ scanCode: e.target.value }),
       loadCode: () => this.loadReceipt(s.scanCode),
