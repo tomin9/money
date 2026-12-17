@@ -298,7 +298,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </section>
 </sc-if>
 
-<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{homeLike}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{noCal}}" hint-placeholder-val="{{ true }}">
 <div style="height: 32px; order: -100"></div>
 </sc-if>
@@ -1036,7 +1036,7 @@ Nová skupina
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 </button>
 </sc-if>
-<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{homeLike}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; top: 40px; left: 16px; right: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; pointer-events: none">
 <button onClick="{{openProfile}}" aria-label="Profil" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #F3EFEB; font-size: 16px; font-weight: 600; letter-spacing: 0.3px">{{profInitials}}</button>
 <button onClick="{{openSearch}}" aria-label="Hľadať" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center">
@@ -1145,7 +1145,7 @@ class Component extends DCLogic {
   paintHome() {
     const main = this.mainEl; if (!main) return;
     const band = main.querySelector('[data-band]');
-    const on = band && this.state.tab === 'home' && !this.state.calOn;
+    const on = band && ((this.state.tab === 'home' && !this.state.calOn) || this.state.tab === 'spend');
     const cut = on ? band.getBoundingClientRect().bottom : 0;
     for (const el of main.children) {
       if (el === band || el.tagName === 'INPUT') continue;
@@ -2815,9 +2815,9 @@ class Component extends DCLogic {
       ].map((b) => {
         const on = b.k === (tab === 'spend' || tab === 'settings' ? tab : tab === 'home' && s.calOn ? 'cal' : 'home');
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
-          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : { tab: b.k, fabMenu: false }) };
+          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false, calOn: false, sy: 0 } : { tab: b.k, fabMenu: false }) };
       }),
-      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'settings', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget',
+      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'settings', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget',
       goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'agents' || tab === 'accs' || tab === 'budget' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
@@ -2832,14 +2832,14 @@ class Component extends DCLogic {
       openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
       calPressed: s.calOn ? 'true' : 'false', calIconColor: s.calOn ? '#1B1715' : '#F3EFEB',
       calBtnFx: s.calOn ? 'background: linear-gradient(135deg, #F5D3BC, ' + accent + '); border-color: transparent; box-shadow: 0 6px 20px rgba(224,104,62,0.45)' : '',
-      showWidgetsBtn: !s.calOn,
-      noCal: !s.calOn, mainOverflow: s.calOn && tab === 'home' ? 'hidden' : 'auto', mainPadB: s.calOn && tab === 'home' ? '0' : '120px', stripMargin: s.calOn ? '-54px -16px 0' : '-40px -16px 0',
+      showWidgetsBtn: !s.calOn && tab === 'home',
+      noCal: !s.calOn && tab !== 'spend', mainOverflow: s.calOn && tab === 'home' ? 'hidden' : 'auto', mainPadB: s.calOn && tab === 'home' ? '0' : '120px', stripMargin: s.calOn || tab === 'spend' ? '-54px -16px 0' : '-40px -16px 0',
       carousel: carousel, hBalFmt: hBalFmt, hName: hName,
       swipe: swipe,
       sumFx: 'filter: blur(' + Math.min(s.sy / 12, 10).toFixed(1) + 'px); opacity: ' + Math.max(0, 1 - s.sy / 140).toFixed(2) + ';',
       stripBg: 'transparent',
       stripBlur: 'none',
-      stickTop: s.calOn && s.tab === 'home' ? '-54px' : '-157px',
+      stickTop: (s.calOn && s.tab === 'home') || s.tab === 'spend' ? '-54px' : '-157px',
       mainRef: (el) => { this.mainEl = el; },
       mainScroll: (e) => {
         if (e.target !== e.currentTarget) return;
@@ -2854,7 +2854,7 @@ class Component extends DCLogic {
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
       toggleSpend: () => this.setState({ tab: 'spend', chartSel: null }),
-      w: s.calOn ? { balance: true } : s.widgets, ord: ord, assetsSegs: assetsSegs, incexp: incexp, assetsRing: assetsRing, goals: goals, widgetList: widgetList,
+      w: (s.calOn && tab === 'home') || tab === 'spend' ? { balance: true } : s.widgets, homeLike: tab === 'home' || tab === 'spend', ord: ord, assetsSegs: assetsSegs, incexp: incexp, assetsRing: assetsRing, goals: goals, widgetList: widgetList,
       isWidgets: tab === 'widgets', openWidgets: () => this.setState({ tab: 'widgets' }),
       today: today, todayEmpty: today.length === 0, chips: chips,
       planned: planned, plannedEmpty: planned.length === 0, plannedSum: plannedSum,
