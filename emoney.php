@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.3.7
+ * Version:           1.3.8
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.3.7' );
+define( 'EMONEY_VERSION', '1.3.8' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -287,6 +287,10 @@ input,textarea,select{font-size:16px}
 </head>
 <body>
 <div id="blocky-root"></div>
+<script>
+/* iOS appka z plochy: výška okna nezahŕňa pruh s hodinami, preto by dole ostal pás – výšku dorovnáme na celú obrazovku */
+(function(){var r=document.getElementById('blocky-root');function fit(){var a=screen.width,b=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),h=window.innerHeight;r.style.bottom='auto';r.style.height=(navigator.standalone&&full>h&&full-h<80?full:h)+'px';}fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300);});})();
+</script>
 <noscript>Appka eMoney potrebuje zapnutý JavaScript.</noscript>
 <script src="<?php echo esc_url( EMONEY_URL . 'assets/app.js?ver=' . rawurlencode( $ver ) ); ?>"></script>
 </body>
