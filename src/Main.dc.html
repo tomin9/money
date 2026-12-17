@@ -2715,7 +2715,7 @@ class Component extends DCLogic {
       swipe: swipe,
       sumFx: 'filter: blur(' + Math.min(s.sy / 12, 10).toFixed(1) + 'px); opacity: ' + Math.max(0, 1 - s.sy / 140).toFixed(2) + ';',
       stripBg: 'transparent',
-      stripBlur: s.calOn && tab === 'home' ? 'none' : 'blur(24px)',
+      stripBlur: 'none',
       stickTop: s.calOn && s.tab === 'home' ? '-54px' : '-157px',
       mainRef: (el) => { this.mainEl = el; },
       mainScroll: (e) => {
