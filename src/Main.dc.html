@@ -389,11 +389,11 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <span style="font-size: 16px; font-weight: 500">{{g.label}}</span>
 <span style="font-size: 13px; color: #A39C96">{{g.sum}}</span>
 </div>
-<div data-daycard="1" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; overflow: hidden">
+<div data-daycard="1" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; margin-right: {{g.cardMR}}; transition: margin-right 0.22s ease-out">
 <sc-for list="{{g.rows}}" as="t" hint-placeholder-count="2">
-<div data-rowswipe="1" style="position: relative; overflow: hidden; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
-<button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 0; right: 0; bottom: 0; width: {{t.trashW}}; overflow: hidden; border: 0; padding: 0; background: #D9573F; display: flex; align-items: center; justify-content: center; transition: width 0.22s ease-out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
-<button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y; transform: translateX({{t.swX}}); transition: transform 0.22s ease-out">
+<div data-rowswipe="1" style="position: relative; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
+<button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: -58px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+<button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 8px; border-radius: 50%; background: #FFFFFF; object-fit: contain"></sc-if></span>
 <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
@@ -967,6 +967,11 @@ Nová skupina
 </sc-if>
 
 </main>
+<sc-if value="{{d.isDraft}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 40px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</button>
+</sc-if>
 <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
 <div class="noscroll" ref="{{d.payRef}}" onScroll="{{d.payScroll}}" aria-label="Zaplatené z" style="position: absolute; top: 42px; left: 0; right: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
 <div style="width: 139px; flex: none"></div>
@@ -1080,7 +1085,7 @@ class Component extends DCLogic {
   rowSwStart(e, src) {
     const t = e.touches ? e.touches[0] : e;
     const el = e.currentTarget, wrap = el && el.parentNode;
-    this.rs = { x: t.clientX, y: t.clientY, src: src, el: el, trash: wrap && wrap.querySelector('[data-trash]'), base: this.state.swOpen === src ? -76 : 0, axis: null, dx: 0 };
+    this.rs = { x: t.clientX, y: t.clientY, src: src, el: el, card: el && el.closest('[data-daycard]'), trash: wrap && wrap.querySelector('[data-trash]'), base: this.state.swOpen === src ? -64 : 0, axis: null, dx: 0 };
     if (this.state.swOpen && this.state.swOpen !== src) this.setState({ swOpen: null });
   }
   rowSwMove(e) {
@@ -1089,19 +1094,19 @@ class Component extends DCLogic {
     const dx = t.clientX - st.x, dy = t.clientY - st.y;
     if (!st.axis) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; st.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
     if (st.axis !== 'x') return;
-    const x = Math.max(-140, Math.min(0, st.base + dx));
+    const x = Math.max(-96, Math.min(0, st.base + dx));
     st.dx = x;
-    st.el.style.transition = 'none'; st.el.style.transform = 'translateX(' + x + 'px)';
-    if (st.trash) { st.trash.style.transition = 'none'; st.trash.style.width = -x + 'px'; }
+    const m = Math.min(64, -x), k = m / 64;
+    if (st.card) { st.card.style.transition = 'none'; st.card.style.marginRight = m + 'px'; }
+    if (st.trash) { st.trash.style.transition = 'none'; st.trash.style.opacity = String(k); st.trash.style.transform = 'translateY(-50%) scale(' + (0.6 + 0.4 * k) + ')'; }
   }
   rowSwEnd() {
     const st = this.rs; this.rs = null;
     if (!st || st.axis !== 'x') return;
     this.swMoved = true; setTimeout(() => { this.swMoved = false; }, 350);
     const open = st.dx < -38;
-    const x = open ? -76 : 0;
-    st.el.style.transition = 'transform 0.22s ease-out'; st.el.style.transform = 'translateX(' + x + 'px)';
-    if (st.trash) { st.trash.style.transition = 'width 0.22s ease-out'; st.trash.style.width = -x + 'px'; }
+    if (st.card) { st.card.style.transition = 'margin-right 0.22s ease-out'; st.card.style.marginRight = (open ? 64 : 0) + 'px'; }
+    if (st.trash) { st.trash.style.transition = 'opacity 0.22s, transform 0.22s ease-out'; st.trash.style.opacity = open ? '1' : '0'; st.trash.style.transform = 'translateY(-50%) scale(' + (open ? 1 : 0.6) + ')'; st.trash.style.pointerEvents = open ? 'auto' : 'none'; }
     this.setState({ swOpen: open ? st.src : null });
   }
   // ukladanie na server (WordPress REST), s oneskorením
@@ -1170,7 +1175,7 @@ class Component extends DCLogic {
         if (dup) { this.setState({ scanBusy: false, scanMsg: '', tab: 'detail', sel: dup.id, backTo: 'home', dSheet: null }); return; }
         const id = 'k' + Date.now().toString(36);
         const ag = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
-        const rec = { id: id, shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', cat: (ag && ag.cat) || 'other', code: rc.code, ekasa: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat };
+        const rec = { id: id, shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', cat: (ag && ag.cat) || 'other', code: rc.code, ekasa: true, draft: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat };
         const acc = (ag && ag.acc) || 'cash';
         this.setState({ scanBusy: false, scanMsg: '', scanCode: '', userRcpts: [rec].concat(st.userRcpts || []), pay: Object.assign({}, st.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: 'home', dSheet: null, openItem: null });
       })
@@ -1451,7 +1456,7 @@ class Component extends DCLogic {
       const seen = {}, dpp = this.defaultPay();
       agentsList = [];
       const push = (name, cat, acc) => { const k = String(name).toLowerCase(); if (seen[k]) return; seen[k] = 1; agentsList.push({ id: slug(name), name: name, aliases: [name], cat: cat || null, sub: null, acc: acc || null, note: '' }); };
-      this.base().concat([this.scannedReceipt()]).forEach((r) => push(r.shop, r.cat, dpp[r.id]));
+      (LIVE ? [] : this.base().concat([this.scannedReceipt()])).forEach((r) => push(r.shop, r.cat, dpp[r.id]));
       s.planned.forEach((p) => { if (p.amt < 0) push(p.title, p.cat, p.acc); });
       this.bankTxs().forEach((t) => { if (t.amt < 0 && !t.kind) push(t.title, null, t.acc); });
       if (!LIVE) ['Trh', 'Kaderníctvo', 'Pekáreň'].forEach((n) => push(n, n === 'Kaderníctvo' ? 'personal' : 'food', 'cash'));
@@ -1471,7 +1476,7 @@ class Component extends DCLogic {
     const setAgents = (list) => this.setState({ agents: list });
     const updAgent = (id, patch) => setAgents(agentsList.map((a) => (a.id === id ? Object.assign({}, a, patch) : a)));
     const ensureAgent = (name, extra) => {
-      const a = agentOf(name); if (a) return a.id;
+      const a = agentOf(name); if (a) { if (!s.agents) setAgents(agentsList); return a.id; }
       const id = slug(name) + '-' + Date.now().toString(36);
       setAgents(agentsList.concat([Object.assign({ id: id, name: name, aliases: [name], cat: null, sub: null, acc: null, note: '' }, extra || {})]));
       return id;
@@ -1479,7 +1484,7 @@ class Component extends DCLogic {
 
     // Bločky a ich položky (každá položka má vlastnú kategóriu)
     const hid = s.hidden || {};
-    const raw = (s.scanned ? [this.scannedReceipt()] : []).concat(s.userRcpts || []).concat(this.base()).filter((r) => !hid['r:' + r.id]);
+    const raw = (s.scanned ? [this.scannedReceipt()] : []).concat((s.userRcpts || []).filter((u) => !u.draft || (s.tab === 'detail' && u.id === s.sel))).concat(this.base()).filter((r) => !hid['r:' + r.id]);
     const rawAll = raw.length ? raw : [{ id: '__none', shop: '', day: TODAY, time: '', cat: 'other', code: '', ekasa: false, items: [] }];
     const allFull = rawAll.map((r) => {
       const rCat = s.cat[r.id] || r.cat;
@@ -2048,7 +2053,7 @@ class Component extends DCLogic {
     const swRow = (src, open) => {
       const on = s.swOpen === src;
       return {
-        key: src, swX: on ? '-76px' : '0px', trashW: on ? '76px' : '0px',
+        key: src, trashOp: on ? '1' : '0', trashSc: on ? '1' : '0.6', trashPe: on ? 'auto' : 'none',
         del: () => delSrc(src),
         sws: (e) => this.rowSwStart(e, src),
         swm: (e) => this.rowSwMove(e),
@@ -2197,6 +2202,7 @@ class Component extends DCLogic {
         day: String(d),
         label: gl,
         sum: gs,
+        cardMR: rs.some((r) => r.key && r.key === s.swOpen) ? '64px' : '0px',
         rows: rs.map((r, i) => Object.assign({}, r, { sep: i ? '1px solid rgba(255,255,255,0.07)' : '0' }))
       };
     });
@@ -2467,6 +2473,16 @@ class Component extends DCLogic {
         setTimeout(() => { try { const els = document.querySelectorAll('input[aria-label="Názov položky"]'); els[els.length - 1].focus(); } catch (e) {} }, 60);
       },
       shopColor: sel.noShop ? '#8D8781' : '#F3EFEB',
+      // nový bloček (zo skenu alebo ručne): vpravo hore potvrdenie uloženia, šípka späť ho zahodí
+      isDraft: !!(s.userRcpts || []).find((u) => u.id === sel.id && u.draft),
+      saveDraft: () => {
+        const u = (s.userRcpts || []).find((x) => x.id === sel.id);
+        if (!u) return;
+        const nm = sel.rawShop || '';
+        const agentName0 = s.rcptAgent[sel.id] ? null : nm;
+        if (agentName0 && agentName0.trim()) ensureAgent(agentName0.trim(), { cat: sel.items.length && sel.items[0].catId !== 'other' ? sel.items[0].catId : null, acc: payOf(sel.id) || null, ico: u.ico || '' });
+        this.setState({ userRcpts: s.userRcpts.map((x) => (x.id === sel.id ? Object.assign({}, x, { draft: false }) : x)), tab: s.backTo && s.backTo !== 'detail' && s.backTo !== 'scan' ? s.backTo : 'home', dSheet: null, openItem: null });
+      },
       toggleShop: () => { this.setState({ dSheet: 'agent', shopQ: '' }); setTimeout(() => { try { this.shopInput && this.shopInput.focus({ preventScroll: true }); } catch (e) {} }, 330); },
       closeShop: () => this.setState({ dSheet: null, shopQ: '' }),
       shopInputRef: (el) => { this.shopInput = el; },
@@ -2655,7 +2671,7 @@ class Component extends DCLogic {
       accent: accent,
       isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
       showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab !== 'add' && tab !== 'widgets' && tab !== 'scan' && tab !== 'catMgr' && tab !== 'catEdit' && tab !== 'agents' && tab !== 'agentEdit' && tab !== 'detail', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'spend',
-      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && !s.rcptAgent[u.id] && u.items.every((x, j) => !(s.itemEdit[u.id + ':' + j] || {}).name && !this.num((s.itemEdit[u.id + ':' + j] || {}).price || 0)))), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? 'catMgr' : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : 'home', openItem: null, pickOpen: null, dSheet: null }),
+      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? 'catMgr' : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
@@ -2707,7 +2723,7 @@ class Component extends DCLogic {
         const id = 'u' + Date.now().toString(36), now = new Date();
         const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         const acc = selDef ? selDef.id : 'cash';
-        this.setState({ fabMenu: false, userRcpts: [{ id: id, shop: '', day: TODAY, time: hm, cat: 'other', code: '', ekasa: false, items: [['', '1 ks', 0]] }].concat(s.userRcpts || []), pay: Object.assign({}, s.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: tab, dSheet: null, openItem: null });
+        this.setState({ fabMenu: false, userRcpts: [{ id: id, shop: '', day: TODAY, time: hm, cat: 'other', code: '', ekasa: false, items: [['', '1 ks', 0]], draft: true }].concat(s.userRcpts || []), pay: Object.assign({}, s.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: tab, dSheet: null, openItem: null });
       },
       closeAdd: () => this.setState(Object.assign({ tab: s.prevTab }, resetAdd)),
       saveAdd: saveAdd,
