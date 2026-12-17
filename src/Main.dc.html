@@ -241,16 +241,15 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{isSpend}}" hint-placeholder-val="{{ false }}">
 
 <section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-left: 4px">
-<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 18px; font-weight: 500">{{chart.range}}</span>
-<span style="font-size: 12px; color: #8D8781">{{chart.avgLabel}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -8px -4px 0">
+<button onClick="{{chart.prev}}" aria-label="Predchádzajúce obdobie" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+<span style="flex: 1; min-width: 0; text-align: center; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span>
+<button onClick="{{chart.next}}" aria-label="Nasledujúce obdobie" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; opacity: {{chart.nextOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
-<div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
+<div style="align-self: center; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
 <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
 </sc-for>
-</div>
 </div>
 <div style="position: relative; height: 190px; margin-left: 46px">
 <sc-for list="{{chart.ticks}}" as="t" hint-placeholder-count="5">
@@ -258,6 +257,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; left: -48px; width: 42px; text-align: right; bottom: {{t.labelPos}}; font-size: 11px; color: #8D8781">{{t.label}}</div>
 </sc-for>
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 2px dashed rgba(150, 200, 210, 0.5); z-index: 2"></div>
+<div style="position: absolute; right: 0; bottom: {{chart.avgPos}}; margin-bottom: 4px; z-index: 4; padding: 1px 7px; border-radius: 8px; background: rgba(40,34,31,0.85); font-size: 11px; font-weight: 500; color: rgb(170, 215, 222); white-space: nowrap">{{chart.avgLabel}}</div>
 <div style="position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="width: 36px; height: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: flex-end; justify-content: center">
@@ -1532,7 +1532,7 @@ class Component extends DCLogic {
         style: 'width: 22px; height: ' + h + '%; border-radius: 11px 11px 3px 3px; background: linear-gradient(0deg, ' + accent + ' 0%, #F5D3BC 100%);' + glow
       };
     });
-    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(avg) + ' / ' + unit };
+    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(avg) };
   }
   renderVals() {
     const s = this.state;
@@ -1761,7 +1761,7 @@ class Component extends DCLogic {
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
       catScope: this.fmt(cTot),
-      range: rangeLabel, canNext: off < 0,
+      range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
       anim: s.chartDir ? 'animation: cal' + s.chartDir + (s.chartN % 2) + ' 0.25s ease-out;' : '',
       ts: (e) => { const t = e.touches && e.touches[0]; if (t) this.chs = { x: t.clientX, y: t.clientY }; },
       te: (e) => { const t = e.changedTouches && e.changedTouches[0]; if (t) chartSwipe(t.clientX, t.clientY); },
