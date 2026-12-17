@@ -241,7 +241,14 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{isSpend}}" hint-placeholder-val="{{ false }}">
 
 <section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 18px">
-<div style="padding-left: 4px; font-size: 18px; font-weight: 500">{{chart.range}}</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px">
+<span style="flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span>
+<div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
+</sc-for>
+</div>
+</div>
 <div style="position: relative; height: 190px; margin-left: 46px">
 <sc-for list="{{chart.ticks}}" as="t" hint-placeholder-count="5">
 <div style="position: absolute; left: 0; right: 0; bottom: {{t.pos}}; border-top: 1px solid rgba(255,255,255,0.07)"></div>
@@ -263,11 +270,6 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <span style="font-size: 13px; color: {{b.labelColor}}; font-weight: {{b.labelWeight}}">{{b.label}}</span>
 <span style="font-size: 11px; color: #8D8781">{{b.sub}}</span>
 </div>
-</sc-for>
-</div>
-<div style="align-self: center; margin-top: 4px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
-<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
-<button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
 </sc-for>
 </div>
 <div style="height: 1px; background: rgba(255,255,255,0.08); margin: 4px 4px 0"></div>
