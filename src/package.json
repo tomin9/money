@@ -1,0 +1,12 @@
+{
+  "name": "blocky-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Zostavenie appky Blo\u010dky",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
