@@ -304,7 +304,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 <sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
 <div style="order: -40; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
-<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; touch-action: pan-y">
+<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; touch-action: pan-y">
 <div style="min-height: calc(100% + {{cal.collapseRoom}}px); display: flex; flex-direction: column">
 <div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
