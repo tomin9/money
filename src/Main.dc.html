@@ -1005,12 +1005,12 @@ Nová skupina
 
 <sc-if value="{{fabMenu}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{closeFab}}" style="position: absolute; inset: 0; z-index: 8; background: rgba(10,8,7,0.5)"></div>
-<div data-fabmenu="1" style="position: absolute; left: 0; right: 0; bottom: 102px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div data-fabmenu="1" style="position: absolute; left: 0; right: 0; bottom: 92px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 10px">
 <button onClick="{{fabScan}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgb(46,40,37); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 13v4"></path></svg>Naskenovať QR kód</button>
 <button onClick="{{fabManual}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgb(46,40,37); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg>Zapísať ručne</button>
 </div>
 </sc-if>
-<button onClick="{{openAdd}}" aria-label="Pridať platbu alebo naskenovať bloček" aria-expanded="{{fabMenu}}" style="position: absolute; left: 50%; margin-left: -36px; bottom: 16px; z-index: 9; width: 72px; height: 72px; border-radius: 36px; border: 0; background: {{accent}} linear-gradient(135deg, #EFA47F, {{accent}}); opacity: 1; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(224, 104, 62, 0.4); display: flex; align-items: center; justify-content: center">
+<button onClick="{{openAdd}}" aria-label="Pridať platbu alebo naskenovať bloček" aria-expanded="{{fabMenu}}" style="position: absolute; left: 50%; margin-left: -36px; bottom: 6px; z-index: 9; width: 72px; height: 72px; border-radius: 36px; border: 0; background: {{accent}} linear-gradient(135deg, #EFA47F, {{accent}}); opacity: 1; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(224, 104, 62, 0.4); display: flex; align-items: center; justify-content: center">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="{{fabIcon}}"/></svg>
 </button>
 </sc-if>
