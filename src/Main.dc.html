@@ -853,6 +853,39 @@ Nová skupina
 </section>
 </sc-if>
 
+<sc-if value="{{isBudget}}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; color: #A39C96">Minuté tento mesiac</div>
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 34px; font-weight: 500">{{bud.spentFmt}}</span><span style="font-size: 15px; color: #A39C96">{{bud.limitFmt}}</span></div>
+<div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden"><div style="height: 100%; width: {{bud.pct}}; border-radius: 4px; background: linear-gradient(90deg, {{accent}}, #F5D3BC)"></div></div>
+<div style="font-size: 13px; color: {{bud.leftColor}}">{{bud.leftFmt}}</div>
+</section>
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
+<sc-for list="{{bud.rows}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.open}}" style="border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 14px 0; display: flex; align-items: center; gap: 12px; text-align: left">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{c.tint}}; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{c.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-size: 16px; font-weight: 500">{{c.name}}</span><span style="font-size: 15px; font-weight: 500">{{c.spentFmt}}</span></span>
+<sc-if value="{{c.hasBar}}" hint-placeholder-val="{{ true }}"><span style="display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.07); overflow: hidden"><span style="display: block; height: 100%; width: {{c.pct}}; border-radius: 3px; background: {{c.bar}}"></span></span></sc-if>
+<span style="font-size: 12px; color: {{c.subColor}}">{{c.sub}}</span>
+</span>
+</button>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
+<sc-for list="{{setRows}}" as="x" hint-placeholder-count="4">
+<button onClick="{{x.go}}" style="min-height: 68px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4DED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.d}}"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{x.label}}</span><span style="font-size: 12px; color: #A39C96">{{x.sub}}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</section>
+</sc-if>
+
 <sc-if value="{{isCatEdit}}" hint-placeholder-val="{{ false }}">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 18px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px">
@@ -2620,14 +2653,41 @@ class Component extends DCLogic {
         name: c.name, icon: icons[c.icon] || icons.dots, color: c.color, tint: c.tint,
         sub: (c.subs.length ? c.subs.length + (c.subs.length < 5 ? ' podkategórie' : ' podkategórií') : 'bez podkategórií') + (c.budget > 0 ? ' · ' + Math.round(c.budget) + ' € / mes.' : ''),
         spentFmt: this.fmt(spendByCat[c.id] || 0),
-        open: () => this.setState({ tab: 'catEdit', editCat: c.id, newSub: '' })
+        open: () => this.setState({ tab: 'catEdit', editCat: c.id, newSub: '', catBack: 'catMgr' })
       })),
       add: () => {
         const id = 'c' + Date.now().toString(36), cols = this.catColors();
         setTree(treeBase.concat([{ id: id, name: 'Nová kategória', color: cols[treeBase.length % cols.length], icon: 'dots', budget: 0, subs: [] }]));
-        this.setState({ tab: 'catEdit', editCat: id, newSub: '' });
+        this.setState({ tab: 'catEdit', editCat: id, newSub: '', catBack: 'catMgr' });
       }
     };
+    // Rozpočet (záložka)
+    const bCats = cats.slice().sort((a, b) => (b.budget > 0) - (a.budget > 0));
+    const bSum = cats.reduce((a, c) => a + (c.budget > 0 ? c.budget : 0), 0);
+    const bSpent = cats.reduce((a, c) => a + (spendByCat[c.id] || 0), 0);
+    const bLimit = bSum > 0 ? bSum : (this.props.budget ?? 600);
+    const bud = {
+      spentFmt: this.fmt(bSpent), limitFmt: 'z ' + this.fmt(bLimit),
+      pct: Math.min(100, Math.round(bSpent / bLimit * 100)) + '%',
+      leftFmt: bSpent > bLimit ? 'Prekročené o ' + this.fmt(bSpent - bLimit) : 'Zostáva ' + this.fmt(bLimit - bSpent),
+      leftColor: bSpent > bLimit ? '#F08A7A' : '#A39C96',
+      rows: bCats.map((c) => {
+        const sp = spendByCat[c.id] || 0, has = c.budget > 0, over = has && sp > c.budget;
+        return { name: c.name, icon: icons[c.icon] || icons.dots, color: c.color, tint: c.tint, spentFmt: this.fmt(sp),
+          sub: has ? 'z ' + this.fmt(c.budget) + (over ? ' · prekročené' : ' · zostáva ' + this.fmt(c.budget - sp)) : 'bez rozpočtu – ťukni a nastav',
+          subColor: over ? '#F08A7A' : '#A39C96', hasBar: has, pct: has ? Math.min(100, Math.round(sp / c.budget * 100)) + '%' : '0%',
+          bar: over ? 'linear-gradient(90deg, #E0683E, #F08A7A)' : 'linear-gradient(90deg, ' + c.color + ', ' + c.color + 'AA)',
+          open: () => this.setState({ tab: 'catEdit', editCat: c.id, newSub: '', catBack: 'budget' }) };
+      })
+    };
+    // Nastavenia (záložka)
+    const setRows = [
+      { label: 'Kategórie', sub: cats.length + ' kategórií a podkategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', go: () => this.setState({ tab: 'catMgr', mgrBack: 'settings' }) },
+      { label: 'Agenti', sub: 'Obchodníci a ľudia', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5', go: () => this.setState({ tab: 'agents', subBack: 'settings' }) },
+      { label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'settings' }) },
+      { label: 'Widgety na Prehľade', sub: 'Poradie a zobrazenie', d: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', go: () => this.setState({ tab: 'widgets' }) }
+    ].map((x) => Object.assign({ isLink: false, href: '' }, x));
+    if (LIVE && window.BLOCKY.logout) setRows.push({ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } });
     const ec = cats.find((c) => c.id === s.editCat) || cats[0];
     const ce = {
       name: ec.name, icon: icons[ec.icon] || icons.dots, color: ec.color, tint: ec.tint,
@@ -2703,6 +2763,8 @@ class Component extends DCLogic {
       catMgr: ['Kategórie', cats.length + ' kategórií výdavkov'],
       catEdit: [ec.name || 'Kategória', 'Úprava kategórie'],
       agents: ['Agenti', 'Obchodníci a ľudia, ktorým platíš'],
+      budget: ['Rozpočet', 'Tento mesiac podľa kategórií'],
+      settings: ['Nastavenia', 'eMoney' + (LIVE && window.BLOCKY.version ? ' · verzia ' + window.BLOCKY.version : '')],
       agentEdit: [ea.name || 'Nový agent', 'Úprava agenta'],
       home: ['Prehľad', ''],
       list: ['Bločky', all.length + ' dokladov v decembri'],
@@ -2721,20 +2783,20 @@ class Component extends DCLogic {
     const go = (t) => () => this.setState({ tab: t, openItem: null });
     return {
       accent: accent,
-      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
+      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
       tabBar: [
         { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
         { k: 'spend', label: 'Výdavky', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
         { k: 'gap' },
-        { k: 'catMgr', label: 'Kategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
-        { k: 'agents', label: 'Agenti', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5' },
+        { k: 'budget', label: 'Rozpočet', d: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z' },
+        { k: 'settings', label: 'Nastavenia', d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' },
       ].map((b) => {
-        const on = b.k === (tab === 'spend' ? 'spend' : tab === 'catMgr' ? 'catMgr' : tab === 'agents' ? 'agents' : 'home');
+        const on = b.k === (tab === 'spend' || tab === 'budget' || tab === 'settings' ? tab : 'home');
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
-          go: () => this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : b.k === 'catMgr' ? { tab: 'catMgr', mgrBack: 'home', fabMenu: false } : { tab: b.k, fabMenu: false }) };
+          go: () => this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : { tab: b.k, fabMenu: false }) };
       }),
-      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'catMgr' || tab === 'agents', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'spend',
-      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? 'catMgr' : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : 'home', openItem: null, pickOpen: null, dSheet: null }),
+      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'budget' || tab === 'settings', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search',
+      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'agents' || tab === 'accs' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
