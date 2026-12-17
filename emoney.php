@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.0.0' );
+define( 'EMONEY_VERSION', '1.1.0' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -101,14 +101,134 @@ function emoney_template_redirect() {
 	}
 
 	if ( ! is_user_logged_in() ) {
-		auth_redirect();
+		emoney_login_page();
 		exit;
 	}
 	if ( ! current_user_can( emoney_capability() ) ) {
-		wp_die( esc_html__( 'Na túto appku nemáš oprávnenie.', 'emoney' ), esc_html__( 'eMoney', 'emoney' ), array( 'response' => 403 ) );
+		status_header( 403 );
+		emoney_login_page( 'Tento účet nemá prístup k appke eMoney.', true );
+		exit;
 	}
 	emoney_output_app();
 	exit;
+}
+
+/* ---------------------------------------------------------------------------
+ * Vlastné prihlásenie len pre appku (v dizajne eMoney)
+ * ------------------------------------------------------------------------ */
+
+function emoney_client_ip() {
+	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+}
+
+function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
+	$error    = $notice;
+	$username = '';
+	$key      = 'emoney_login_fail_' . md5( emoney_client_ip() );
+	$fails    = (int) get_transient( $key );
+
+	if ( ! $logged_in_without_access && 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['emoney_login'] ) ) {
+		$username = isset( $_POST['log'] ) ? sanitize_user( wp_unslash( $_POST['log'] ) ) : '';
+		if ( $fails >= 5 ) {
+			$error = 'Príliš veľa neúspešných pokusov. Skús to znova o 15 minút.';
+		} elseif ( ! isset( $_POST['_emoney_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_emoney_nonce'] ) ), 'emoney_login' ) ) {
+			$error = 'Stránka bola otvorená príliš dlho. Skús sa prihlásiť znova.';
+		} else {
+			$user = wp_signon(
+				array(
+					'user_login'    => $username,
+					'user_password' => isset( $_POST['pwd'] ) ? (string) wp_unslash( $_POST['pwd'] ) : '', // heslo sa neupravuje
+					'remember'      => ! empty( $_POST['rememberme'] ),
+				),
+				is_ssl()
+			);
+			if ( is_wp_error( $user ) ) {
+				set_transient( $key, $fails + 1, 15 * MINUTE_IN_SECONDS );
+				$error = 'Nesprávne meno alebo heslo.';
+			} else {
+				delete_transient( $key );
+				wp_safe_redirect( home_url( '/' . emoney_slug() . '/' ) );
+				exit;
+			}
+		}
+	}
+
+	$slug   = emoney_slug();
+	$action = home_url( '/' . $slug . '/' );
+	$lost   = wp_lostpassword_url( $action );
+	$logout = wp_logout_url( $action );
+	nocache_headers();
+	header( 'Content-Type: text/html; charset=utf-8' );
+	?>
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B1715">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="eMoney">
+<title>Prihlásenie · eMoney</title>
+<link rel="manifest" href="<?php echo esc_url( home_url( '/' . $slug . '/manifest.json' ) ); ?>">
+<link rel="apple-touch-icon" href="<?php echo esc_url( EMONEY_URL . 'assets/icon-180.png' ); ?>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#111}
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#F3EFEB;-webkit-font-smoothing:antialiased;
+background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111 100%)}
+.wrap{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.logo{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 40px rgba(224,104,62,.28)}
+h1{margin:0;font-size:30px;font-weight:300;letter-spacing:-.02em}
+.sub{margin:-18px 0 0;font-size:14px;color:#A39C96}
+form{width:100%;display:flex;flex-direction:column;gap:12px}
+.card{border-radius:24px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);overflow:hidden}
+.field{display:flex;flex-direction:column;padding:10px 18px 12px}
+.field+.field{border-top:1px solid rgba(255,255,255,.07)}
+.field label{font-size:12px;color:#A39C96}
+.field input{border:0;background:transparent;color:#F3EFEB;font:inherit;font-size:17px;padding:6px 0 0;outline:none;width:100%}
+.field input::placeholder{color:#6F6863}
+.row{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;font-size:14px;color:#CFC8C2}
+.row label{display:flex;align-items:center;gap:10px}
+.row input{width:20px;height:20px;accent-color:#E0683E}
+.row a{color:#A39C96;text-decoration:none}
+button{height:54px;border:0;border-radius:27px;background:linear-gradient(90deg,#E0683E,#F0B48E);color:#1B1715;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px}
+button:active{transform:scale(.99)}
+.err{border-radius:16px;background:rgba(238,107,91,.16);color:#F3B4A9;font-size:14px;padding:12px 16px;width:100%}
+.out{color:#A39C96;font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+<img class="logo" src="<?php echo esc_url( EMONEY_URL . 'assets/icon-180.png' ); ?>" alt="">
+<h1>eMoney</h1>
+<p class="sub">Tvoje bločky a výdavky</p>
+<?php if ( $error ) : ?>
+<div class="err" role="alert"><?php echo esc_html( $error ); ?></div>
+<?php endif; ?>
+<?php if ( $logged_in_without_access ) : ?>
+<a class="out" href="<?php echo esc_url( $logout ); ?>">Odhlásiť sa a prihlásiť iným účtom</a>
+<?php else : ?>
+<form method="post" action="<?php echo esc_url( $action ); ?>">
+<div class="card">
+<div class="field"><label for="em-log">E-mail alebo meno</label><input id="em-log" name="log" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required value="<?php echo esc_attr( $username ); ?>"></div>
+<div class="field"><label for="em-pwd">Heslo</label><input id="em-pwd" name="pwd" type="password" autocomplete="current-password" required></div>
+</div>
+<div class="row"><label><input type="checkbox" name="rememberme" value="1" checked> Zostať prihlásený</label><a href="<?php echo esc_url( $lost ); ?>">Zabudnuté heslo?</a></div>
+<?php wp_nonce_field( 'emoney_login', '_emoney_nonce' ); ?>
+<input type="hidden" name="emoney_login" value="1">
+<button type="submit">Prihlásiť sa</button>
+</form>
+<?php endif; ?>
+</main>
+</body>
+</html>
+	<?php
 }
 
 function emoney_get_data( $user_id ) {

@@ -5,7 +5,7 @@ Osobná appka na výdavky ako WordPress plugin. Načíta bloček z eKasy cez QR 
 ## Ako to funguje
 
 - Appka beží na adrese `https://tvoj-web.sk/emoney/`.
-- Otvorí ju len prihlásený správca webu. Neprihlásený človek skončí na prihlásení, ostatní používatelia dostanú „nemáš oprávnenie“.
+- Otvorí ju len správca webu. Neprihlásený človek uvidí vlastné prihlasovacie okno v dizajne eMoney (s obmedzením 5 neúspešných pokusov za 15 minút), ostatní používatelia dostanú „nemáš prístup“.
 - Dáta sa ukladajú do databázy WordPressu k tvojmu používateľovi (user meta `emoney_data`). Pri každom uložení sa odloží aj predošlá verzia do `emoney_data_prev`.
 - Sken QR kódu ide cez kameru priamo v prehliadači. Kód dokladu sa pošle na tvoj server a ten sa opýta eKasy Finančnej správy (`ekasa.financnasprava.sk`). Prehliadač s eKasou nekomunikuje priamo.
 - Na iPhone si appku pridáš na plochu cez Zdieľať → Pridať na plochu.
