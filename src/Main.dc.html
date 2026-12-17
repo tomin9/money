@@ -597,10 +597,6 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 
 <sc-if value="{{showWidgetsBtn}}" hint-placeholder-val="{{ true }}">
-<div style="order: 999; display: flex; justify-content: center; gap: 8px; padding-top: 8px">
-<button onClick="{{openCatMgr}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #D8D2CC; font-size: 15px">Kategórie</button>
-<button onClick="{{openAgents}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #D8D2CC; font-size: 15px">Agenti</button>
-</div>
 <button onClick="{{openWidgets}}" style="order: 1000; height: 52px; border: 0; background: transparent; color: #A39C96; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 10px">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="3"/><path d="M7 12h2M7 16h6M19 3v6M16 6h6"/></svg>
 Upraviť widgety
@@ -1002,6 +998,15 @@ Nová skupina
 </sc-if>
 
 <sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
+<nav data-tabbar="1" aria-label="Hlavné menu" style="position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 8; height: 56px; padding: 0 5px; box-sizing: border-box; border-radius: 28px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.62); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 10px 30px rgba(0,0,0,0.35); display: flex; align-items: center">
+<sc-for list="{{tabBar}}" as="b" hint-placeholder-count="5">
+<sc-if value="{{b.isGap}}" hint-placeholder-val="{{ false }}"><div style="flex: none; width: 82px"></div></sc-if>
+<sc-if value="{{b.notGap}}" hint-placeholder-val="{{ true }}"><button onClick="{{b.go}}" aria-label="{{b.label}}" style="flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 23px; background: {{b.bg}}; color: {{b.color}}; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: background 0.2s ease, color 0.2s ease">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.d}}"/></svg>
+<span style="font-size: 10.5px; font-weight: {{b.weight}}; letter-spacing: 0.1px; white-space: nowrap">{{b.label}}</span>
+</button></sc-if>
+</sc-for>
+</nav>
 
 <sc-if value="{{fabMenu}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{closeFab}}" style="position: absolute; inset: 0; z-index: 8; background: rgba(10,8,7,0.5)"></div>
@@ -2717,7 +2722,18 @@ class Component extends DCLogic {
     return {
       accent: accent,
       isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
-      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab !== 'add' && tab !== 'widgets' && tab !== 'scan' && tab !== 'catMgr' && tab !== 'catEdit' && tab !== 'agents' && tab !== 'agentEdit' && tab !== 'detail', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'spend',
+      tabBar: [
+        { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
+        { k: 'spend', label: 'Výdavky', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
+        { k: 'gap' },
+        { k: 'catMgr', label: 'Kategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
+        { k: 'agents', label: 'Agenti', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5' },
+      ].map((b) => {
+        const on = b.k === (tab === 'spend' ? 'spend' : tab === 'catMgr' ? 'catMgr' : tab === 'agents' ? 'agents' : 'home');
+        return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
+          go: () => this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : b.k === 'catMgr' ? { tab: 'catMgr', mgrBack: 'home', fabMenu: false } : { tab: b.k, fabMenu: false }) };
+      }),
+      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'catMgr' || tab === 'agents', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'spend',
       goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? 'catMgr' : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
