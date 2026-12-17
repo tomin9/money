@@ -306,7 +306,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="order: -40; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
 <div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; touch-action: pan-y">
 <div style="min-height: calc(100% + {{cal.collapseRoom}}px); display: flex; flex-direction: column">
-<div style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
+<div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
 <button onClick="{{cal.prev}}" aria-label="{{cal.prevAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -357,7 +357,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
 <div style="background: rgb(44,37,33); border-left: 1px solid rgba(255,255,255,0.09); border-right: 1px solid rgba(255,255,255,0.09); padding: 0 12px">
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
-<div style="translate: var(--calx, 0px) 0; opacity: var(--calo, 1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; padding: 4px 4px 2px; {{cal.anim}}">
+<div data-calmonths="1" style="translate: var(--calx, 0px) 0; opacity: var(--calo, 1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; padding: 4px 4px 2px; {{cal.anim}}">
 <sc-for list="{{cal.monthCells}}" as="m" hint-placeholder-count="12">
 <button onClick="{{m.pick}}" aria-label="{{m.aria}}" style="{{m.style}}">
 <span style="{{m.pill}}">{{m.name}}</span>
@@ -391,11 +391,14 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 <div data-daycard="1" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; overflow: hidden">
 <sc-for list="{{g.rows}}" as="t" hint-placeholder-count="2">
-<button onClick="{{t.open}}" style="will-change: filter; transform: translateZ(0); border: 0; border-top: {{t.sep}}; background: transparent; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB">
+<div data-rowswipe="1" style="position: relative; overflow: hidden; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
+<button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 0; right: 0; bottom: 0; width: {{t.trashW}}; overflow: hidden; border: 0; padding: 0; background: #D9573F; display: flex; align-items: center; justify-content: center; transition: width 0.22s ease-out"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+<button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y; transform: translateX({{t.swX}}); transition: transform 0.22s ease-out">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 8px; border-radius: 50%; background: #FFFFFF; object-fit: contain"></sc-if></span>
 <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
 </button>
+</div>
 </sc-for>
 </div>
 </div>
@@ -1016,7 +1019,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1024,7 +1027,7 @@ class Component extends DCLogic {
       tab: 'home', prevTab: 'home', sel: null, scanned: false, cat: {}, itemCat: {}, subCat: {}, itemEdit: {}, userRcpts: [], fabMenu: false, rcptAgent: {}, shopEdit: false, shopQ: '', dSheet: null, rcptType: {}, rcptTo: {}, rcptNote: {}, rcptPhoto: {}, openItem: null, catTree: null, agents: null, pickOpen: null, editCat: null, editAgent: null, agentQ: '', newSub: '',
       period: 'week', acc: 'all', pay: {}, manual: [], extra: 0,
       addType: 'out', addAcc: 'cash', addMerchant: '', addLines: [{ cat: 'food', amt: '' }], addOpen: -1,
-      addDate: isoOf(TODAY), addNote: '', addError: false, addRepeat: 'never', addExpand: null, calMonth: LIVE ? CUR_OFF : 0, calSel: LIVE ? null : 16, accBase: {}, scanCode: '', scanMsg: '', q: '', sy: 0, wOrder: ['budget', 'incexp', 'assets', 'goals', 'planned'],
+      addDate: isoOf(TODAY), addNote: '', addError: false, addRepeat: 'never', addExpand: null, calMonth: LIVE ? CUR_OFF : 0, calSel: LIVE ? null : 16, accBase: {}, hidden: {}, swOpen: null, scanCode: '', scanMsg: '', q: '', sy: 0, wOrder: ['budget', 'incexp', 'assets', 'goals', 'planned'],
       widgets: { balance: true, today: false, planned: true, budget: true, spending: true, cats: false, incexp: false, assets: false, goals: false },
       planned: LIVE ? [] : [
         { id: 'p1', title: 'Poistenie auta', acc: 'vub', amt: -86.4, day: 14, repeat: 'year', cat: 'fuel' },
@@ -1072,6 +1075,34 @@ class Component extends DCLogic {
       if (saved.period) patch.period = saved.period;
       this.setState(patch);
     } catch (e) {}
+  }
+  // potiahnutie riadku doľava odhalí kôš
+  rowSwStart(e, src) {
+    const t = e.touches ? e.touches[0] : e;
+    const el = e.currentTarget, wrap = el && el.parentNode;
+    this.rs = { x: t.clientX, y: t.clientY, src: src, el: el, trash: wrap && wrap.querySelector('[data-trash]'), base: this.state.swOpen === src ? -76 : 0, axis: null, dx: 0 };
+    if (this.state.swOpen && this.state.swOpen !== src) this.setState({ swOpen: null });
+  }
+  rowSwMove(e) {
+    const st = this.rs; if (!st) return;
+    const t = e.touches ? e.touches[0] : e;
+    const dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.axis) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; st.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
+    if (st.axis !== 'x') return;
+    const x = Math.max(-140, Math.min(0, st.base + dx));
+    st.dx = x;
+    st.el.style.transition = 'none'; st.el.style.transform = 'translateX(' + x + 'px)';
+    if (st.trash) { st.trash.style.transition = 'none'; st.trash.style.width = -x + 'px'; }
+  }
+  rowSwEnd() {
+    const st = this.rs; this.rs = null;
+    if (!st || st.axis !== 'x') return;
+    this.swMoved = true; setTimeout(() => { this.swMoved = false; }, 350);
+    const open = st.dx < -38;
+    const x = open ? -76 : 0;
+    st.el.style.transition = 'transform 0.22s ease-out'; st.el.style.transform = 'translateX(' + x + 'px)';
+    if (st.trash) { st.trash.style.transition = 'width 0.22s ease-out'; st.trash.style.width = -x + 'px'; }
+    this.setState({ swOpen: open ? st.src : null });
   }
   // ukladanie na server (WordPress REST), s oneskorením
   queueSave() {
@@ -1447,7 +1478,8 @@ class Component extends DCLogic {
     };
 
     // Bločky a ich položky (každá položka má vlastnú kategóriu)
-    const raw = (s.scanned ? [this.scannedReceipt()] : []).concat(s.userRcpts || []).concat(this.base());
+    const hid = s.hidden || {};
+    const raw = (s.scanned ? [this.scannedReceipt()] : []).concat(s.userRcpts || []).concat(this.base()).filter((r) => !hid['r:' + r.id]);
     const rawAll = raw.length ? raw : [{ id: '__none', shop: '', day: TODAY, time: '', cat: 'other', code: '', ekasa: false, items: [] }];
     const allFull = rawAll.map((r) => {
       const rCat = s.cat[r.id] || r.cat;
@@ -1653,20 +1685,20 @@ class Component extends DCLogic {
     const rById = {};
     all.forEach((r) => { rById[r.id] = r; });
     const txList = [];
-    this.bankTxs().forEach((t) => {
+    this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
       const r = t.rid ? rById[t.rid] : null;
       const matched = r && payOf(r.id) === t.acc;
-      txList.push({ acc: t.acc, day: t.day, title: t.title, amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null });
+      txList.push({ acc: t.acc, day: t.day, title: t.title, amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id });
     });
-    if (!LIVE) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer' });
+    if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     all.forEach((r) => {
       const p = payOf(r.id);
-      if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.shop, amt: r.isIncome ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id });
+      if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.shop, amt: r.isIncome ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id, src: 'r:' + r.id });
       const tTo = r.isTransfer && s.rcptTo && s.rcptTo[r.id];
-      if (tTo && accById[tTo] && accById[tTo].manual && tTo !== p) txList.push({ acc: tTo, day: r.day, title: r.shop, amt: r.total, kind: 'transfer', rid: r.id });
+      if (tTo && accById[tTo] && accById[tTo].manual && tTo !== p) txList.push({ acc: tTo, day: r.day, title: r.shop, amt: r.total, kind: 'transfer', rid: r.id, src: 'r:' + r.id });
     });
-    s.manual.forEach((m) => txList.push({
-      acc: m.acc, day: m.day, title: m.merchant, amt: m.type === 'out' ? -m.total : m.total,
+    s.manual.forEach((m, mi) => txList.push({
+      src: 'm:' + mi, acc: m.acc, day: m.day, title: m.merchant, amt: m.type === 'out' ? -m.total : m.total,
       kind: m.type === 'out' ? 'manual' : 'income', top: true,
       sub: m.lines.map((l) => catById[l.cat].name).join(', ')
     }));
@@ -1739,7 +1771,7 @@ class Component extends DCLogic {
     const swipeStart = (x, y, target) => {
       this.sw = null;
       if (s.tab !== 'home' || !this.carEl) return;
-      if (target && target.closest && target.closest('.noscroll[style*=snap], input, [data-chart]')) return;
+      if (target && target.closest && target.closest('.noscroll[style*=snap], input, [data-chart], [data-rowswipe]')) return;
       this.sw = { x: x, y: y, left: this.carEl.scrollLeft, axis: null };
     };
     const swipeMove = (x, y) => {
@@ -2001,13 +2033,40 @@ class Component extends DCLogic {
     const inRange = (d) => (allMonth ? d >= firstIdx && d <= lastIdx : d === s.calSel);
     const dLabel = (d) => { const x = new Date(Date.UTC(2026, 11, d)); return x.getUTCDate() + '. ' + (x.getUTCMonth() + 1) + '. · '; };
     const selDt = new Date(Date.UTC(2026, 11, allMonth ? TODAY : s.calSel));
+    // vymazanie položky (potiahnutím doľava v zozname)
+    const delSrc = (src) => {
+      const ty = src.slice(0, 1), id = src.slice(2);
+      const patch = { swOpen: null };
+      if (ty === 'r') {
+        if ((s.userRcpts || []).some((u) => u.id === id)) patch.userRcpts = s.userRcpts.filter((u) => u.id !== id);
+        else patch.hidden = Object.assign({}, s.hidden, { [src]: true });
+      } else if (ty === 't') patch.hidden = Object.assign({}, s.hidden, { [src]: true });
+      else if (ty === 'm') patch.manual = s.manual.filter((x, i) => String(i) !== id);
+      else if (ty === 'p') patch.planned = s.planned.filter((p) => p.id !== id);
+      this.setState(patch);
+    };
+    const swRow = (src, open) => {
+      const on = s.swOpen === src;
+      return {
+        key: src, swX: on ? '-76px' : '0px', trashW: on ? '76px' : '0px',
+        del: () => delSrc(src),
+        sws: (e) => this.rowSwStart(e, src),
+        swm: (e) => this.rowSwMove(e),
+        swe: () => this.rowSwEnd(),
+        open: () => {
+          if (this.swMoved) { this.swMoved = false; return; }
+          if (s.swOpen) { this.setState({ swOpen: null }); return; }
+          open();
+        }
+      };
+    };
     const dayTx = txList.filter((t) => inRange(t.day) && fa(t.acc)).sort((a, b) => b.day - a.day).map((t) => {
       const a = accById[t.acc]; const b = badges[t.kind];
       return {
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
-        open: () => { if (t.rid) this.setState({ backTo: 'home', tab: 'detail', sel: t.rid, openItem: null }); }
+        ...swRow(t.src || ('x:' + t.day + t.title), () => { if (t.rid) this.setState({ backTo: 'home', tab: 'detail', sel: t.rid, openItem: null }); })
       };
     });
     const dayPlan = s.planned.filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {
@@ -2016,7 +2075,7 @@ class Component extends DCLogic {
         day: p.day, title: p.title, accName: a.name + ' · ' + repeatNames[p.repeat], tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', initial: p.title.charAt(0).toUpperCase(), logo: logoOf(p.title), hasLogo: !!logoOf(p.title),
         amt: 0, amtFmt: (p.amt > 0 ? '+' : '−') + this.fmt(Math.abs(p.amt)), amtColor: p.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: 'Plánované', badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: #F0C35A; background: rgba(240,195,90,0.14)',
-        open: () => {}
+        ...swRow('p:' + p.id, () => {})
       };
     });
     const daySpent = dayTx.filter((t) => t.amt < 0 && t.badge !== 'Presun').reduce((x, t) => x - t.amt, 0);
@@ -2057,7 +2116,7 @@ class Component extends DCLogic {
       };
       raf(step);
     };
-    const calStart = (x, y) => { this.cs = { x: x, y: y, axis: null, dx: 0 }; };
+    const calStart = (x, y, target) => { this.cs = target && target.closest && target.closest('[data-calhead], [data-calbody], [data-slot], [data-calmonths]') ? { x: x, y: y, axis: null, dx: 0 } : null; };
     const calMove = (x, y) => {
       const st = this.cs; if (!st) return;
       const dx = x - st.x, dy = y - st.y;
@@ -2176,10 +2235,10 @@ class Component extends DCLogic {
       toggleMode: () => this.setState(calModeM ? { calMode: 'days' } : { calMode: 'months', calYear: mDate.getUTCFullYear() }),
       monthCells: monthCells,
       anim: s.calDir ? 'animation: cal' + s.calDir + (s.calN % 2) + ' 0.25s ease-out;' : '',
-      ts: (e) => { this.calTouching = true; clearTimeout(this.calSnapT); const t = e.touches && e.touches[0]; if (t) calStart(t.clientX, t.clientY); },
+      ts: (e) => { this.calTouching = true; clearTimeout(this.calSnapT); const t = e.touches && e.touches[0]; if (t) calStart(t.clientX, t.clientY, e.target); },
       tm: (e) => { const t = e.touches && e.touches[0]; if (t) calMove(t.clientX, t.clientY); },
       te: () => { this.calTouching = false; clearTimeout(this.calSnapT); this.calSnapT = setTimeout(() => this.calSnap(), 160); calEnd(); },
-      pd: (e) => { if (e.pointerType === 'mouse') calStart(e.clientX, e.clientY); },
+      pd: (e) => { if (e.pointerType === 'mouse') calStart(e.clientX, e.clientY, e.target); },
       pm: (e) => { if (e.pointerType === 'mouse') calMove(e.clientX, e.clientY); },
       pu: (e) => { if (e.pointerType === 'mouse') calEnd(); },
       cells: cells,
