@@ -304,7 +304,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 <sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
 <div style="order: -40; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
-<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; touch-action: pan-y">
+<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 104px; touch-action: pan-y">
 <div style="min-height: calc(100% + {{cal.collapseRoom}}px); display: flex; flex-direction: column">
 <div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
@@ -874,6 +874,23 @@ Nová skupina
 </section>
 </sc-if>
 
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0 8px">
+<span style="width: 96px; height: 96px; border-radius: 48px; background: linear-gradient(135deg, #EFA47F, {{accent}}); color: #1B1715; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 600; box-shadow: 0 12px 34px rgba(224,104,62,0.3)">{{profInitials}}</span>
+<span style="font-size: 24px; font-weight: 500; margin-top: 8px">{{profName}}</span>
+<span style="font-size: 14px; color: #A39C96">{{profEmail}}</span>
+</div>
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
+<sc-for list="{{profRows}}" as="x" hint-placeholder-count="3">
+<button onClick="{{x.go}}" style="min-height: 68px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4DED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.d}}"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{x.label}}</span><span style="font-size: 12px; color: #A39C96">{{x.sub}}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</section>
+</sc-if>
+
 <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
 <sc-for list="{{setRows}}" as="x" hint-placeholder-count="4">
@@ -1021,9 +1038,7 @@ Nová skupina
 </sc-if>
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; top: 40px; left: 16px; right: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; pointer-events: none">
-<button onClick="{{openCal}}" aria-label="Kalendár" aria-pressed="{{calPressed}}" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center; {{calBtnFx}}">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{calIconColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-</button>
+<button onClick="{{openProfile}}" aria-label="Profil" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #F3EFEB; font-size: 16px; font-weight: 600; letter-spacing: 0.3px">{{profInitials}}</button>
 <button onClick="{{openSearch}}" aria-label="Hľadať" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
 </button>
@@ -2661,6 +2676,10 @@ class Component extends DCLogic {
         this.setState({ tab: 'catEdit', editCat: id, newSub: '', catBack: 'catMgr' });
       }
     };
+    const openCal = () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0, fabMenu: false } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null, fabMenu: false }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; };
+    const profName = (LIVE && window.BLOCKY.user && window.BLOCKY.user.name) || 'Tomáš Pekár';
+    const profEmail = (LIVE && window.BLOCKY.user && window.BLOCKY.user.email) || 'tomas@arspreuge.sk';
+    const profInitials = profName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
     // Rozpočet (záložka)
     const bCats = cats.slice().sort((a, b) => (b.budget > 0) - (a.budget > 0));
     const bSum = cats.reduce((a, c) => a + (c.budget > 0 ? c.budget : 0), 0);
@@ -2682,12 +2701,14 @@ class Component extends DCLogic {
     };
     // Nastavenia (záložka)
     const setRows = [
+      { label: 'Rozpočet', sub: 'Mesačné limity podľa kategórií', d: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z', go: () => this.setState({ tab: 'budget', subBack: 'settings' }) },
       { label: 'Kategórie', sub: cats.length + ' kategórií a podkategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', go: () => this.setState({ tab: 'catMgr', mgrBack: 'settings' }) },
       { label: 'Agenti', sub: 'Obchodníci a ľudia', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5', go: () => this.setState({ tab: 'agents', subBack: 'settings' }) },
       { label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'settings' }) },
       { label: 'Widgety na Prehľade', sub: 'Poradie a zobrazenie', d: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', go: () => this.setState({ tab: 'widgets' }) }
     ].map((x) => Object.assign({ isLink: false, href: '' }, x));
-    if (LIVE && window.BLOCKY.logout) setRows.push({ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } });
+    const profRows = [{ label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) }, { label: 'Nastavenia', sub: 'Kategórie, agenti, rozpočet, widgety', d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4', go: () => this.setState({ tab: 'settings' }) }];
+    if (LIVE && window.BLOCKY.logout) profRows.push({ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } });
     const ec = cats.find((c) => c.id === s.editCat) || cats[0];
     const ce = {
       name: ec.name, icon: icons[ec.icon] || icons.dots, color: ec.color, tint: ec.tint,
@@ -2764,6 +2785,7 @@ class Component extends DCLogic {
       catEdit: [ec.name || 'Kategória', 'Úprava kategórie'],
       agents: ['Agenti', 'Obchodníci a ľudia, ktorým platíš'],
       budget: ['Rozpočet', 'Tento mesiac podľa kategórií'],
+      profile: ['', ''],
       settings: ['Nastavenia', 'eMoney' + (LIVE && window.BLOCKY.version ? ' · verzia ' + window.BLOCKY.version : '')],
       agentEdit: [ea.name || 'Nový agent', 'Úprava agenta'],
       home: ['Prehľad', ''],
@@ -2783,20 +2805,20 @@ class Component extends DCLogic {
     const go = (t) => () => this.setState({ tab: t, openItem: null });
     return {
       accent: accent,
-      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
+      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', profRows: profRows, isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
       tabBar: [
         { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
-        { k: 'spend', label: 'Výdavky', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
+        { k: 'cal', label: 'Kalendár', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
         { k: 'gap' },
-        { k: 'budget', label: 'Rozpočet', d: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z' },
+        { k: 'spend', label: 'Výdavky', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
         { k: 'settings', label: 'Nastavenia', d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' },
       ].map((b) => {
-        const on = b.k === (tab === 'spend' || tab === 'budget' || tab === 'settings' ? tab : 'home');
+        const on = b.k === (tab === 'spend' || tab === 'settings' ? tab : tab === 'home' && s.calOn ? 'cal' : 'home');
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
-          go: () => this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : { tab: b.k, fabMenu: false }) };
+          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false } : { tab: b.k, fabMenu: false }) };
       }),
-      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'budget' || tab === 'settings', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search',
-      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'agents' || tab === 'accs' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
+      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'detail', showNav: tab === 'home' || tab === 'spend' || tab === 'settings', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget',
+      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'agents' || tab === 'accs' || tab === 'budget' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
@@ -2806,7 +2828,8 @@ class Component extends DCLogic {
       catStats: catStats, recent: all.slice(0, 3), all: all, d: d,
       groups: groups, txs: txs, add: add,
       cal: cal, isCal: tab === 'home' && !!s.calOn,
-      openCal: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
+      openCal: openCal, openProfile: () => this.setState({ tab: 'profile' }), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
+      openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
       calPressed: s.calOn ? 'true' : 'false', calIconColor: s.calOn ? '#1B1715' : '#F3EFEB',
       calBtnFx: s.calOn ? 'background: linear-gradient(135deg, #F5D3BC, ' + accent + '); border-color: transparent; box-shadow: 0 6px 20px rgba(224,104,62,0.45)' : '',
       showWidgetsBtn: !s.calOn,
