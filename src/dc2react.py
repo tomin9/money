@@ -12,6 +12,10 @@ logic = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', src, re.S).gr
 
 # celá obrazovka namiesto artboardu 390x844
 tpl = tpl.replace('width: 390px; height: 844px;', 'width: 100%; height: 100%; max-width: 560px; margin: 0 auto;', 1)
+# pozadie kreslí #blocky-root na celej ploche – stredný stĺpec bez vlastného pozadia (na počítači žiadny pás)
+_i = tpl.index('width: 100%; height: 100%; max-width: 560px;')
+_j = tpl.index('background: ', _i); _k = tpl.index('"', _j)
+tpl = tpl[:_j] + 'background: transparent' + tpl[_k:]
 
 VOID = {'input', 'img', 'meta', 'link', 'br', 'hr', 'source'}
 tok_re = re.compile(r'<!--.*?-->|</([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?)*)\s*(/?)>|([^<]+)', re.S)
