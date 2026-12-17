@@ -413,7 +413,6 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 
 <sc-if value="{{w.balance}}" hint-placeholder-val="{{ true }}">
 <div data-band="1" style="isolation: isolate; order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; padding: 40px 0 18px; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
-<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 70px), rgba(0,0,0,0.5) calc(100% - 35px), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 70px), rgba(0,0,0,0.5) calc(100% - 35px), transparent 100%)"></div>
 <sc-if value="{{noCal}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{goAccsSel}}" aria-label="Zobraziť pohyby" style="{{sumFx}} align-self: center; border: 0; background: transparent; color: #F3EFEB; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px">
 <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #A39C96">{{hName}}
@@ -1100,7 +1099,7 @@ class Component extends DCLogic {
       let m = 'none';
       if (on) {
         const d = cut - el.getBoundingClientRect().top;
-        if (d > -40) m = 'linear-gradient(180deg, transparent ' + Math.round(d - 6) + 'px, #000 ' + Math.round(d + 40) + 'px)';
+        if (d > -50) m = 'linear-gradient(180deg, transparent ' + Math.round(d - 4) + 'px, rgba(0,0,0,0.35) ' + Math.round(d + 18) + 'px, #000 ' + Math.round(d + 50) + 'px)';
       }
       if (el.__m !== m) { el.style.webkitMaskImage = m; el.style.maskImage = m; el.__m = m; }
     }
