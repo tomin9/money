@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.1.0' );
+define( 'EMONEY_VERSION', '1.1.1' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -169,7 +169,7 @@ function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
 <meta name="theme-color" content="#1B1715">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="eMoney">
 <title>Prihlásenie · eMoney</title>
 <link rel="manifest" href="<?php echo esc_url( home_url( '/' . $slug . '/manifest.json' ) ); ?>">
@@ -180,7 +180,7 @@ function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#111}
-body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#F3EFEB;-webkit-font-smoothing:antialiased;
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(32px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#F3EFEB;-webkit-font-smoothing:antialiased;
 background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111 100%)}
 .wrap{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .logo{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 40px rgba(224,104,62,.28)}
@@ -266,7 +266,7 @@ function emoney_output_app() {
 <meta name="theme-color" content="#1B1715">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="eMoney">
 <title>eMoney</title>
 <link rel="manifest" href="<?php echo esc_url( $manifest ); ?>">
@@ -277,8 +277,10 @@ function emoney_output_app() {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#111111;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-#blocky-root{position:fixed;top:0;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111111 100%)}
+#blocky-root{position:fixed;inset:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111111 100%)}
 #blocky-root>div{height:100%}
+/* celá obrazovka iPhonu: tlačidlo + a jeho menu nad indikátorom domovskej obrazovky */
+[aria-label="Pridať platbu alebo naskenovať bloček"],[data-fabmenu]{margin-bottom:env(safe-area-inset-bottom,0px)}
 input,textarea,select{font-size:16px}
 </style>
 <script>window.BLOCKY = <?php echo wp_json_encode( $config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
