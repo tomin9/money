@@ -254,8 +254,10 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; left: 0; right: 0; bottom: {{t.pos}}; border-top: 1px solid rgba(255,255,255,0.07)"></div>
 <div style="position: absolute; left: -48px; width: 42px; text-align: right; bottom: {{t.labelPos}}; font-size: 11px; color: #8D8781">{{t.label}}</div>
 </sc-for>
+<sc-if value="{{chart.hasAvg}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 2px dashed rgba(150, 200, 210, 0.5); z-index: 2"></div>
 <div style="position: absolute; right: 0; bottom: {{chart.avgPos}}; margin-bottom: 4px; z-index: 4; padding: 1px 7px; border-radius: 8px; background: rgba(40,34,31,0.85); font-size: 11px; font-weight: 500; color: rgb(170, 215, 222); white-space: nowrap">{{chart.avgLabel}}</div>
+</sc-if>
 <div style="position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="width: 36px; height: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: flex-end; justify-content: center">
@@ -1531,7 +1533,7 @@ class Component extends DCLogic {
         style: 'width: 22px; height: ' + h + '%; border-radius: 11px 11px 3px 3px; background: linear-gradient(0deg, ' + accent + ' 0%, #F5D3BC 100%);' + glow
       };
     });
-    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(avg) };
+    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(avg), hasAvg: avg > 0.004 };
   }
   renderVals() {
     const s = this.state;
