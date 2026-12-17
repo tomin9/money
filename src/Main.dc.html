@@ -412,7 +412,8 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 
 <sc-if value="{{w.balance}}" hint-placeholder-val="{{ true }}">
-<div style="order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; padding: 40px 0 18px; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
+<div data-band="1" style="isolation: isolate; order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; padding: 40px 0 18px; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 70px), rgba(0,0,0,0.5) calc(100% - 35px), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 70px), rgba(0,0,0,0.5) calc(100% - 35px), transparent 100%)"></div>
 <sc-if value="{{noCal}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{goAccsSel}}" aria-label="Zobraziť pohyby" style="{{sumFx}} align-self: center; border: 0; background: transparent; color: #F3EFEB; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px">
 <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #A39C96">{{hName}}
@@ -1083,6 +1084,27 @@ class Component extends DCLogic {
       this.setState(patch);
     } catch (e) {}
   }
+  // obsah Prehľadu pod hornou časťou postupne mizne (ako zoznam pod kalendárom)
+  paintHomeSoon() {
+    if (this.homeRaf) return;
+    const raf = window.requestAnimationFrame || ((f) => setTimeout(f, 16));
+    this.homeRaf = raf(() => { this.homeRaf = 0; this.paintHome(); });
+  }
+  paintHome() {
+    const main = this.mainEl; if (!main) return;
+    const band = main.querySelector('[data-band]');
+    const on = band && this.state.tab === 'home' && !this.state.calOn;
+    const cut = on ? band.getBoundingClientRect().bottom : 0;
+    for (const el of main.children) {
+      if (el === band || el.tagName === 'INPUT') continue;
+      let m = 'none';
+      if (on) {
+        const d = cut - el.getBoundingClientRect().top;
+        if (d > -40) m = 'linear-gradient(180deg, transparent ' + Math.round(d - 6) + 'px, #000 ' + Math.round(d + 40) + 'px)';
+      }
+      if (el.__m !== m) { el.style.webkitMaskImage = m; el.style.maskImage = m; el.__m = m; }
+    }
+  }
   // potiahnutie riadku doľava odhalí kôš
   rowSwStart(e, src) {
     const t = e.touches ? e.touches[0] : e;
@@ -1209,6 +1231,7 @@ class Component extends DCLogic {
   componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(); }
   componentDidUpdate(prevProps, prevState) {
     const st = this.state;
+    this.paintHomeSoon();
     if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
     if (LIVE && prevState && PERSIST_KEYS.some((k) => prevState[k] !== st[k])) this.queueSave();
     if (LIVE && prevState && prevState.tab !== st.tab && prevState.tab === 'scan') this.stopScan();
@@ -2720,6 +2743,7 @@ class Component extends DCLogic {
       mainRef: (el) => { this.mainEl = el; },
       mainScroll: (e) => {
         if (e.target !== e.currentTarget) return;
+        this.paintHomeSoon();
         const y = Math.max(0, Math.round(e.target.scrollTop));
         const cur = this.state.sy || 0;
         if (y > 240 && cur >= 240) return;
