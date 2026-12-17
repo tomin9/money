@@ -2714,7 +2714,7 @@ class Component extends DCLogic {
       carousel: carousel, hBalFmt: hBalFmt, hName: hName,
       swipe: swipe,
       sumFx: 'filter: blur(' + Math.min(s.sy / 12, 10).toFixed(1) + 'px); opacity: ' + Math.max(0, 1 - s.sy / 140).toFixed(2) + ';',
-      stripBg: s.calOn && tab === 'home' ? 'transparent' : 'rgba(30, 24, 21, ' + (0.08 + Math.min(s.sy / 160, 1) * 0.8).toFixed(2) + ')',
+      stripBg: 'transparent',
       stripBlur: s.calOn && tab === 'home' ? 'none' : 'blur(24px)',
       stickTop: s.calOn && s.tab === 'home' ? '-54px' : '-157px',
       mainRef: (el) => { this.mainEl = el; },
