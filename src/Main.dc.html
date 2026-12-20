@@ -827,9 +827,9 @@ Odfotiť alebo vybrať fotku
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
-<span style="display: flex; align-items: center; gap: 12px">
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0">
 <span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span>
-<span style="font-size: 15px; font-weight: 500">{{g.name}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
 </button>
@@ -1932,6 +1932,7 @@ class Component extends DCLogic {
         name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
         pick: () => this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
         balColor: balOf(a) < 0 ? '#F08A7A' : '#8FD9B4',
+        iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
         rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 64px; position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
         dragDown: (e) => {
           e.preventDefault(); e.stopPropagation();
