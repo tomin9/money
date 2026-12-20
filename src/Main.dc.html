@@ -24,7 +24,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; color: #F3EFEB; font-family: Inter, system-ui, sans-serif; background: radial-gradient(90% 45% at 100% 38%, rgba(140, 84, 56, 0.38), rgba(140, 84, 56, 0) 70%), radial-gradient(70% 35% at 0% 0%, rgba(90, 70, 60, 0.35), rgba(90, 70, 60, 0) 70%), linear-gradient(175deg, #2A221E 0%, #1B1715 45%, #111111 100%)">
 
-<main class="noscroll" ref="{{mainRef}}" onScroll="{{mainScroll}}" onTouchStart="{{swipe.ts}}" onTouchMove="{{swipe.tm}}" onTouchEnd="{{swipe.te}}" onPointerDown="{{swipe.pd}}" onPointerMove="{{swipe.pm}}" onPointerUp="{{swipe.pu}}" style="touch-action: pan-y; height: 100%; box-sizing: border-box; overflow-y: {{mainOverflow}}; padding: 56px 16px {{mainPadB}}; display: flex; flex-direction: column; gap: 18px">
+<main class="noscroll" ref="{{mainRef}}" onScroll="{{mainScroll}}" onTouchStart="{{swipe.ts}}" onTouchMove="{{swipe.tm}}" onTouchEnd="{{swipe.te}}" onPointerDown="{{swipe.pd}}" onPointerMove="{{swipe.pm}}" onPointerUp="{{swipe.pu}}" style="touch-action: pan-y; height: 100%; box-sizing: border-box; overflow-y: {{mainOverflow}}; overflow-x: hidden; padding: 56px 16px {{mainPadB}}; display: flex; flex-direction: column; gap: 18px">
 
 <sc-if value="{{saveErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="border-radius: 14px; background: rgba(238,107,91,0.16); color: #F3B4A9; font-size: 13px; padding: 10px 14px">Zmeny sa nepodarilo uložiť na server. Skúsim to znova pri ďalšej zmene.</div></sc-if>
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
@@ -305,7 +305,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 <sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
 <div style="order: -40; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
-<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 104px; touch-action: pan-y">
+<div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 104px; touch-action: pan-y">
 <div style="min-height: calc(100% + {{cal.collapseRoom}}px); display: flex; flex-direction: column">
 <div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
