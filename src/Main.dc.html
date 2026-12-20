@@ -1347,7 +1347,22 @@ class Component extends DCLogic {
     if (body) body.style.transform = t > 0 ? 'translateY(' + (-t) + 'px)' : 'none';
     // kalendár končí na spodnej hrane – pod ňou je vidno pôvodné pozadie
     const cbot = Math.max(0, g.W * 54 - eRel);
-    if (body) body.style.clipPath = 'inset(' + Math.max(0, t) + 'px 0 ' + cbot + 'px 0 round 0 0 4px 4px / 0 0 14px 14px)'; // hore orezať, čo sa zasunulo pod hlavičku
+    if (body) {
+      // orezanie s oblúkom presne podľa spodného okraja (kruh s polomerom 28 px), aby bočné čiary plynulo prešli do oblúka
+      const vb = g.W * 54 - cbot, ct = vb - 14, tp = Math.max(0, t), R = 28;
+      const pts = [];
+      for (let i = 0; i <= 7; i++) { const yy2 = i * 2; pts.push([R - Math.sqrt(R * R - yy2 * yy2), ct + yy2]); }
+      const right = pts.map((p) => 'calc(100% - ' + p[0].toFixed(2) + 'px) ' + p[1].toFixed(2) + 'px');
+      const left = pts.slice().reverse().map((p) => p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px');
+      body.style.clipPath = 'polygon(0 ' + tp + 'px, 100% ' + tp + 'px, ' + right.join(', ') + ', ' + left.join(', ') + ')';
+      // vrstva so zbaleným týždňom – rovnaký oblúk dole (54 px vysoká, oblúk od 40 px)
+      const slotEl = list.querySelector('[data-slot]');
+      if (slotEl && !slotEl.__clip) {
+        const sp = []; for (let i = 0; i <= 7; i++) { const yy2 = i * 2; sp.push([R - Math.sqrt(R * R - yy2 * yy2), 40 + yy2]); }
+        slotEl.style.clipPath = 'polygon(0 0, 100% 0, ' + sp.map((p) => 'calc(100% - ' + p[0].toFixed(2) + 'px) ' + p[1].toFixed(2) + 'px').join(', ') + ', ' + sp.slice().reverse().map((p) => p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px').join(', ') + ')';
+        slotEl.__clip = 1;
+      }
+    } // hore orezať, čo sa zasunulo pod hlavičku
     // spodný oblúk kreslí hlavička (je pevná) – posúva sa v tom istom snímku ako orezanie, takže sa nikdy neoddelí
     const ncap = list.querySelector('[data-ncap]');
     if (ncap) ncap.style.transform = 'translateY(' + (g.W * 54 - t - cbot - 14) + 'px)';
