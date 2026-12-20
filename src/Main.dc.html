@@ -635,7 +635,7 @@ Upraviť widgety
 
 <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); overflow: hidden">
-<div style="position: relative; display: flex; align-items: flex-start; transform: translateX({{d.slideX}}); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1)">
+<div style="position: relative; display: flex; align-items: flex-start; min-height: {{d.cardMinH}}; transform: translateX({{d.slideX}}); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1)">
 <div aria-hidden="{{d.isAgent}}" style="flex: 0 0 100%; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 12px; opacity: {{d.pane1Op}}; transition: opacity 0.25s">
 
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
@@ -2596,6 +2596,7 @@ class Component extends DCLogic {
       pane1Op: slid ? '0' : '1',
       pane2Op: slid ? '1' : '0',
       isCatPick: s.dSheet === 'catpick',
+      cardMinH: s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa) ? (LIVE ? 'max(380px, calc(100vh - 260px))' : '560px') : '0px',
       choose: !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa)), noChoose: !(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa)),
       chooseManual: () => this.setState({ addChoose: false, dSheet: null, shopQ: '' }),
       chooseScan: () => this.setState({ addChoose: false, dSheet: null, shopQ: '', pendCat: s.cat[sel.id] ? { cat: s.cat[sel.id], sub: s.subCat[sel.id] || null } : null, userRcpts: (s.userRcpts || []).filter((x) => x.id !== sel.id), tab: 'scan', prevTab: s.backTo || 'home' }),
