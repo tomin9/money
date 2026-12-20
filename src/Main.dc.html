@@ -783,6 +783,7 @@ Odfotiť alebo vybrať fotku
 </section>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
 <span style="display: flex; align-items: center; gap: 8px">
 <span style="width: 30px; height: 30px; flex: none; border-radius: 15px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span>
@@ -791,19 +792,20 @@ Odfotiť alebo vybrať fotku
 <span style="font-size: 20px; font-weight: 400">{{g.balanceFmt}}</span>
 <span style="font-size: 12px; color: #A39C96">{{g.kind}}</span>
 </button>
+</sc-if>
+<sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 118px; border-radius: 22px; padding: 12px 14px; color: #F3EFEB; display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(245,211,188,0.35); background: rgba(255,255,255,0.05)">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 30px; height: 30px; flex: none; border-radius: 15px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span><input aria-label="Názov" value="{{g.nameVal}}" onInput="{{g.onName}}" style="flex: 1; min-width: 0; height: 34px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.16); background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; font-weight: 500; padding: 0; outline: none"></span>
+<span style="font-size: 11px; color: #A39C96">Počiatočný zostatok</span>
+<span style="display: flex; align-items: center; gap: 4px"><input aria-label="Počiatočný zostatok" inputmode="decimal" value="{{g.baseVal}}" onInput="{{g.onBase}}" onBlur="{{g.onBaseBlur}}" style="flex: 1; min-width: 0; height: 32px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.16); background: transparent; color: #F3EFEB; font: inherit; font-size: 18px; padding: 0; outline: none"><span style="color: #A39C96">€</span></span>
+</div>
+</sc-if>
 </sc-for>
 <button onClick="{{addGroup}}" style="min-height: 118px; border-radius: 22px; border: 1px dashed rgba(255,255,255,0.22); background: transparent; color: #D8D2CC; font-size: 14px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 Nová skupina
 </button>
 </div>
-<sc-if value="{{accSel}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 10px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 0 16px">
-<span style="font-size: 14px; color: #D8D2CC; flex: none">Počiatočný zostatok · {{accSelName}}</span>
-<input aria-label="Počiatočný zostatok" inputmode="decimal" value="{{accBaseInput}}" onInput="{{onAccBase}}" onBlur="{{onAccBaseBlur}}" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; text-align: right; outline: none">
-<span style="color: #A39C96">€</span>
-</div>
-</sc-if>
 
 
 
@@ -1037,6 +1039,9 @@ Nová skupina
 
 </main>
 <input type="file" accept="image/*" capture="environment" ref="{{photoInputRef}}" onChange="{{onScanPhoto}}" aria-hidden="true" tabindex="-1" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; top: -10px">
+<sc-if value="{{showAccEdit}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{toggleAccEdit}}" style="position: absolute; top: 40px; right: 16px; z-index: 6; height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); color: #F3EFEB; font-size: 15px; font-weight: 500">{{accEditLabel}}</button>
+</sc-if>
 <sc-if value="{{d.isDraft}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 40px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -1099,7 +1104,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1851,12 +1856,12 @@ class Component extends DCLogic {
 
     // Skupiny (účty) a pohyby
     const accDefs = [
-      { id: 'vub', name: 'VÚB', kind: LIVE ? 'Banka' : 'Banka · dnes 06:00', color: '#F0C35A', tint: 'rgba(240,195,90,0.16)', base: LIVE ? (+((s.accBase || {}).vub) || 0) : 1248.3, manual: LIVE },
-      { id: 'rev', name: 'Revolut', kind: LIVE ? 'Banka' : 'Banka · dnes 06:00', color: '#8DA9F0', tint: 'rgba(141,169,240,0.16)', base: LIVE ? (+((s.accBase || {}).rev) || 0) : 312.45, manual: LIVE },
-      { id: 'cash', name: 'Hotovosť', kind: 'Ručne', color: '#6CC59A', tint: 'rgba(108,197,154,0.16)', base: LIVE ? (+((s.accBase || {}).cash) || 0) : 5.8, manual: true }
+      { id: 'vub', name: ((s.accNames || {}).vub || '').trim() || 'VÚB', kind: LIVE ? 'Banka' : 'Banka · dnes 06:00', color: '#F0C35A', tint: 'rgba(240,195,90,0.16)', base: LIVE ? (+((s.accBase || {}).vub) || 0) : 1248.3, manual: LIVE },
+      { id: 'rev', name: ((s.accNames || {}).rev || '').trim() || 'Revolut', kind: LIVE ? 'Banka' : 'Banka · dnes 06:00', color: '#8DA9F0', tint: 'rgba(141,169,240,0.16)', base: LIVE ? (+((s.accBase || {}).rev) || 0) : 312.45, manual: LIVE },
+      { id: 'cash', name: ((s.accNames || {}).cash || '').trim() || 'Hotovosť', kind: 'Ručne', color: '#6CC59A', tint: 'rgba(108,197,154,0.16)', base: LIVE ? (+((s.accBase || {}).cash) || 0) : 5.8, manual: true }
     ];
     for (let i = 1; i <= s.extra; i++) {
-      accDefs.push({ id: 'g' + i, name: 'Skupina ' + i, kind: 'Ručne', color: '#C3A1EE', tint: 'rgba(195,161,238,0.16)', base: LIVE ? (+((s.accBase || {})['g' + i]) || 0) : 0, manual: true });
+      accDefs.push({ id: 'g' + i, name: ((s.accNames || {})['g' + i] || '').trim() || 'Skupina ' + i, kind: 'Ručne', color: '#C3A1EE', tint: 'rgba(195,161,238,0.16)', base: LIVE ? (+((s.accBase || {})['g' + i]) || 0) : 0, manual: true });
     }
     const accById = {};
     accDefs.forEach((a) => { accById[a.id] = a; });
@@ -1888,6 +1893,11 @@ class Component extends DCLogic {
       return {
         name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
         pick: () => this.setState({ acc: on ? 'all' : a.id }),
+        nameVal: (s.accNames || {})[a.id] !== undefined ? s.accNames[a.id] : a.name,
+        onName: (e) => this.setState({ accNames: Object.assign({}, s.accNames, { [a.id]: e.target.value }) }),
+        baseVal: (s.accBaseEd || {})[a.id] !== undefined ? s.accBaseEd[a.id] : this.money2((s.accBase || {})[a.id] || 0),
+        onBase: (e) => this.setState({ accBaseEd: Object.assign({}, s.accBaseEd, { [a.id]: e.target.value }) }),
+        onBaseBlur: (e) => { const ed = Object.assign({}, s.accBaseEd); delete ed[a.id]; this.setState({ accBase: Object.assign({}, s.accBase, { [a.id]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEd: ed }); },
         style: 'min-height: 118px; border-radius: 22px; padding: 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
       };
     });
@@ -2927,7 +2937,7 @@ class Component extends DCLogic {
       budgetPct: Math.min(100, Math.round(total / budget * 100)) + '%',
       periods: periods, chart: chart,
       catStats: catStats, recent: all.slice(0, 3), all: all, d: d,
-      groups: groups, txs: txs, add: add,
+      groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
       cal: cal, isCal: tab === 'home' && !!s.calOn,
       openCal: openCal, openProfile: () => this.setState({ tab: 'profile' }), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
       openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
