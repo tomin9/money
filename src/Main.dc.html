@@ -1327,9 +1327,8 @@ class Component extends DCLogic {
   // Zbaľovanie kalendára robí prehliadač sám (sticky vrstvy). JS len označí deň navrchu a týždeň, ktorý ostane.
   applyCalScroll(y) {
     this.calY = y;
-    if (this.calRaf) return;
-    const raf = window.requestAnimationFrame || ((f) => setTimeout(f, 16));
-    this.calRaf = raf(() => { this.calRaf = null; this.paintCal(this.calY); });
+    // hneď v tom istom snímku ako posun – inak sa spodok kalendára na chvíľu oddelí od zvyšku
+    this.paintCal(y);
   }
   paintCal(y) {
     const g = this.calGeom, list = this.calList;
@@ -1345,7 +1344,13 @@ class Component extends DCLogic {
     const body = list.querySelector('[data-calbody]');
     if (body) body.style.transform = t > 0 ? 'translateY(' + (-t) + 'px)' : 'none';
     // kalendár končí na spodnej hrane – pod ňou je vidno pôvodné pozadie
-    if (body) body.style.clipPath = 'inset(' + Math.max(0, t) + 'px 0 ' + Math.max(0, g.W * 54 - eRel) + 'px 0)'; // hore orezať, čo sa zasunulo pod hlavičku (inak trčí v rohoch)
+    if (body) {
+      // spodok kalendára vždy presne po vrch spodného oblúka (aj pri dobehu/odskoku posúvania na iPhone)
+      const capEl = list.querySelector('[data-cap]');
+      let cb = Math.max(0, g.W * 54 - eRel);
+      if (capEl) { const br = body.getBoundingClientRect(), ct = capEl.getBoundingClientRect().top; cb = Math.max(0, br.bottom - ct); }
+      body.style.clipPath = 'inset(' + Math.max(0, t) + 'px 0 ' + cb.toFixed(1) + 'px 0)'; // hore orezať, čo sa zasunulo pod hlavičku (inak trčí v rohoch)
+    }
     // položky miznú pod riadkom s dátumom (zoznam je priehľadný)
     const cut = lt + g.hdrTop + 8;
     list.querySelectorAll('[data-dayhdr]').forEach((el) => {
