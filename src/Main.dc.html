@@ -2381,7 +2381,7 @@ class Component extends DCLogic {
       spySum: (dayGroups[0] || {}).sum || '',
       groups: dayGroups, hdrTop: (calModeM ? headH : headH + 78) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (calRowsAll.length * 54 - 14) + 'px)', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + 54,
       fullH: weeks * 54 - 4,
-      collapseRoom: calModeM ? 0 : calTotal + 20,
+      collapseRoom: calModeM ? 0 : calTotal + 1, // len toľko, aby sa kalendár zbalil – pri krátkom zozname dátum nezájde pod kalendár
       wrapRef: (el) => { this.calWrap = el; },
       clipRef: (el) => { this.calClip = el; },
       gridRef: (el) => { this.calGrid = el; if (el) this.applyCalScroll(this.calList ? this.calList.scrollTop : 0); },
