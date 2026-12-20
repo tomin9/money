@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.61
+ * Version:           1.4.62
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.61' );
+define( 'EMONEY_VERSION', '1.4.62' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -107,6 +107,10 @@ function emoney_template_redirect() {
 	if ( ! current_user_can( emoney_capability() ) ) {
 		status_header( 403 );
 		emoney_login_page( 'Tento účet nemá prístup k appke eMoney.', true );
+		exit;
+	}
+	if ( isset( $_GET['code'], $_GET['state'] ) ) {
+		emoney_bank_callback( sanitize_text_field( wp_unslash( $_GET['code'] ) ), sanitize_text_field( wp_unslash( $_GET['state'] ) ) );
 		exit;
 	}
 	emoney_output_app();
@@ -255,6 +259,7 @@ function emoney_output_app() {
 			'email' => wp_get_current_user()->user_email,
 		),
 		'logout'  => wp_logout_url( home_url( '/' . emoney_slug() . '/' ) ),
+		'bank'    => emoney_bank_public( $user_id ),
 	);
 	$slug     = emoney_slug();
 	$icon     = EMONEY_URL . 'assets/icon-180.png';
@@ -368,6 +373,21 @@ function emoney_register_routes() {
 		)
 	);
 }
+
+function emoney_register_bank_routes() {
+	foreach ( array( 'aspsps' => 'emoney_rest_bank_aspsps', 'start' => 'emoney_rest_bank_start', 'sync' => 'emoney_rest_bank_sync', 'unlink' => 'emoney_rest_bank_unlink' ) as $route => $cb ) {
+		register_rest_route(
+			'emoney/v1',
+			'/bank/' . $route,
+			array(
+				'methods'             => 'POST',
+				'callback'            => $cb,
+				'permission_callback' => 'emoney_can_use',
+			)
+		);
+	}
+}
+add_action( 'rest_api_init', 'emoney_register_bank_routes' );
 
 function emoney_rest_get_state() {
 	return rest_ensure_response( array( 'data' => emoney_get_data( get_current_user_id() ) ) );
@@ -582,3 +602,307 @@ add_filter(
 		return $links;
 	}
 );
+
+
+/* ---------------------------------------------------------------------------
+ * Napojenie na banku cez Enable Banking (PSD2) – v bezplatnom režime len na
+ * vlastné účty. Kľúče sa zadávajú v Nastavenia → eMoney – banka.
+ * ------------------------------------------------------------------------ */
+
+define( 'EMONEY_EB_API', 'https://api.enablebanking.com' );
+
+function emoney_eb_settings() {
+	$o = get_option( 'emoney_eb', array() );
+	return array(
+		'app_id' => isset( $o['app_id'] ) ? (string) $o['app_id'] : '',
+		'key'    => isset( $o['key'] ) ? (string) $o['key'] : '',
+	);
+}
+
+function emoney_eb_redirect_url() {
+	return home_url( '/' . emoney_slug() . '/' );
+}
+
+function emoney_b64url( $data ) {
+	return rtrim( strtr( base64_encode( $data ), '+/', '-_' ), '=' );
+}
+
+function emoney_eb_jwt() {
+	$cfg = emoney_eb_settings();
+	if ( '' === $cfg['app_id'] || '' === $cfg['key'] ) {
+		return new WP_Error( 'emoney_bank_cfg', 'Napojenie na banku ešte nie je nastavené (Nastavenia → eMoney – banka).' );
+	}
+	$now     = time();
+	$header  = emoney_b64url( wp_json_encode( array( 'typ' => 'JWT', 'alg' => 'RS256', 'kid' => $cfg['app_id'] ) ) );
+	$payload = emoney_b64url( wp_json_encode( array( 'iss' => 'enablebanking.com', 'aud' => 'api.enablebanking.com', 'iat' => $now, 'exp' => $now + 3600 ) ) );
+	$pkey    = openssl_pkey_get_private( $cfg['key'] );
+	if ( ! $pkey ) {
+		return new WP_Error( 'emoney_bank_key', 'Súkromný kľúč pre Enable Banking sa nedá načítať.' );
+	}
+	$sig = '';
+	if ( ! openssl_sign( $header . '.' . $payload, $sig, $pkey, OPENSSL_ALGO_SHA256 ) ) {
+		return new WP_Error( 'emoney_bank_sign', 'Podpísanie požiadavky zlyhalo.' );
+	}
+	return $header . '.' . $payload . '.' . emoney_b64url( $sig );
+}
+
+function emoney_eb_request( $method, $path, $body = null ) {
+	$jwt = emoney_eb_jwt();
+	if ( is_wp_error( $jwt ) ) {
+		return $jwt;
+	}
+	$args = array(
+		'method'  => $method,
+		'timeout' => 25,
+		'headers' => array(
+			'Authorization' => 'Bearer ' . $jwt,
+			'Content-Type'  => 'application/json',
+			'Accept'        => 'application/json',
+		),
+	);
+	if ( null !== $body ) {
+		$args['body'] = wp_json_encode( $body );
+	}
+	$res = wp_remote_request( EMONEY_EB_API . $path, $args );
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'emoney_bank_net', 'Banka momentálne neodpovedá. Skús to neskôr.' );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$json = json_decode( wp_remote_retrieve_body( $res ), true );
+	if ( $code < 200 || $code >= 300 ) {
+		$msg = is_array( $json ) && ! empty( $json['message'] ) ? (string) $json['message'] : 'Chyba ' . $code;
+		return new WP_Error( 'emoney_bank_http', 'Banka vrátila chybu: ' . $msg, array( 'status' => 502 ) );
+	}
+	return is_array( $json ) ? $json : array();
+}
+
+function emoney_bank_links( $user_id ) {
+	$l = get_user_meta( $user_id, 'emoney_bank', true );
+	return is_array( $l ) ? $l : array();
+}
+
+/* čo smie vidieť appka – bez session_id */
+function emoney_bank_public( $user_id ) {
+	$out = array( 'configured' => '' !== emoney_eb_settings()['app_id'] && '' !== emoney_eb_settings()['key'], 'links' => array() );
+	foreach ( emoney_bank_links( $user_id ) as $acc => $l ) {
+		$out['links'][ $acc ] = array(
+			'bank'        => isset( $l['aspsp'] ) ? $l['aspsp'] : '',
+			'valid_until' => isset( $l['valid_until'] ) ? $l['valid_until'] : '',
+			'iban'        => isset( $l['iban'] ) ? $l['iban'] : '',
+			'synced'      => isset( $l['synced'] ) ? (int) $l['synced'] : 0,
+		);
+	}
+	$done = get_user_meta( $user_id, 'emoney_bank_msg', true );
+	if ( $done ) {
+		$out['msg'] = $done;
+		delete_user_meta( $user_id, 'emoney_bank_msg' );
+	}
+	return $out;
+}
+
+function emoney_rest_bank_aspsps( WP_REST_Request $req ) {
+	$country = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) $req->get_param( 'country' ) ) );
+	$country = $country ? substr( $country, 0, 2 ) : 'SK';
+	$cache   = get_transient( 'emoney_eb_aspsps_' . $country );
+	if ( is_array( $cache ) ) {
+		return rest_ensure_response( array( 'banks' => $cache ) );
+	}
+	$res = emoney_eb_request( 'GET', '/aspsps?country=' . rawurlencode( $country ) . '&psu_type=personal' );
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	$banks = array();
+	foreach ( (array) ( $res['aspsps'] ?? array() ) as $a ) {
+		if ( empty( $a['name'] ) ) {
+			continue;
+		}
+		$banks[] = array( 'name' => (string) $a['name'], 'country' => (string) ( $a['country'] ?? $country ), 'logo' => (string) ( $a['logo'] ?? '' ) );
+	}
+	set_transient( 'emoney_eb_aspsps_' . $country, $banks, DAY_IN_SECONDS );
+	return rest_ensure_response( array( 'banks' => $banks ) );
+}
+
+function emoney_rest_bank_start( WP_REST_Request $req ) {
+	$acc     = sanitize_key( (string) $req->get_param( 'acc' ) );
+	$name    = sanitize_text_field( (string) $req->get_param( 'bank' ) );
+	$country = strtoupper( substr( preg_replace( '/[^A-Za-z]/', '', (string) $req->get_param( 'country' ) ), 0, 2 ) );
+	if ( '' === $acc || '' === $name || '' === $country ) {
+		return new WP_Error( 'emoney_bank_args', 'Chýba účet alebo banka.', array( 'status' => 400 ) );
+	}
+	$state = wp_generate_password( 32, false );
+	update_user_meta( get_current_user_id(), 'emoney_bank_pending', array( 'state' => $state, 'acc' => $acc, 'aspsp' => $name, 'country' => $country, 't' => time() ) );
+	$res = emoney_eb_request(
+		'POST',
+		'/auth',
+		array(
+			'access'       => array( 'valid_until' => gmdate( 'Y-m-d\TH:i:s\Z', time() + 179 * DAY_IN_SECONDS ) ),
+			'aspsp'        => array( 'name' => $name, 'country' => $country ),
+			'state'        => $state,
+			'redirect_url' => emoney_eb_redirect_url(),
+			'psu_type'     => 'personal',
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	if ( empty( $res['url'] ) ) {
+		return new WP_Error( 'emoney_bank_url', 'Banka nevrátila adresu na prihlásenie.', array( 'status' => 502 ) );
+	}
+	return rest_ensure_response( array( 'url' => esc_url_raw( $res['url'] ) ) );
+}
+
+function emoney_bank_callback( $code, $state ) {
+	$user_id = get_current_user_id();
+	$pending = get_user_meta( $user_id, 'emoney_bank_pending', true );
+	delete_user_meta( $user_id, 'emoney_bank_pending' );
+	$back = emoney_eb_redirect_url();
+	if ( ! is_array( $pending ) || empty( $pending['state'] ) || ! hash_equals( $pending['state'], $state ) || time() - (int) $pending['t'] > HOUR_IN_SECONDS ) {
+		update_user_meta( $user_id, 'emoney_bank_msg', 'Prepojenie s bankou vypršalo, skús to znova.' );
+		wp_safe_redirect( $back );
+		return;
+	}
+	$res = emoney_eb_request( 'POST', '/sessions', array( 'code' => $code ) );
+	if ( is_wp_error( $res ) || empty( $res['session_id'] ) ) {
+		update_user_meta( $user_id, 'emoney_bank_msg', is_wp_error( $res ) ? $res->get_error_message() : 'Banka nevrátila prístup.' );
+		wp_safe_redirect( $back );
+		return;
+	}
+	$uids = array();
+	$iban = '';
+	foreach ( (array) ( $res['accounts'] ?? array() ) as $a ) {
+		if ( ! empty( $a['uid'] ) ) {
+			$uids[] = (string) $a['uid'];
+			if ( '' === $iban && ! empty( $a['account_id']['iban'] ) ) {
+				$iban = (string) $a['account_id']['iban'];
+			}
+		}
+	}
+	$links                     = emoney_bank_links( $user_id );
+	$links[ $pending['acc'] ] = array(
+		'session'     => (string) $res['session_id'],
+		'uids'        => $uids,
+		'aspsp'       => $pending['aspsp'],
+		'country'     => $pending['country'],
+		'iban'        => $iban,
+		'valid_until' => (string) ( $res['access']['valid_until'] ?? '' ),
+		'synced'      => 0,
+	);
+	update_user_meta( $user_id, 'emoney_bank', $links );
+	update_user_meta( $user_id, 'emoney_bank_msg', 'ok:' . $pending['acc'] );
+	wp_safe_redirect( $back );
+}
+
+function emoney_rest_bank_unlink( WP_REST_Request $req ) {
+	$acc   = sanitize_key( (string) $req->get_param( 'acc' ) );
+	$links = emoney_bank_links( get_current_user_id() );
+	if ( isset( $links[ $acc ] ) ) {
+		emoney_eb_request( 'DELETE', '/sessions/' . rawurlencode( $links[ $acc ]['session'] ) );
+		unset( $links[ $acc ] );
+		update_user_meta( get_current_user_id(), 'emoney_bank', $links );
+	}
+	return rest_ensure_response( array( 'ok' => true ) );
+}
+
+function emoney_rest_bank_sync( WP_REST_Request $req ) {
+	$user_id = get_current_user_id();
+	$acc     = sanitize_key( (string) $req->get_param( 'acc' ) );
+	$links   = emoney_bank_links( $user_id );
+	if ( ! isset( $links[ $acc ] ) ) {
+		return new WP_Error( 'emoney_bank_none', 'Účet nie je prepojený s bankou.', array( 'status' => 400 ) );
+	}
+	$link    = $links[ $acc ];
+	$from    = gmdate( 'Y-m-d', $link['synced'] ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
+	$txs     = array();
+	$balance = null;
+	foreach ( $link['uids'] as $uid ) {
+		$b = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/balances' );
+		if ( is_wp_error( $b ) ) {
+			return $b;
+		}
+		foreach ( (array) ( $b['balances'] ?? array() ) as $bal ) {
+			if ( isset( $bal['balance_amount']['amount'] ) ) {
+				$balance = ( null === $balance ? 0 : $balance ) + (float) $bal['balance_amount']['amount'];
+				break;
+			}
+		}
+		$cont  = '';
+		$pages = 0;
+		do {
+			$q = '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from . ( $cont ? '&continuation_key=' . rawurlencode( $cont ) : '' );
+			$t = emoney_eb_request( 'GET', $q );
+			if ( is_wp_error( $t ) ) {
+				return $t;
+			}
+			foreach ( (array) ( $t['transactions'] ?? array() ) as $x ) {
+				if ( isset( $x['status'] ) && 'BOOK' !== $x['status'] ) {
+					continue;
+				}
+				$amt  = (float) ( $x['transaction_amount']['amount'] ?? 0 );
+				$out  = ( $x['credit_debit_indicator'] ?? '' ) === 'DBIT';
+				$amt  = $out ? -abs( $amt ) : abs( $amt );
+				$who  = $out ? ( $x['creditor']['name'] ?? '' ) : ( $x['debtor']['name'] ?? '' );
+				$info = is_array( $x['remittance_information'] ?? null ) ? implode( ' ', $x['remittance_information'] ) : '';
+				$date = (string) ( $x['booking_date'] ?? ( $x['value_date'] ?? '' ) );
+				$id   = (string) ( $x['entry_reference'] ?? ( $x['transaction_id'] ?? md5( $uid . $date . $amt . $who . $info ) ) );
+				$txs[] = array(
+					'id'    => substr( md5( $uid . '|' . $id ), 0, 16 ),
+					'date'  => $date,
+					'amt'   => round( $amt, 2 ),
+					'title' => trim( $who ) !== '' ? trim( $who ) : ( trim( $info ) !== '' ? trim( $info ) : ( $out ? 'Platba' : 'Príjem' ) ),
+					'note'  => trim( $info ),
+				);
+			}
+			$cont = (string) ( $t['continuation_key'] ?? '' );
+			++$pages;
+		} while ( $cont && $pages < 20 );
+	}
+	$links[ $acc ]['synced'] = time();
+	update_user_meta( $user_id, 'emoney_bank', $links );
+	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'synced' => time() ) );
+}
+
+/* nastavenia kľúčov */
+add_action( 'admin_menu', function () {
+	add_options_page( 'eMoney – banka', 'eMoney – banka', 'manage_options', 'emoney-bank', 'emoney_bank_settings_page' );
+} );
+
+function emoney_bank_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( isset( $_POST['emoney_eb_save'] ) && check_admin_referer( 'emoney_eb' ) ) {
+		$cur = emoney_eb_settings();
+		$key = isset( $_POST['emoney_eb_key'] ) ? trim( (string) wp_unslash( $_POST['emoney_eb_key'] ) ) : '';
+		update_option(
+			'emoney_eb',
+			array(
+				'app_id' => sanitize_text_field( wp_unslash( $_POST['emoney_eb_app'] ?? '' ) ),
+				'key'    => '' !== $key ? $key : $cur['key'],
+			),
+			false
+		);
+		echo '<div class="updated"><p>Uložené.</p></div>';
+	}
+	$cfg = emoney_eb_settings();
+	?>
+	<div class="wrap">
+		<h1>eMoney – napojenie na banku</h1>
+		<p>Pohyby z účtov sa sťahujú cez <a href="https://enablebanking.com" target="_blank" rel="noopener">Enable Banking</a> (PSD2). Na vlastné účty je to zadarmo:</p>
+		<ol>
+			<li>Zaregistruj sa na enablebanking.com a v Control Panel vytvor aplikáciu typu <b>Production</b>.</li>
+			<li>Ako Redirect URL zadaj: <code><?php echo esc_html( emoney_eb_redirect_url() ); ?></code></li>
+			<li>Stiahni si súkromný kľúč (.pem) a skopíruj ID aplikácie.</li>
+			<li>V Control Panel daj <b>Link accounts</b> a prepoj svoje banky (VÚB, Revolut…) – len tieto účty potom appka uvidí.</li>
+			<li>ID a kľúč vlož sem a v appke pri účte ťukni na „Pripojiť účet“.</li>
+		</ol>
+		<form method="post">
+			<?php wp_nonce_field( 'emoney_eb' ); ?>
+			<table class="form-table">
+				<tr><th><label for="emoney_eb_app">ID aplikácie</label></th><td><input type="text" class="regular-text" id="emoney_eb_app" name="emoney_eb_app" value="<?php echo esc_attr( $cfg['app_id'] ); ?>"></td></tr>
+				<tr><th><label for="emoney_eb_key">Súkromný kľúč (PEM)</label></th><td><textarea id="emoney_eb_key" name="emoney_eb_key" rows="8" class="large-text code" placeholder="<?php echo $cfg['key'] ? esc_attr( 'Kľúč je uložený – nechaj prázdne, ak ho nemeníš' ) : '-----BEGIN PRIVATE KEY-----'; ?>"></textarea></td></tr>
+			</table>
+			<p><button type="submit" name="emoney_eb_save" class="button button-primary">Uložiť</button></p>
+		</form>
+	</div>
+	<?php
+}

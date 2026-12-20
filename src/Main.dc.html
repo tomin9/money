@@ -784,20 +784,26 @@ Odfotiť alebo vybrať fotku
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 0 18px; display: flex; flex-direction: column">
 <label style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <input aria-label="Názov účtu" value="{{acx.name}}" onInput="{{acx.onName}}" placeholder="Názov" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 18px; font-weight: 500; padding: 0; outline: none">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D8D2CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg>
+<span style="position: relative; width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D8D2CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg><sc-if value="{{acx.logo}}" hint-placeholder-val="{{ false }}"><img src="{{acx.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 32px; height: 32px; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
 </label>
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">Zostatok</span><span style="font-size: 15px; font-weight: 500">{{acx.balFmt}}</span></div>
+<sc-if value="{{acx.notLinked}}" hint-placeholder-val="{{ true }}">
 <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="font-size: 15px; color: #A39C96; flex: none">Počiatočný stav</span>
 <input aria-label="Počiatočný stav" inputmode="decimal" value="{{acx.base}}" onInput="{{acx.onBase}}" onBlur="{{acx.onBaseBlur}}" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; text-align: right; padding: 0; outline: none">
 <span style="color: #A39C96">€</span>
 </label>
+</sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="font-size: 15px; color: #A39C96">Mena</span><span style="font-size: 15px; color: #A39C96">EUR</span>
 </div>
 <label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0 12px">
 <span style="font-size: 12px; color: #A39C96">Opis</span>
 <input aria-label="Opis" value="{{acx.note}}" onInput="{{acx.onNote}}" placeholder="Napr. banka, na čo slúži" style="height: 30px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; padding: 0; outline: none">
+</label>
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0 12px; border-top: 1px solid rgba(255,255,255,0.06)">
+<span style="font-size: 12px; color: #A39C96">Web stránka</span>
+<input aria-label="Web stránka" value="{{acx.web}}" onInput="{{acx.onWeb}}" inputmode="url" autocapitalize="none" placeholder="napr. vub.sk – podľa nej sa zobrazí logo" style="height: 30px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; padding: 0; outline: none">
 </label>
 </section>
 <sc-if value="{{acx.hasBank}}" hint-placeholder-val="{{ true }}">
@@ -814,8 +820,25 @@ Odfotiť alebo vybrať fotku
 <sc-if value="{{acx.noBank}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{acx.connect}}" style="min-height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: #F3EFEB; font-size: 16px; text-align: left; padding: 0 18px; display: flex; align-items: center; justify-content: space-between">Pripojiť bankový účet<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </sc-if>
+<sc-if value="{{acx.notLinked}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{acx.openPick}}" style="min-height: 64px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: #F3EFEB; text-align: left; padding: 0 18px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Pripojiť účet</span><span style="font-size: 12px; color: #A39C96">Pohyby sa budú sťahovať priamo z banky</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</sc-if>
+<sc-if value="{{acx.linked}}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 28px; border: 1px solid rgba(143,217,180,0.25); background: rgba(108,197,154,0.06); padding: 14px 18px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #8FD9B4">Prepojené s bankou</span><span style="font-size: 16px; font-weight: 500">{{acx.linkLabel}}</span><span style="font-size: 12px; color: #A39C96">{{acx.syncInfo}}</span></span><span style="display: flex; gap: 8px"><button onClick="{{acx.sync}}" style="flex: 1; height: 44px; border-radius: 22px; border: 0; background: linear-gradient(90deg, {{accent}}, #F0B48E); color: #1B1715; font-size: 15px; font-weight: 600">{{acx.syncLabel}}</button><button onClick="{{acx.unlink}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: #D8D2CC; font-size: 15px">Odpojiť</button></span></section>
+</sc-if>
 <sc-if value="{{acx.canDel}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{acx.del}}" style="min-height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: #F08A7A; font-size: 16px; font-weight: 500; text-align: left; padding: 0 18px">Odstrániť</button>
+</sc-if>
+<sc-if value="{{bp.on}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 60; background: rgba(17,15,14,0.97); display: flex; flex-direction: column; padding: max(48px, env(safe-area-inset-top)) 16px 24px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 12px"><button onClick="{{bp.close}}" aria-label="Zavrieť" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); color: #F3EFEB; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-size: 20px; font-weight: 600">Vyber banku</span></div>
+<div style="display: flex; gap: 6px; margin-top: 14px"><sc-for list="{{bp.countries}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.code}}</button></sc-for></div>
+<input aria-label="Hľadať banku" value="{{bp.q}}" onInput="{{bp.onQ}}" placeholder="Hľadať banku" style="margin-top: 12px; height: 46px; border-radius: 23px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #F3EFEB; font: inherit; font-size: 15px; padding: 0 18px; outline: none">
+<sc-if value="{{bp.loading}}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 6px; color: #A39C96; font-size: 14px">Načítavam banky…</div></sc-if>
+<sc-if value="{{bp.hasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 16px 6px; color: #F08A7A; font-size: 14px">{{bp.err}}</div></sc-if>
+<div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column"><sc-for list="{{bp.list}}" as="b" hint-placeholder-count="6"><button onClick="{{b.pick}}" style="min-height: 58px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0 4px; display: flex; align-items: center; gap: 12px; text-align: left"><span style="position: relative; overflow: hidden; width: 38px; height: 38px; flex: none; border-radius: 19px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-weight: 600">{{b.initial}}<sc-if value="{{b.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{b.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; background: #FFFFFF; object-fit: contain"></sc-if></span><span style="font-size: 15px">{{b.name}}</span></button></sc-for></div>
+<sc-if value="{{bp.busy}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 6px; color: #F5D3BC; font-size: 14px">Presmerovávam do banky…</div></sc-if>
+</div>
 </sc-if>
 </sc-if>
 
@@ -828,7 +851,7 @@ Odfotiť alebo vybrať fotku
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
-<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
@@ -1140,7 +1163,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1166,6 +1189,15 @@ class Component extends DCLogic {
       const pd = {};
       PERSIST_KEYS.forEach((k) => { if (BLOCKY_CFG.data[k] !== undefined && BLOCKY_CFG.data[k] !== null) pd[k] = BLOCKY_CFG.data[k]; });
       this.setState(pd);
+    }
+    if (LIVE) {
+      const bk = BLOCKY_CFG.bank || {};
+      this.setState({ bankLinks: bk.links || {}, bankOn: !!bk.configured });
+      setTimeout(() => {
+        if (bk.msg && bk.msg.indexOf('ok:') === 0) { const acc = bk.msg.slice(3); this.setState({ tab: 'accs' }); this.bankSync(acc); }
+        else if (bk.msg) window.alert(bk.msg);
+        Object.keys(bk.links || {}).forEach((acc) => { if (!(bk.msg && bk.msg === 'ok:' + acc) && Date.now() / 1000 - (bk.links[acc].synced || 0) > 4 * 3600) this.bankSync(acc); });
+      }, 400);
     }
     if (LIVE) { this.onVis = () => { if (document.visibilityState === 'hidden') this.flushSave(); }; document.addEventListener('visibilitychange', this.onVis); }
     try {
@@ -1582,8 +1614,33 @@ class Component extends DCLogic {
     if (LIVE) return {};
     return { r0: 'vub', r1: 'vub', r2: 'vub', r3: 'rev', r4: 'cash', r5: 'rev', r6: 'rev', r7: 'cash' };
   }
+  bankApi(path, body) {
+    return fetch(BLOCKY_CFG.rest + 'bank/' + path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': BLOCKY_CFG.nonce }, body: JSON.stringify(body || {}) })
+      .then((r) => r.json().then((j) => { if (!r.ok) throw new Error((j && j.message) || 'Chyba'); return j; }));
+  }
+  loadBanks(country) {
+    this.bankApi('aspsps', { country: country }).then((j) => { const p = this.state.bankPick; if (p && p.country === country) this.setState({ bankPick: Object.assign({}, p, { banks: j.banks || [] }) }); })
+      .catch((e) => { const p = this.state.bankPick; if (p) this.setState({ bankPick: Object.assign({}, p, { err: e.message }) }); });
+  }
+  bankSync(acc) {
+    if (!LIVE) return;
+    this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: true }) });
+    this.bankApi('sync', { acc: acc }).then((j) => {
+      const cur = (this.state.bankTx || {})[acc] || [], byId = {};
+      cur.forEach((t) => { byId[t.id] = t; });
+      (j.txs || []).forEach((t) => { byId[t.id] = t; });
+      const list = Object.keys(byId).map((k) => byId[k]).sort((a, b) => (a.date < b.date ? 1 : -1));
+      const links = Object.assign({}, this.state.bankLinks);
+      if (links[acc]) links[acc] = Object.assign({}, links[acc], { synced: j.synced });
+      this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
+    }).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
+  }
   bankTxs() {
-    if (LIVE) return [];
+    if (LIVE) {
+      const out = [], bt = this.state.bankTx || {};
+      Object.keys(bt).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, amt: t.amt, bank: true })));
+      return out;
+    }
     return [
       { id: 't1', acc: 'vub', day: 16, title: 'Billa', amt: -12.36, rid: 'r0' },
       { id: 't2', acc: 'vub', day: 15, title: 'Lidl', amt: -17.19, rid: 'r1' },
@@ -1899,6 +1956,7 @@ class Component extends DCLogic {
     for (let i = 1; i <= s.extra; i++) {
       accDefs.push({ id: 'g' + i, name: ((s.accNames || {})['g' + i] || '').trim() || 'Skupina ' + i, kind: 'Ručne', color: '#C3A1EE', tint: 'rgba(195,161,238,0.16)', base: LIVE ? (+((s.accBase || {})['g' + i]) || 0) : 0, manual: true });
     }
+    accDefs.forEach((a) => { const lk = (s.bankLinks || {})[a.id]; if (LIVE && lk) { a.manual = false; a.kind = 'Banka'; if (s.bankBal && s.bankBal[a.id] !== undefined && s.bankBal[a.id] !== null) a.base = +s.bankBal[a.id]; } });
     const accById = {};
     accDefs.forEach((a) => { accById[a.id] = a; });
     for (let i = accDefs.length - 1; i >= 0; i--) if ((s.accHid || {})[accDefs[i].id] && accDefs.length > 1) accDefs.splice(i, 1);
@@ -1906,8 +1964,11 @@ class Component extends DCLogic {
     const rById = {};
     all.forEach((r) => { rById[r.id] = r; });
     const txList = [];
+    const usedR = {};
     this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
-      const r = t.rid ? rById[t.rid] : null;
+      let r = t.rid ? rById[t.rid] : null;
+      if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
+      if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
       txList.push({ acc: t.acc, day: t.day, title: t.title, amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id });
     });
@@ -1930,9 +1991,11 @@ class Component extends DCLogic {
       const on = a.id === selAcc;
       return {
         name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
-        pick: () => this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
+        pick: () => this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
         balColor: balOf(a) < 0 ? '#F08A7A' : '#8FD9B4',
         iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
+        logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
+        hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
         rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 64px; position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
         dragDown: (e) => {
           e.preventDefault(); e.stopPropagation();
@@ -3006,15 +3069,43 @@ class Component extends DCLogic {
           onName: upd('name'), onBase: upd('base'), onNote: upd('note'),
           onIban: (e) => { const v = String(e.target.value).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 34).replace(/(.{4})(?=.)/g, '$1 '); this.setState({ accDraft: Object.assign({}, s.accDraft, { iban: v }) }); },
           onBaseBlur: (e) => this.setState({ accDraft: Object.assign({}, s.accDraft, { base: this.money2(this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0) }) }),
-          close: () => this.setState(Object.assign({ tab: 'accs', accDraft: null }, dr.isNew && s.extra > 0 && dr.id === 'g' + s.extra ? { extra: s.extra - 1 } : {})),
+          close: () => this.setState(Object.assign({ tab: 'accs', accDraft: null, bankPick: null }, dr.isNew && s.extra > 0 && dr.id === 'g' + s.extra ? { extra: s.extra - 1 } : {})),
           save: () => {
             const base = this.num(String(dr.base).replace(/[\s\u00a0€]/g, '')) || 0;
-            this.setState({ tab: 'accs', accDraft: null, accNames: Object.assign({}, s.accNames, { [a.id]: String(dr.name || '').trim() }), accBase: Object.assign({}, s.accBase, { [a.id]: Math.round(base * 100) / 100 }), accNotes: Object.assign({}, s.accNotes, { [a.id]: dr.note || '' }), accIban: Object.assign({}, s.accIban, { [a.id]: String(dr.iban || '').replace(/\s+/g, ' ').trim() }) });
+            this.setState({ tab: 'accs', accDraft: null, bankPick: null, accNames: Object.assign({}, s.accNames, { [a.id]: String(dr.name || '').trim() }), accBase: Object.assign({}, s.accBase, { [a.id]: Math.round(base * 100) / 100 }), accNotes: Object.assign({}, s.accNotes, { [a.id]: dr.note || '' }), accIban: Object.assign({}, s.accIban, { [a.id]: String(dr.iban || '').replace(/\s+/g, ' ').trim() }), accWeb: Object.assign({}, s.accWeb, { [a.id]: String(dr.web || '').trim() }) });
+          },
+          web: dr.web || '', onWeb: upd('web'),
+          logo: (() => { const w = String(dr.web || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
+          bankOn: !!s.bankOn || !LIVE, linked: !!(s.bankLinks || {})[a.id], notLinked: !(s.bankLinks || {})[a.id],
+          linkLabel: (() => { const lk = (s.bankLinks || {})[a.id]; if (!lk) return ''; const vu = lk.valid_until ? new Date(lk.valid_until) : null; return lk.bank + (vu && !isNaN(vu) ? ' · prístup do ' + vu.getDate() + '. ' + (vu.getMonth() + 1) + '. ' + vu.getFullYear() : ''); })(),
+          syncLabel: (s.bankBusy || {})[a.id] ? 'Sťahujem pohyby…' : 'Stiahnuť pohyby',
+          syncInfo: (() => { const lk = (s.bankLinks || {})[a.id], n = ((s.bankTx || {})[a.id] || []).length; if (!lk) return ''; return n + ' ' + (n === 1 ? 'pohyb' : n >= 2 && n <= 4 ? 'pohyby' : 'pohybov') + (lk.synced ? ' · naposledy ' + new Date(lk.synced * 1000).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''); })(),
+          sync: () => this.bankSync(a.id),
+          unlink: () => { if (!window.confirm('Odpojiť účet od banky? Stiahnuté pohyby ostanú.')) return; this.bankApi('unlink', { acc: a.id }).then(() => { const l = Object.assign({}, s.bankLinks); delete l[a.id]; this.setState({ bankLinks: l }); }).catch((e) => window.alert(e.message)); },
+          openPick: () => {
+            if (!LIVE) { window.alert('Napojenie na banku funguje v appke na stránke.'); return; }
+            if (!s.bankOn) { window.alert('Najprv treba vo WordPresse v Nastavenia → eMoney – banka vložiť kľúče z Enable Banking.'); return; }
+            this.setState({ bankPick: { country: 'SK', q: '', banks: null, err: '' } }); this.loadBanks('SK');
           },
           hasBank: !!(dr.bank || dr.iban || dr.showIban), noBank: !(dr.bank || dr.iban || dr.showIban),
           connect: () => this.setState({ accDraft: Object.assign({}, s.accDraft, { showIban: true }) }),
           canDel: visible > 1,
           del: () => { if (!window.confirm('Odstrániť účet ' + a.name + '?')) return; this.setState({ tab: 'accs', accDraft: null, accHid: Object.assign({}, s.accHid, { [a.id]: true }), acc: s.acc === a.id ? 'all' : s.acc }); }
+        };
+      })(),
+      bp: (() => {
+        const p = s.bankPick; if (!p) return { on: false };
+        const q = (p.q || '').trim().toLowerCase();
+        const list = (p.banks || []).filter((b) => !q || b.name.toLowerCase().indexOf(q) >= 0).slice(0, 60).map((b) => ({ name: b.name, logo: b.logo || '', hasLogo: !!b.logo, initial: b.name.charAt(0), pick: () => {
+          const acc = (s.accDraft || {}).id; if (!acc) return;
+          this.setState({ bankPick: Object.assign({}, p, { busy: true }) });
+          this.bankApi('start', { acc: acc, bank: b.name, country: b.country || p.country }).then((j) => { window.location.href = j.url; }).catch((e) => this.setState({ bankPick: Object.assign({}, p, { busy: false, err: e.message }) }));
+        } }));
+        return {
+          on: true, q: p.q || '', onQ: (e) => this.setState({ bankPick: Object.assign({}, p, { q: e.target.value }) }), list: list,
+          loading: !p.banks && !p.err, err: p.err || '', hasErr: !!p.err, busy: !!p.busy,
+          countries: ['SK', 'CZ', 'LT', 'AT', 'DE'].map((c) => ({ code: c, style: this.pill(c === p.country), pick: () => { this.setState({ bankPick: Object.assign({}, p, { country: c, banks: null, err: '' }) }); this.loadBanks(c); } })),
+          close: () => this.setState({ bankPick: null })
         };
       })(),
       groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
