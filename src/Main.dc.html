@@ -1882,7 +1882,8 @@ class Component extends DCLogic {
     const swipeStart = (x, y, target) => {
       this.sw = null;
       if (s.tab !== 'home' || !this.carEl) return;
-      if (target && target.closest && target.closest('.noscroll[style*=snap], input, [data-chart], [data-rowswipe]')) return;
+      if (!target || !target.closest || !target.closest('[data-band]')) return; // iba v hornej časti s účtami
+      if (target.closest('.noscroll[style*=snap], input, [data-chart], [data-rowswipe]')) return;
       this.sw = { x: x, y: y, left: this.carEl.scrollLeft, axis: null };
     };
     const swipeMove = (x, y) => {
