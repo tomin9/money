@@ -3002,7 +3002,8 @@ class Component extends DCLogic {
         return {
           on: true, name: dr.name, base: dr.base, note: dr.note, iban: dr.iban, color: a.color, tint: a.tint,
           balFmt: this.fmt(balOf(a) - (+((s.accBase || {})[a.id]) || 0) + (this.num(String(dr.base).replace(/[\s\u00a0€]/g, '')) || 0)),
-          onName: upd('name'), onBase: upd('base'), onNote: upd('note'), onIban: upd('iban'),
+          onName: upd('name'), onBase: upd('base'), onNote: upd('note'),
+          onIban: (e) => { const v = String(e.target.value).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 34).replace(/(.{4})(?=.)/g, '$1 '); this.setState({ accDraft: Object.assign({}, s.accDraft, { iban: v }) }); },
           onBaseBlur: (e) => this.setState({ accDraft: Object.assign({}, s.accDraft, { base: this.money2(this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0) }) }),
           close: () => this.setState(Object.assign({ tab: 'accs', accDraft: null }, dr.isNew && s.extra > 0 && dr.id === 'g' + s.extra ? { extra: s.extra - 1 } : {})),
           save: () => {
