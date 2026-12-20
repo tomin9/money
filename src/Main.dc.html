@@ -14,6 +14,7 @@
 body{margin:0}
 body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+section>button:last-of-type{border-bottom-color:transparent!important}
 button{font:inherit;cursor:pointer}
 main *{flex-shrink:0}
 @keyframes calL0{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calL1{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR0{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR1{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
@@ -895,6 +896,27 @@ Nová skupina
 </button>
 </sc-for>
 </section>
+<div style="font-size: 13px; font-weight: 500; color: #A39C96; padding: 6px 6px 0; text-transform: uppercase; letter-spacing: 0.6px">Nastavenia</div>
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
+<sc-for list="{{profSet}}" as="x" hint-placeholder-count="4">
+<button onClick="{{x.go}}" style="min-height: 68px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4DED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.d}}"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{x.label}}</span><span style="font-size: 12px; color: #A39C96">{{x.sub}}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</section>
+<sc-if value="{{hasProfOut}}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
+<sc-for list="{{profOut}}" as="x" hint-placeholder-count="1">
+<button onClick="{{x.go}}" style="min-height: 68px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4DED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.d}}"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{x.label}}</span><span style="font-size: 12px; color: #A39C96">{{x.sub}}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</section>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{isMore}}" hint-placeholder-val="{{ false }}">
@@ -2787,8 +2809,9 @@ class Component extends DCLogic {
       { label: 'Agenti', sub: 'Obchodníci a ľudia', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5', go: () => this.setState({ tab: 'agents', subBack: 'more' }) },
       { label: 'Kategórie', sub: 'Kategórie a podkategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', go: () => this.setState({ tab: 'catMgr', mgrBack: 'more' }) }
     ];
-    const profRows = [{ label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) }, { label: 'Nastavenia', sub: 'Kategórie, agenti, rozpočet, widgety', d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4', go: () => this.setState({ tab: 'settings' }) }];
-    if (LIVE && window.BLOCKY.logout) profRows.push({ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } });
+    const profRows = [{ label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) }];
+    const profSet = setRows.filter((x) => x.label !== 'Účty a peňaženky').map((x) => Object.assign({}, x, { go: x.label === 'Rozpočet' ? () => this.setState({ tab: 'budget', subBack: 'profile' }) : x.label === 'Kategórie' ? () => this.setState({ tab: 'catMgr', mgrBack: 'profile' }) : x.label === 'Agenti' ? () => this.setState({ tab: 'agents', subBack: 'profile' }) : x.go }));
+    const profOut = LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } }] : [];
     const ec = cats.find((c) => c.id === s.editCat) || cats[0];
     const ce = {
       name: ec.name, icon: icons[ec.icon] || icons.dots, color: ec.color, tint: ec.tint,
@@ -2886,7 +2909,7 @@ class Component extends DCLogic {
     const go = (t) => () => this.setState({ tab: t, openItem: null });
     return {
       accent: accent,
-      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isMore: tab === 'more', moreRows: moreRows, profRows: profRows, isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
+      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isMore: tab === 'more', moreRows: moreRows, profRows: profRows, profSet: profSet, profOut: profOut, hasProfOut: profOut.length > 0, isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
       tabBar: [
         { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
         { k: 'cal', label: 'Kalendár', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
