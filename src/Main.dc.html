@@ -2803,7 +2803,6 @@ class Component extends DCLogic {
       { label: 'Kategórie', sub: cats.length + ' kategórií a podkategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', go: () => this.setState({ tab: 'catMgr', mgrBack: 'settings' }) },
       { label: 'Agenti', sub: 'Obchodníci a ľudia', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5', go: () => this.setState({ tab: 'agents', subBack: 'settings' }) },
       { label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'settings' }) },
-      { label: 'Widgety na Prehľade', sub: 'Poradie a zobrazenie', d: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', go: () => this.setState({ tab: 'widgets' }) }
     ].map((x) => Object.assign({ isLink: false, href: '' }, x));
     const moreRows = [
       { label: 'Rozpočet', sub: 'Mesačné limity podľa kategórií', d: 'M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z', go: () => this.setState({ tab: 'budget', subBack: 'more' }) },
