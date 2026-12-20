@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.62
+ * Version:           1.4.63
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.62' );
+define( 'EMONEY_VERSION', '1.4.63' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -690,6 +690,7 @@ function emoney_bank_public( $user_id ) {
 			'valid_until' => isset( $l['valid_until'] ) ? $l['valid_until'] : '',
 			'iban'        => isset( $l['iban'] ) ? $l['iban'] : '',
 			'synced'      => isset( $l['synced'] ) ? (int) $l['synced'] : 0,
+			'accounts'    => isset( $l['accounts'] ) && is_array( $l['accounts'] ) ? array_values( $l['accounts'] ) : array(),
 		);
 	}
 	$done = get_user_meta( $user_id, 'emoney_bank_msg', true );
@@ -767,14 +768,23 @@ function emoney_bank_callback( $code, $state ) {
 		wp_safe_redirect( $back );
 		return;
 	}
-	$uids = array();
-	$iban = '';
+	$uids  = array();
+	$iban  = '';
+	$accts = array();
 	foreach ( (array) ( $res['accounts'] ?? array() ) as $a ) {
 		if ( ! empty( $a['uid'] ) ) {
 			$uids[] = (string) $a['uid'];
-			if ( '' === $iban && ! empty( $a['account_id']['iban'] ) ) {
-				$iban = (string) $a['account_id']['iban'];
+			$ai     = (string) ( $a['account_id']['iban'] ?? '' );
+			if ( '' === $iban && '' !== $ai ) {
+				$iban = $ai;
 			}
+			$accts[] = array(
+				'uid'      => (string) $a['uid'],
+				'name'     => (string) ( $a['name'] ?? ( $a['product'] ?? ( $a['details'] ?? '' ) ) ),
+				'product'  => (string) ( $a['product'] ?? '' ),
+				'iban'     => $ai,
+				'currency' => (string) ( $a['currency'] ?? '' ),
+			);
 		}
 	}
 	$links                     = emoney_bank_links( $user_id );
@@ -784,6 +794,7 @@ function emoney_bank_callback( $code, $state ) {
 		'aspsp'       => $pending['aspsp'],
 		'country'     => $pending['country'],
 		'iban'        => $iban,
+		'accounts'    => $accts,
 		'valid_until' => (string) ( $res['access']['valid_until'] ?? '' ),
 		'synced'      => 0,
 	);
@@ -814,17 +825,47 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 	$from    = gmdate( 'Y-m-d', $link['synced'] ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
 	$txs     = array();
 	$balance = null;
+	$subs    = array();
+	$meta    = array();
+	foreach ( (array) ( $link['accounts'] ?? array() ) as $m ) {
+		$meta[ $m['uid'] ] = $m;
+	}
 	foreach ( $link['uids'] as $uid ) {
 		$b = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/balances' );
 		if ( is_wp_error( $b ) ) {
 			return $b;
 		}
+		$sub_bal = null;
+		$cur     = '';
 		foreach ( (array) ( $b['balances'] ?? array() ) as $bal ) {
 			if ( isset( $bal['balance_amount']['amount'] ) ) {
-				$balance = ( null === $balance ? 0 : $balance ) + (float) $bal['balance_amount']['amount'];
+				$sub_bal = (float) $bal['balance_amount']['amount'];
+				$cur     = (string) ( $bal['balance_amount']['currency'] ?? '' );
 				break;
 			}
 		}
+		if ( null !== $sub_bal && ( '' === $cur || 'EUR' === strtoupper( $cur ) ) ) {
+			$balance = ( null === $balance ? 0 : $balance ) + $sub_bal; // do súčtu len eurové podúčty
+		}
+		if ( empty( $meta[ $uid ]['name'] ) ) {
+			$d = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/details' );
+			if ( ! is_wp_error( $d ) ) {
+				$meta[ $uid ] = array(
+					'uid'      => $uid,
+					'name'     => (string) ( $d['name'] ?? ( $d['product'] ?? ( $d['details'] ?? '' ) ) ),
+					'product'  => (string) ( $d['product'] ?? '' ),
+					'iban'     => (string) ( $d['account_id']['iban'] ?? ( $meta[ $uid ]['iban'] ?? '' ) ),
+					'currency' => (string) ( $d['currency'] ?? $cur ),
+				);
+			}
+		}
+		$subs[] = array(
+			'uid'      => $uid,
+			'name'     => (string) ( $meta[ $uid ]['name'] ?? '' ),
+			'iban'     => (string) ( $meta[ $uid ]['iban'] ?? '' ),
+			'currency' => '' !== $cur ? $cur : (string) ( $meta[ $uid ]['currency'] ?? '' ),
+			'balance'  => $sub_bal,
+		);
 		$cont  = '';
 		$pages = 0;
 		do {
@@ -845,6 +886,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				$date = (string) ( $x['booking_date'] ?? ( $x['value_date'] ?? '' ) );
 				$id   = (string) ( $x['entry_reference'] ?? ( $x['transaction_id'] ?? md5( $uid . $date . $amt . $who . $info ) ) );
 				$txs[] = array(
+					'uid'   => $uid,
 					'id'    => substr( md5( $uid . '|' . $id ), 0, 16 ),
 					'date'  => $date,
 					'amt'   => round( $amt, 2 ),
@@ -856,9 +898,10 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 			++$pages;
 		} while ( $cont && $pages < 20 );
 	}
-	$links[ $acc ]['synced'] = time();
+	$links[ $acc ]['synced']   = time();
+	$links[ $acc ]['accounts'] = array_values( $meta );
 	update_user_meta( $user_id, 'emoney_bank', $links );
-	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'synced' => time() ) );
+	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time() ) );
 }
 
 /* nastavenia kľúčov */

@@ -850,11 +850,14 @@ Odfotiť alebo vybrať fotku
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%">
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
 <span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
+</span>
+<sc-if value="{{g.hasSubs}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; gap: 8px; margin-left: 54px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06)"><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><span style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span><sc-if value="{{u.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #A39C96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.iban}}</span></sc-if></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></span></sc-for></span></sc-if>
 </button>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
@@ -1163,7 +1166,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1632,7 +1635,7 @@ class Component extends DCLogic {
       const list = Object.keys(byId).map((k) => byId[k]).sort((a, b) => (a.date < b.date ? 1 : -1));
       const links = Object.assign({}, this.state.bankLinks);
       if (links[acc]) links[acc] = Object.assign({}, links[acc], { synced: j.synced });
-      this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
+      this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankSub: j.subs ? Object.assign({}, this.state.bankSub, { [acc]: j.subs }) : this.state.bankSub, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
     }).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
   }
   bankTxs() {
@@ -1996,6 +1999,8 @@ class Component extends DCLogic {
         iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
         hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
+        subs: (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []).map((x, i) => ({ name: (x.name || '').trim() || ('Účet ' + (i + 1)) + (x.currency && x.currency !== 'EUR' ? ' · ' + x.currency : ''), iban: (x.iban || '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban, balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)) })),
+        hasSubs: (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []).length > 0,
         rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 64px; position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
         dragDown: (e) => {
           e.preventDefault(); e.stopPropagation();
@@ -2017,7 +2022,7 @@ class Component extends DCLogic {
         baseVal: (s.accBaseEd || {})[a.id] !== undefined ? s.accBaseEd[a.id] : this.money2((s.accBase || {})[a.id] || 0),
         onBase: (e) => this.setState({ accBaseEd: Object.assign({}, s.accBaseEd, { [a.id]: e.target.value }) }),
         onBaseBlur: (e) => { const ed = Object.assign({}, s.accBaseEd); delete ed[a.id]; this.setState({ accBase: Object.assign({}, s.accBase, { [a.id]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEd: ed }); },
-        style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
+        style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
       };
     });
     const badges = {
