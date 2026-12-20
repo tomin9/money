@@ -733,6 +733,13 @@ Upraviť widgety
 </div>
 </div>
 </section>
+<sc-if value="{{d.choose}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px">
+<button onClick="{{d.chooseScan}}" style="flex: 1; height: 56px; border-radius: 28px; border: 0; background: linear-gradient(90deg, {{accent}}, #F0B48E); color: #1B1715; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 13v2"/></svg>Naskenuj QR kód</button>
+<button onClick="{{d.chooseManual}}" style="flex: 1; height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #F3EFEB; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Zadaj ručne</button>
+</div>
+</sc-if>
+<sc-if value="{{d.noChoose}}" hint-placeholder-val="{{ true }}">
 <div role="toolbar" aria-label="Úpravy bločku" style="height: 60px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: space-around; padding: 0 8px">
 <sc-for list="{{d.bar}}" as="b" hint-placeholder-count="5">
 <button onClick="{{b.tap}}" aria-label="{{b.label}}" aria-pressed="{{b.pressed}}" style="{{b.style}}">
@@ -741,6 +748,7 @@ Upraviť widgety
 </button>
 </sc-for>
 </div>
+</sc-if>
 <sc-if value="{{d.sheetOpen}}" hint-placeholder-val="{{ false }}">
 <div style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 12px">
 <sc-if value="{{d.isNote}}" hint-placeholder-val="{{ false }}">
@@ -1272,7 +1280,8 @@ class Component extends DCLogic {
         const ag = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
         const rec = { id: id, shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', cat: (ag && ag.cat) || 'other', code: rc.code, ekasa: true, draft: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat };
         const acc = (ag && ag.acc) || 'cash';
-        this.setState({ scanBusy: false, scanMsg: '', scanCode: '', userRcpts: [rec].concat(st.userRcpts || []), pay: Object.assign({}, st.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: 'home', dSheet: null, openItem: null });
+        const pc = st.pendCat; if (pc && pc.cat) rec.cat = pc.cat;
+        this.setState({ scanBusy: false, scanMsg: '', scanCode: '', pendCat: null, subCat: pc && pc.sub ? Object.assign({}, st.subCat, { [id]: pc.sub }) : st.subCat, userRcpts: [rec].concat(st.userRcpts || []), pay: Object.assign({}, st.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: 'home', dSheet: null, openItem: null });
       })
       .catch(() => this.setState({ scanBusy: false, scanMsg: 'Chyba spojenia so serverom.' }));
   }
@@ -2587,9 +2596,12 @@ class Component extends DCLogic {
       pane1Op: slid ? '0' : '1',
       pane2Op: slid ? '1' : '0',
       isCatPick: s.dSheet === 'catpick',
+      choose: !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa)), noChoose: !(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa)),
+      chooseManual: () => this.setState({ addChoose: false, dSheet: null, shopQ: '' }),
+      chooseScan: () => this.setState({ addChoose: false, dSheet: null, shopQ: '', pendCat: s.cat[sel.id] ? { cat: s.cat[sel.id], sub: s.subCat[sel.id] || null } : null, userRcpts: (s.userRcpts || []).filter((x) => x.id !== sel.id), tab: 'scan', prevTab: s.backTo || 'home' }),
       searchLabel: s.dSheet === 'catpick' ? 'Hľadať kategóriu' : 'Hľadať firmu alebo osobu',
       catHits: catHits,
-      catGrid: s.dSheet === 'catpick' ? catPicker('slide:' + (s.catTarget || ''), curMain, curSub, (m) => applyCat(m, null, true), (m, sb) => applyCat(m, sb), s.shopQ) : { rows: [] },
+      catGrid: s.dSheet === 'catpick' ? catPicker('slide:' + (s.catTarget || ''), curMain, curSub, (m) => applyCat(m, null, true), (m, sb) => applyCat(m, sb, !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa))), s.shopQ) : { rows: [] },
       // neaktívna strana sa po dojazde zbalí, aby rámček mal výšku aktívnej strany
       pane1Fx: s.dSheet === 'agent' ? 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s' : 'max-height: 3000px; transition: opacity 0.25s',
       pane2Fx: s.dSheet === 'agent' ? 'max-height: 3000px; transition: opacity 0.25s' : 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s',
@@ -2860,7 +2872,12 @@ class Component extends DCLogic {
       txScope: selDef ? selDef.name : 'Všetky skupiny',
       addLabel: selDef && selDef.manual ? 'Pridať pohyb · ' + selDef.name : 'Pridať pohyb',
       addGroup: () => this.setState({ extra: s.extra + 1, acc: 'g' + (s.extra + 1) }),
-      openAdd: () => this.setState({ fabMenu: !s.fabMenu }),
+      openAdd: () => {
+        const id = 'u' + Date.now().toString(36), now = new Date();
+        const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const acc = selDef ? selDef.id : 'cash';
+        this.setState({ fabMenu: false, addChoose: true, pendCat: null, userRcpts: [{ id: id, shop: '', day: TODAY, time: hm, cat: 'other', code: '', ekasa: false, items: [['', '1 ks', 0]], draft: true }].concat(s.userRcpts || []), pay: Object.assign({}, s.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: tab, dSheet: 'catpick', catTarget: 'rcpt', shopQ: '', openItem: null });
+      },
       fabMenu: !!s.fabMenu,
       fabIcon: 'M12 5v14M5 12h14', fab: (() => {
         const on = !!s.fabMenu, ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
