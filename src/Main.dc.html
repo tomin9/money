@@ -1348,8 +1348,8 @@ class Component extends DCLogic {
       // spodok kalendára vždy presne po vrch spodného oblúka (aj pri dobehu/odskoku posúvania na iPhone)
       const capEl = list.querySelector('[data-cap]');
       let cb = Math.max(0, g.W * 54 - eRel);
-      if (capEl) { const br = body.getBoundingClientRect(), ct = capEl.getBoundingClientRect().top; cb = Math.max(0, br.bottom - ct); }
-      body.style.clipPath = 'inset(' + Math.max(0, t) + 'px 0 ' + cb.toFixed(1) + 'px 0)'; // hore orezať, čo sa zasunulo pod hlavičku (inak trčí v rohoch)
+      if (capEl) { const br = body.getBoundingClientRect(), ct = capEl.getBoundingClientRect().top; cb = Math.max(0, br.bottom - ct - 12); } // 12 px pod oblúkom (je nepriehľadný) – pri oneskorení na iPhone nevznikne medzera
+      body.style.clipPath = 'inset(' + Math.max(0, t) + 'px 0 ' + cb.toFixed(1) + 'px 0' + (cb > 0.5 ? ' round 0 0 16px 16px' : '') + ')'; // hore orezať, čo sa zasunulo pod hlavičku (inak trčí v rohoch)
     }
     // položky miznú pod riadkom s dátumom (zoznam je priehľadný)
     const cut = lt + g.hdrTop + 8;
