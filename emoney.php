@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.41
+ * Version:           1.4.42
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.41' );
+define( 'EMONEY_VERSION', '1.4.42' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -284,6 +284,8 @@ function emoney_output_app() {
 html,body{margin:0;height:100%;background:#111111;overscroll-behavior:none;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 #blocky-root{position:fixed;inset:0;box-sizing:border-box;padding-top:max(0px,calc(env(safe-area-inset-top,0px) - 34px));background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111111 100%)}
 #blocky-root>div{height:100%}
+#blocky-root,#blocky-root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#blocky-root input,#blocky-root textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (display-mode: standalone){html,body,#blocky-root{height:calc(100vh + env(safe-area-inset-top,0px))}#blocky-root{bottom:auto}}
 /* celá obrazovka iPhonu: tlačidlo + a jeho menu nad indikátorom domovskej obrazovky */
 [aria-label="Pridať platbu alebo naskenovať bloček"],[data-fabmenu],[data-tabbar]{margin-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 22px))}
