@@ -357,7 +357,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 </sc-if>
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
-<div style="background: rgb(44,37,33); border-left: 1px solid rgba(255,255,255,0.09); border-right: 1px solid rgba(255,255,255,0.09); padding: 0 12px">
+<div style="position: sticky; top: {{cal.headH}}px; z-index: 4; flex: none; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-top: 0; border-radius: 0 0 28px 28px; padding: 0 12px 14px; margin-bottom: 6px">
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
 <div data-calmonths="1" style="translate: var(--calx, 0px) 0; opacity: var(--calo, 1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; padding: 4px 4px 2px; {{cal.anim}}">
 <sc-for list="{{cal.monthCells}}" as="m" hint-placeholder-count="12">
@@ -376,10 +376,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{cal.isDays}}" hint-placeholder-val="{{ true }}">
 <div data-cap="1" style="visibility: {{cal.ocapVis}}; position: sticky; top: {{cal.capTop}}px; z-index: 3; flex: none; height: 14px; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-top: 0; border-radius: 0 0 28px 28px"></div>
 </sc-if>
-<div style="height: 14px; flex: none"></div>
-<sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
-<div style="flex: none; height: 14px; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-top: 0; border-radius: 0 0 28px 28px; margin-bottom: 6px"></div>
-</sc-if>
+<sc-if value="{{cal.isDays}}" hint-placeholder-val="{{ true }}"><div style="height: 14px; flex: none"></div></sc-if>
 
 <sc-if value="{{cal.empty}}" hint-placeholder-val="{{ false }}">
 <div style="text-align: center; font-size: 15px; color: #8D8781; padding: 16px 0">Žiadne záznamy</div>
@@ -1334,6 +1331,12 @@ class Component extends DCLogic {
   }
   paintCal(y) {
     const g = this.calGeom, list = this.calList;
+    if (list && !g) {
+      // výber mesiacov: zoznam bez rozmazávania a orezania z režimu dní
+      list.querySelectorAll('[data-dayhdr]').forEach((el) => { el.style.opacity = ''; el.style.filter = 'none'; });
+      list.querySelectorAll('[data-daycard]').forEach((el) => { el.style.webkitMaskImage = 'none'; el.style.maskImage = 'none'; for (const r of el.children) r.style.filter = 'none'; });
+      return;
+    }
     if (!g || !list) return;
     const lt = list.getBoundingClientRect().top;
     // spodná hrana kalendára (vrch zoznamu) ide hore, kalendár sa nehýbe; zakrývaný týždeň bledne a rozmazáva sa
@@ -2238,7 +2241,7 @@ class Component extends DCLogic {
         pill: 'min-width: 64px; height: 38px; padding: 0 12px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: ' + (isCur || isNow ? 600 : 400) + '; color: ' + (isCur ? '#1B1715' : '#F3EFEB') + '; background: ' + (isCur ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : 'transparent') + '; box-shadow: ' + (isNow && !isCur ? 'inset 0 0 0 1.5px rgba(245,211,188,0.7)' : 'none'),
         dot1: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasTx ? '#F5D3BC' : 'transparent'),
         dot2: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasPlan ? '#F0C35A' : 'transparent'),
-        pick: () => this.setState({ calMode: 'days', calMonth: offM, calSel: null, calDir: null, calWeekK: null })
+        pick: () => { if (this.calList) this.calList.scrollTop = 0; this.setState({ calMode: 'days', calMonth: offM, calSel: null, calDir: null, calWeekK: null }); }
       };
     });
     const goMonth = (d) => this.setState({ calWeekK: null, calMonth: s.calMonth + d, calSel: null, calDir: d > 0 ? 'L' : 'R', calN: (s.calN || 0) + 1 });
@@ -2377,7 +2380,7 @@ class Component extends DCLogic {
       modeAria: calModeM ? 'Späť na dni' : 'Vybrať mesiac',
       prevAria: calModeM ? 'Predchádzajúci rok' : 'Predchádzajúci mesiac',
       nextAria: calModeM ? 'Ďalší rok' : 'Ďalší mesiac',
-      toggleMode: () => this.setState(calModeM ? { calMode: 'days' } : { calMode: 'months', calYear: mDate.getUTCFullYear() }),
+      toggleMode: () => { if (this.calList) this.calList.scrollTop = 0; this.setState(calModeM ? { calMode: 'days' } : { calMode: 'months', calYear: mDate.getUTCFullYear() }); },
       monthCells: monthCells,
       anim: s.calDir ? 'animation: cal' + s.calDir + (s.calN % 2) + ' 0.25s ease-out;' : '',
       ts: (e) => { this.calTouching = true; clearTimeout(this.calSnapT); const t = e.touches && e.touches[0]; if (t) calStart(t.clientX, t.clientY, e.target); },
