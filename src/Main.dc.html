@@ -776,7 +776,7 @@ Odfotiť alebo vybrať fotku
 </sc-if>
 
 <sc-if value="{{isAccs}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
@@ -788,14 +788,14 @@ Odfotiť alebo vybrať fotku
 </button>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
-<div style="min-height: 118px; border-radius: 22px; padding: 12px 14px; color: #F3EFEB; display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(245,211,188,0.35); background: rgba(255,255,255,0.05)">
+<div style="border-radius: 22px; padding: 14px 16px; color: #F3EFEB; display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(245,211,188,0.35); background: rgba(255,255,255,0.05)">
 <span style="display: flex; align-items: center; gap: 8px"><span style="width: 30px; height: 30px; flex: none; border-radius: 15px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span><input aria-label="Názov" value="{{g.nameVal}}" onInput="{{g.onName}}" style="flex: 1; min-width: 0; height: 34px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.16); background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; font-weight: 500; padding: 0; outline: none"></span>
 <span style="font-size: 11px; color: #A39C96">Počiatočný zostatok</span>
 <span style="display: flex; align-items: center; gap: 4px"><input aria-label="Počiatočný zostatok" inputmode="decimal" value="{{g.baseVal}}" onInput="{{g.onBase}}" onBlur="{{g.onBaseBlur}}" style="flex: 1; min-width: 0; height: 32px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.16); background: transparent; color: #F3EFEB; font: inherit; font-size: 18px; padding: 0; outline: none"><span style="color: #A39C96">€</span></span>
 </div>
 </sc-if>
 </sc-for>
-<button onClick="{{addGroup}}" style="min-height: 118px; border-radius: 22px; border: 1px dashed rgba(255,255,255,0.22); background: transparent; color: #D8D2CC; font-size: 14px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+<button onClick="{{addGroup}}" style="min-height: 56px; border-radius: 22px; border: 1px dashed rgba(255,255,255,0.22); background: transparent; color: #D8D2CC; font-size: 15px; font-weight: 500; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 Nová skupina
 </button>
@@ -1892,7 +1892,7 @@ class Component extends DCLogic {
         baseVal: (s.accBaseEd || {})[a.id] !== undefined ? s.accBaseEd[a.id] : this.money2((s.accBase || {})[a.id] || 0),
         onBase: (e) => this.setState({ accBaseEd: Object.assign({}, s.accBaseEd, { [a.id]: e.target.value }) }),
         onBaseBlur: (e) => { const ed = Object.assign({}, s.accBaseEd); delete ed[a.id]; this.setState({ accBase: Object.assign({}, s.accBase, { [a.id]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEd: ed }); },
-        style: 'min-height: 118px; border-radius: 22px; padding: 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
+        style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
       };
     });
     const badges = {
