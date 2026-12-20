@@ -780,11 +780,11 @@ Odfotiť alebo vybrať fotku
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{g.pick}}" style="{{g.style}}">
-<span style="display: flex; align-items: center; gap: 8px">
-<span style="width: 30px; height: 30px; flex: none; border-radius: 15px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span>
+<span style="display: flex; align-items: center; gap: 12px">
+<span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}</span>
 <span style="font-size: 15px; font-weight: 500">{{g.name}}</span>
 </span>
-<span style="font-size: 20px; font-weight: 400">{{g.balanceFmt}}</span>
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
 </button>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
