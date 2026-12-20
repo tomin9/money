@@ -357,7 +357,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 </sc-if>
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
-<div style="position: sticky; top: {{cal.headH}}px; z-index: 4; flex: none; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-top: 0; border-radius: 0 0 28px 28px; padding: 0 12px 14px; margin-bottom: 6px">
+<div data-calmonthsbox="1" style="position: sticky; top: {{cal.headH}}px; z-index: 4; flex: none; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-top: 0; border-radius: 0 0 28px 28px; padding: 0 12px 14px; margin-bottom: 6px">
 <sc-if value="{{cal.isMonths}}" hint-placeholder-val="{{ false }}">
 <div data-calmonths="1" style="translate: var(--calx, 0px) 0; opacity: var(--calo, 1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; padding: 4px 4px 2px; {{cal.anim}}">
 <sc-for list="{{cal.monthCells}}" as="m" hint-placeholder-count="12">
@@ -1333,8 +1333,12 @@ class Component extends DCLogic {
     const g = this.calGeom, list = this.calList;
     if (list && !g) {
       // výber mesiacov: zoznam bez rozmazávania a orezania z režimu dní
-      list.querySelectorAll('[data-dayhdr]').forEach((el) => { el.style.opacity = ''; el.style.filter = 'none'; });
-      list.querySelectorAll('[data-daycard]').forEach((el) => { el.style.webkitMaskImage = 'none'; el.style.maskImage = 'none'; for (const r of el.children) r.style.filter = 'none'; });
+      // položky miznú pod spodnou hranou rámika s mesiacmi (nič nevytŕča nad ním ani v rohoch)
+      const mc = list.querySelector('[data-calmonthsbox]');
+      const cut = mc ? mc.getBoundingClientRect().bottom + 4 : -1e9;
+      const fade = (el, h) => { const d = cut - el.getBoundingClientRect().top; const m = d > -h ? 'linear-gradient(180deg, transparent ' + d.toFixed(1) + 'px, #000 ' + (d + h).toFixed(1) + 'px)' : 'none'; el.style.webkitMaskImage = m; el.style.maskImage = m; };
+      list.querySelectorAll('[data-dayhdr]').forEach((el) => { el.style.opacity = ''; el.style.filter = 'none'; fade(el, 16); });
+      list.querySelectorAll('[data-daycard]').forEach((el) => { for (const r of el.children) r.style.filter = 'none'; fade(el, 22); });
       return;
     }
     if (!g || !list) return;
