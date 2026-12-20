@@ -776,11 +776,6 @@ Odfotiť alebo vybrať fotku
 </sc-if>
 
 <sc-if value="{{isAccs}}" hint-placeholder-val="{{ false }}">
-<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 22px; display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 14px; color: #A39C96">Spolu vo všetkých skupinách</div>
-<div style="font-size: 38px; font-weight: 300; letter-spacing: -0.02em">{{accTotalFmt}}</div>
-<div style="font-size: 13px; color: #F0C35A">{{unmatchedLabel}}</div>
-</section>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
