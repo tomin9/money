@@ -262,7 +262,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-for>
 <sc-if value="{{chart.hasAvg}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 1px dashed rgba(240, 150, 105, 0.75); z-index: 2"></div>
-<div style="position: absolute; right: calc(100% + 2px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: #F0A27A; white-space: nowrap">{{chart.avgLabel}}</div>
+<div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: #F0A27A; white-space: nowrap">{{chart.avgLabel}}</div>
 </sc-if>
 <div style="position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
