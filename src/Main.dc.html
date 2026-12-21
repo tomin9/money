@@ -358,7 +358,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 </sc-for>
 </div>
-<div data-calbody="1" style="position: sticky; top: {{cal.headH}}px; z-index: 1; flex: none; display: flex; flex-direction: column; will-change: transform">
+<div data-calbody="1" style="position: sticky; top: {{cal.headH}}px; z-index: 1; flex: none; display: flex; flex-direction: column; margin-bottom: {{cal.bodyMB}}; will-change: transform">
 <sc-for list="{{cal.allRows}}" as="w" hint-placeholder-count="5">
 <div data-week="{{w.i}}" style="{{w.style}}">
 <sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7">
@@ -1606,6 +1606,7 @@ class Component extends DCLogic {
     }
     this.domV = (this.domV || 0) + 1;
     this.paintHomeSoon();
+    if (this.calClamp) { this.calClamp = false; const L = this.calList, g = this.calGeom; if (L && g && L.scrollTop > g.total) L.scrollTop = g.total; } // šípkou na iný mesiac: zoznam začne od jeho najnovšieho dňa
     if (st.calOn && st.tab === 'home') this.applyCalScroll(null); // poloha sa prečíta až pri kreslení snímky
     if (LIVE && prevState && PERSIST_KEYS.some((k) => prevState[k] !== st[k])) this.queueSave();
     if (LIVE && prevState && prevState.tab !== st.tab && prevState.tab === 'scan') this.stopScan();
@@ -1755,14 +1756,20 @@ class Component extends DCLogic {
       if (last.top + off + last.h / 2 > blurLine) break;
     }
     if (y <= 0) spy = null;
-    if (spy !== this.calSpyDay) {
-      this.calSpyDay = spy;
+    if (spy !== this.calSpyDay || this.calSpyV !== this.domV) { // aj po každom prekreslení – bunky kalendára môžu byť nové
+      this.calSpyDay = spy; this.calSpyV = this.domV;
       list.querySelectorAll('[data-day]').forEach((el) => el.toggleAttribute('data-spy', +el.getAttribute('data-day') === spy));
     }
+    const view = this.state.calView;
     if (y >= g.total - 1 && spy != null && spy >= g.first && spy < g.first + g.dim) {
       const wk = Math.floor((spy - g.first + g.lead) / 7);
       if (wk !== g.k && !this.calWeekLock) this.setState({ calWeekK: wk });
-    }
+    } else if (y >= g.total - 1 && spy != null && !this.calWeekLock) {
+      // zoznam prešiel do iného mesiaca – zbalený kalendár prejde s ním (zoznam ostáva, kde je)
+      const mo = monthOffOf(spy), ms = Date.UTC(2026, 11 + mo, 1);
+      const first2 = Math.round((ms - Date.UTC(2026, 11, 1)) / 86400000) + 1, lead2 = (new Date(ms).getUTCDay() + 6) % 7;
+      this.setState({ calView: mo === this.state.calMonth ? null : mo, calWeekK: Math.floor((spy - first2 + lead2) / 7), calDir: null });
+    } else if (view != null && y < g.total - 1) this.setState({ calView: null, calWeekK: null }); // kalendár sa rozbaľuje – ukáže mesiac, v ktorom zoznam začína
   }
   // Kategórie výdavkov: hlavné kategórie s ikonou, farbou, mesačným rozpočtom a podkategóriami (dajú sa upravovať)
   cats() {
@@ -2795,7 +2802,9 @@ class Component extends DCLogic {
     });
 
     // Kalendár
-    const mStart = Date.UTC(2026, 11 + s.calMonth, 1);
+    // zoznam je ukotvený v mesiaci calMonth a pokračuje do starších; kalendár pri posúvaní ide so zoznamom (calView)
+    const vM = s.calView != null ? s.calView : s.calMonth;
+    const mStart = Date.UTC(2026, 11 + vM, 1);
     const mDate = new Date(mStart);
     const dim = new Date(Date.UTC(mDate.getUTCFullYear(), mDate.getUTCMonth() + 1, 0)).getUTCDate();
     const lead = (mDate.getUTCDay() + 6) % 7;
@@ -2821,12 +2830,14 @@ class Component extends DCLogic {
         style: 'width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: ' + (isToday || isSel ? 600 : 400) + '; color: ' + color + '; background: ' + (isSel ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : isSpy ? 'rgba(245,211,188,0.22)' : 'transparent') + '; box-shadow: ' + (isSpy ? 'inset 0 0 0 1.5px rgba(245,211,188,0.9)' : isToday && !isSel ? 'inset 0 0 0 1.5px rgba(245,211,188,0.7)' : 'none'),
         dot1: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasTx ? '#F5D3BC' : 'transparent'),
         dot2: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasPlan ? '#F0C35A' : 'transparent'),
-        pick: () => (isSel ? this.setState({ calSel: null, calWeekK: null }) : this.setState({ calWeekK: null, calSel: idx, calMonth: s.calMonth + (k < lead ? -1 : k >= lead + dim ? 1 : 0) }))
+        pick: () => (isSel ? this.setState({ calSel: null, calWeekK: null }) : this.setState({ calWeekK: null, calSel: idx, calView: null, calMonth: vM + (k < lead ? -1 : k >= lead + dim ? 1 : 0) }))
       });
     }
     const allMonth = s.calSel == null;
-    const lastIdx = firstIdx + dim - 1;
-    const inRange = (d) => (allMonth ? d >= firstIdx - (s.calMore || 45) && d <= lastIdx : d === s.calSel); // zobrazený mesiac a pod ním staršie – ďalšie sa dočítajú pri posúvaní
+    const aStart = Date.UTC(2026, 11 + s.calMonth, 1), aDate = new Date(aStart), aFirst = idxOf(aStart);
+    const aDim = new Date(Date.UTC(aDate.getUTCFullYear(), aDate.getUTCMonth() + 1, 0)).getUTCDate();
+    const weeksA = Math.ceil(((aDate.getUTCDay() + 6) % 7 + aDim) / 7); // miesto v zozname drží kalendár ukotveného mesiaca
+    const inRange = (d) => (allMonth ? d >= aFirst - (s.calMore || 45) && d <= aFirst + aDim - 1 : d === s.calSel); // zobrazený mesiac a pod ním staršie – ďalšie sa dočítajú pri posúvaní
     // vymazanie položky (potiahnutím doľava v zozname)
     const delSrc = (src) => {
       const ty = src.slice(0, 1), id = src.slice(2);
@@ -2902,17 +2913,17 @@ class Component extends DCLogic {
       const st0 = idxOf(Date.UTC(pickYear, mi, 1)), en0 = idxOf(Date.UTC(pickYear, mi + 1, 1)) - 1;
       const hasTx = txList.some((t) => t.day >= st0 && t.day <= en0 && fa(t.acc));
       const hasPlan = s.planned.some((p) => p.day >= st0 && p.day <= en0 && fa(p.acc));
-      const isCur = offM === s.calMonth, isNow = offM === CUR_OFF;
+      const isCur = offM === vM, isNow = offM === CUR_OFF;
       return {
         name: nm.slice(0, 3), aria: nm + ' ' + pickYear,
         style: 'height: 60px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px',
         pill: 'min-width: 64px; height: 38px; padding: 0 12px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: ' + (isCur || isNow ? 600 : 400) + '; color: ' + (isCur ? '#1B1715' : '#F3EFEB') + '; background: ' + (isCur ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : 'transparent') + '; box-shadow: ' + (isNow && !isCur ? 'inset 0 0 0 1.5px rgba(245,211,188,0.7)' : 'none'),
         dot1: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasTx ? '#F5D3BC' : 'transparent'),
         dot2: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasPlan ? '#F0C35A' : 'transparent'),
-        pick: () => { if (this.calList) this.calList.scrollTop = 0; this.setState({ calMode: 'days', calMonth: offM, calSel: null, calDir: null, calWeekK: null }); }
+        pick: () => { if (this.calList) this.calList.scrollTop = 0; this.setState({ calMode: 'days', calMonth: offM, calView: null, calSel: null, calDir: null, calWeekK: null }); }
       };
     });
-    const goMonth = (d) => this.setState({ calWeekK: null, calMonth: s.calMonth + d, calSel: null, calDir: d > 0 ? 'L' : 'R', calN: (s.calN || 0) + 1 });
+    const goMonth = (d) => (this.calClamp = true, this.setState({ calWeekK: null, calMonth: vM + d, calView: null, calSel: null, calDir: d > 0 ? 'L' : 'R', calN: (s.calN || 0) + 1 }));
     // Potiahnutie kalendára do strany: mesiac ide s prstom, po pustení vyjde von a nový príde z druhej strany (ako Príjmy a výdavky)
     const calSetX = (x) => {
       const L = this.calList; if (!L) return;
@@ -2931,28 +2942,28 @@ class Component extends DCLogic {
       };
       raf(step);
     };
-    const calStart = (x, y, target) => { this.cs = target && target.closest && target.closest('[data-calhead], [data-calbody], [data-slot], [data-calmonths]') ? { x: x, y: y, axis: null, dx: 0 } : null; };
+    const calStart = (x, y, target) => { this.cs = { x: x, y: y, axis: null, dx: 0, cal: !!(target && target.closest && target.closest('[data-calhead], [data-calbody], [data-slot], [data-calmonths]')) }; };
     const calMove = (x, y) => {
       const st = this.cs; if (!st) return;
       const dx = x - st.x, dy = y - st.y;
       if (!st.axis) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; st.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (st.axis === 'y') this.calWeekLock = false; }
-      if (st.axis !== 'x') return;
+      if (!st.cal || st.axis !== 'x') return;
       const g = this.calGeom, L = this.calList;
-      if (g && L && !calModeM && L.scrollTop >= g.total - 1) { const nk = g.k + (dx < 0 ? 1 : -1); this.calLabelMove = nk < 0 || nk >= g.W; }
+      if (g && L && !calModeM && L.scrollTop >= g.total - 1) { const nk = g.k + (dx < 0 ? 1 : -1); this.calLabelMove = nk < 0 || nk >= weeks; }
       else this.calLabelMove = true;
       st.dx = dx; calSetX(dx);
     };
     const calEnd = () => {
       const st = this.cs; this.cs = null;
-      if (!st || st.axis !== 'x') return;
+      if (!st || !st.cal || st.axis !== 'x') return;
       const dx = st.dx, W = (this.calList && this.calList.offsetWidth) || 390;
       const g = this.calGeom, L = this.calList;
       if (Math.abs(dx) > 60 && g && L && !calModeM && L.scrollTop >= g.total - 1) {
         // zbalený na jeden týždeň: posun po týždňoch
         const d = dx < 0 ? 1 : -1, sign = d > 0 ? -1 : 1;
-        let nk = g.k + d, nm = s.calMonth;
-        if (nk >= g.W || nk < 0) {
-          nm = s.calMonth + d;
+        let nk = g.k + d, nm = vM;
+        if (nk >= weeks || nk < 0) {
+          nm = vM + d;
           const ms = Date.UTC(2026, 11 + nm, 1), md = new Date(ms);
           const lead2 = (md.getUTCDay() + 6) % 7, dim2 = new Date(Date.UTC(md.getUTCFullYear(), md.getUTCMonth() + 1, 0)).getUTCDate();
           const w2 = Math.ceil((lead2 + dim2) / 7);
@@ -2960,7 +2971,7 @@ class Component extends DCLogic {
         }
         calAnimX(dx, sign * W * 0.6, 150, () => {
           this.calWeekLock = true;
-          this.setState(nm !== s.calMonth ? { calMonth: nm, calWeekK: nk, calSel: null, calDir: null } : { calWeekK: nk });
+          this.setState(nm !== vM ? { calMonth: nm, calView: null, calWeekK: nk, calSel: null, calDir: null } : { calWeekK: nk });
           calSetX(-sign * W * 0.6);
           requestAnimationFrame(() => requestAnimationFrame(() => {
             const g2 = this.calGeom, L2 = this.calList; if (!g2 || !L2) return;
@@ -2976,7 +2987,7 @@ class Component extends DCLogic {
         const d = dx < 0 ? 1 : -1, sign = d > 0 ? -1 : 1;
         calAnimX(dx, sign * W * 0.6, 150, () => {
           if (calModeM) this.setState({ calYear: pickYear + d, calDir: null });
-          else this.setState({ calWeekK: null, calMonth: s.calMonth + d, calSel: null, calDir: null });
+          else this.setState({ calWeekK: null, calMonth: vM + d, calView: null, calSel: null, calDir: null });
           calSetX(-sign * W * 0.6);
           requestAnimationFrame(() => calAnimX(-sign * W * 0.6, 0, 230));
         });
@@ -2995,8 +3006,8 @@ class Component extends DCLogic {
     const mkRow = (wi) => ({ i: wi, cells: cells.slice(wi * 7, wi * 7 + 7), style: rowStyle });
     const calRowsAll = [];
     for (let wi = 0; wi < weeks; wi++) calRowsAll.push(mkRow(wi));
-    const calTotal = (weeks - 1) * RH;
-    this.calGeom = calModeM ? null : { W: weeks, k: weekK, first: firstIdx, lead: lead, dim: dim, headH: headH, hdrTop: headH + RH + 24, total: calTotal };
+    const calTotal = (weeksA - 1) * RH;
+    this.calGeom = calModeM ? null : { W: weeksA, k: weekK, first: firstIdx, lead: lead, dim: dim, headH: headH, hdrTop: headH + RH + 24, total: calTotal };
     // Skupiny po dňoch (od najnovšieho), hlavička dňa sa lepí pod kalendár
     const allRows = dayPlan.concat(dayTx);
     const gDays = Array.from(new Set(allRows.map((r) => r.day))).sort((a2, b2) => b2 - a2); // najnovšie hore
@@ -3019,7 +3030,7 @@ class Component extends DCLogic {
     const cal = {
       
       
-      groups: dayGroups, hdrTop: (calModeM ? headH : headH + RH + 24) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (calRowsAll.length * RH - 14) + 'px)', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + RH,
+      groups: dayGroups, hdrTop: (calModeM ? headH : headH + RH + 24) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (weeksA * RH - 14) + 'px)', bodyMB: (calModeM ? 0 : (weeksA - weeks) * RH) + 'px', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + RH,
       
       collapseRoom: calModeM ? 0 : calTotal + 1, // len toľko, aby sa kalendár zbalil – pri krátkom zozname dátum nezájde pod kalendár
       
@@ -3089,7 +3100,7 @@ class Component extends DCLogic {
       });
       s.planned.filter((p) => norm(p.title).indexOf(sq) >= 0).forEach((p) => {
         const a = accById[p.acc] || accById.cash; const pp = this.dayParts(p.day);
-        sRows.push({ day: p.day, amt: p.amt, title: p.title, sub: pp.d + '. ' + pp.mon + ' · ' + a.name + ' · plánované', match: '', tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', open: () => this.setState({ tab: 'home', calOn: true, calMode: 'days', calSel: p.day, calMonth: p.day > 31 ? 1 : 0 }) });
+        sRows.push({ day: p.day, amt: p.amt, title: p.title, sub: pp.d + '. ' + pp.mon + ' · ' + a.name + ' · plánované', match: '', tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', open: () => this.setState({ tab: 'home', calOn: true, calMode: 'days', calSel: p.day, calView: null, calMonth: monthOffOf(p.day) }) });
       });
     }
     sRows.sort((a, b) => b.day - a.day);
@@ -3419,7 +3430,7 @@ class Component extends DCLogic {
         this.setState({ tab: 'catEdit', editCat: id, newSub: '', catBack: 'catMgr' });
       }
     };
-    const openCal = () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, calMore: 0, fabMenu: false } : { calOn: true, calMore: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null, fabMenu: false }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; };
+    const openCal = () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, calMore: 0, fabMenu: false } : { calOn: true, calMore: 0, calMonth: CUR_OFF, calView: null, calSel: null, calMode: 'days', calWeekK: null, fabMenu: false }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; };
     const profName = (LIVE && window.BLOCKY.user && window.BLOCKY.user.name) || 'Tomáš Pekár';
     const profEmail = (LIVE && window.BLOCKY.user && window.BLOCKY.user.email) || 'tomas@arspreuge.sk';
     const profInitials = profName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
