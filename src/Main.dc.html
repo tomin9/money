@@ -1070,11 +1070,14 @@ Odfotiť alebo vybrať fotku
 </div>
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
 <sc-for list="{{ag.rows}}" as="a" hint-placeholder-count="6">
-<button onClick="{{a.open}}" style="min-height: 64px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left">
+<div data-rowswipe="1" style="position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06)">
+<button data-trash="1" onClick="{{a.del}}" aria-label="Vymazať {{a.name}}" style="position: absolute; top: 50%; right: 4px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{a.trashOp}}; pointer-events: {{a.trashPe}}; transform: translateY(-50%) scale({{a.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+<button onClick="{{a.open}}" onTouchStart="{{a.sws}}" onTouchMove="{{a.swm}}" onTouchEnd="{{a.swe}}" onTouchCancel="{{a.swe}}" style="position: relative; width: 100%; min-height: 64px; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left; touch-action: pan-y; transform: translateX({{a.rowX}}); transition: transform 0.22s ease-out">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{a.tint}}; color: {{a.color}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{a.initial}}<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{a.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{a.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{a.name}}</span><span style="font-size: 12px; color: #A39C96; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{a.sub}}</span></span>
 <span style="font-size: 14px; color: #D8D2CC; white-space: nowrap">{{a.totalFmt}}</span>
 </button>
+</div>
 </sc-for>
 <button onClick="{{ag.add}}" style="min-height: 60px; border: 0; background: transparent; color: #F5D3BC; font-size: 16px; display: flex; align-items: center; gap: 12px; padding: 0">
 <span style="width: 40px; height: 40px; border-radius: 20px; border: 1px dashed rgba(245,211,188,0.5); display: flex; align-items: center; justify-content: center; font-size: 22px">+</span>Pridať agenta
@@ -3113,7 +3116,10 @@ class Component extends DCLogic {
           name: a.name, initial: logoSOf(a.name).indexOf('padding') === 0 ? '' : a.name.charAt(0).toUpperCase(), logo: logoOf(a.name), logoS: logoSOf(a.name), hasLogo: !!logoOf(a.name), color: c ? c.color : '#D8D2CC', tint: c ? c.tint : 'rgba(255,255,255,0.08)',
           sub: (tx.length ? tx.length + (tx.length === 1 ? ' platba' : tx.length < 5 ? ' platby' : ' platieb') : 'zatiaľ bez platieb') + (c ? ' · ' + catLabel(a.cat, a.sub) : ''),
           totalFmt: spent ? '−' + this.fmt(spent) : '',
-          open: () => this.setState({ tab: 'agentEdit', editAgent: a.id, agentBack: 'agents', pickOpen: null })
+          open: () => { if (this.swMoved) { this.swMoved = false; return; } if (s.swOpen) { this.setState({ swOpen: null }); return; } this.setState({ tab: 'agentEdit', editAgent: a.id, agentBack: 'agents', pickOpen: null }); },
+          rowX: s.swOpen === 'ag:' + a.id ? '-64px' : '0px', trashOp: s.swOpen === 'ag:' + a.id ? '1' : '0', trashPe: s.swOpen === 'ag:' + a.id ? 'auto' : 'none', trashSc: s.swOpen === 'ag:' + a.id ? '1' : '0.6',
+          sws: (e) => this.rowSwStart(e, 'ag:' + a.id), swm: (e) => this.rowSwMove(e), swe: () => this.rowSwEnd(),
+          del: () => { const rest = {}; Object.keys(s.rcptAgent || {}).forEach((k) => { if (s.rcptAgent[k] !== a.id) rest[k] = s.rcptAgent[k]; }); this.setState({ agents: agentsList.filter((x) => x.id !== a.id), rcptAgent: rest, swOpen: null }); }
         };
       }),
       empty: agentsList.length === 0,
