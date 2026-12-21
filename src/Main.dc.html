@@ -1843,7 +1843,7 @@ class Component extends DCLogic {
     return isFinite(n) && n > 0 ? n : 0;
   }
   short(n) {
-    return (n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace('.', ',') + ' tis.' : Math.round(n)) + ' €';
+    return (n >= 1000 ? String(+(n / 1000).toFixed(1)).replace('.', ',') + ' tis.' : String(+n.toFixed(n < 10 ? 1 : 0)).replace('.', ',')) + ' €';
   }
   nice(max) {
     if (max <= 0) return 10;
@@ -1859,22 +1859,12 @@ class Component extends DCLogic {
   }
   buildChart(series, unit, accent) {
     const maxV = Math.max.apply(null, series.map((x) => x.v));
-    // najvyšší stĺpec má končiť okolo 3/4 grafu: krok úrovní sa vyberie tak, aby 3. úroveň vyšla čo najbližšie k maximu
+    // najvyššia úroveň = najvyšší stĺpec zaokrúhlený nahor (508 → 550)
     let max = 10;
-    if (maxV > 0) {
-      let best = null;
-      const p0 = Math.pow(10, Math.floor(Math.log10(maxV / 3)));
-      [p0 / 10, p0, p0 * 10].forEach((p) => [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8].forEach((m) => {
-        const st = m * p, mx = st * 4;
-        if (maxV > mx * 0.96) return;
-        const d = Math.abs(maxV / mx - 0.75);
-        if (!best || d < best.d) best = { d: d, mx: mx };
-      }));
-      max = best ? best.mx : this.nice(maxV);
-    }
+    if (maxV > 0) { const u = Math.pow(10, Math.floor(Math.log10(maxV))) / 2; max = Math.ceil(maxV / u + 1e-9) * u; if (max - maxV < u * 0.15) max += u; }
     const avg = series.reduce((a, x) => a + x.v, 0) / series.length;
     const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({
-      pos: f * 100 + '%', labelPos: 'calc(' + f * 100 + '% - 7px)', label: avg > 0.004 && Math.abs(f - avg / max) * 182 < 14 ? '' : this.short(max * f)
+      pos: f * 100 + '%', labelPos: 'calc(' + f * 100 + '% - 7px)', label: avg > 0.004 && Math.abs(f - avg / max) * 182 < 17 ? '' : this.short(max * f)
     }));
     const bars = series.map((x) => {
       const h = Math.max(2, x.v / max * 100);
