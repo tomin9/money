@@ -2808,6 +2808,7 @@ class Component extends DCLogic {
     // Detail bločku
     const tab = s.tab;
     const sel = all.find((r) => r.id === s.sel) || all[0] || allFull[0];
+    const newShopName = sel && !s.rcptAgent[sel.id] && sel.rawShop && !agentOf(sel.rawShop) ? String(sel.rawShop).trim() : ''; // názov z banky ako návrh novej firmy
     const splitMap = {};
     sel.items.forEach((it) => { splitMap[it.catId] = (splitMap[it.catId] || 0) + it.price; });
     const split = Object.keys(splitMap).map((k) => ({ name: catById[k].name, color: catById[k].color, tint: catById[k].tint, amountFmt: this.fmt(splitMap[k]) }));
@@ -2893,7 +2894,7 @@ class Component extends DCLogic {
         if (agentName0 && agentName0.trim()) ensureAgent(agentName0.trim(), { cat: sel.items.length && sel.items[0].catId !== 'other' ? sel.items[0].catId : null, acc: payOf(sel.id) || null, ico: u.ico || '' });
         this.setState({ userRcpts: s.userRcpts.map((x) => (x.id === sel.id ? Object.assign({}, x, { draft: false }) : x)), tab: s.backTo && s.backTo !== 'detail' && s.backTo !== 'scan' ? s.backTo : 'home', dSheet: null, openItem: null });
       },
-      toggleShop: () => { const q0 = s.rcptAgent[sel.id] || agentOf(sel.rawShop) ? '' : String(sel.rawShop || ''); this.setState({ dSheet: 'agent', shopQ: q0 }); setTimeout(() => { try { if (this.shopInput) { this.shopInput.focus({ preventScroll: true }); if (q0) this.shopInput.setSelectionRange(q0.length, q0.length); } } catch (e) {} }, 330); }, // názov z banky sa predvyplní na úpravu
+      toggleShop: () => { const q0 = ''; this.setState({ dSheet: 'agent', shopQ: q0 }); setTimeout(() => { try { if (this.shopInput) { this.shopInput.focus({ preventScroll: true }); if (q0) this.shopInput.setSelectionRange(q0.length, q0.length); } } catch (e) {} }, 330); }, // názov z banky sa predvyplní na úpravu
       closeShop: () => this.setState({ dSheet: null, shopQ: '' }),
       shopInputRef: (el) => { this.shopInput = el; },
       slideX: slid ? '-100%' : '0',
@@ -2945,7 +2946,7 @@ class Component extends DCLogic {
         const qq = s.shopQ.trim().toLowerCase();
         const cur = s.rcptAgent[sel.id] || (agentOf(sel.rawShop) || {}).id;
         return agentsList.filter((a) => a.name && (!qq || a.name.toLowerCase().indexOf(qq) >= 0))
-          .sort((a, b) => (qq ? a.name.toLowerCase().indexOf(qq) - b.name.toLowerCase().indexOf(qq) : 0) || a.name.localeCompare(b.name, 'sk')).slice(0, 8)
+          .sort((a, b) => (qq ? a.name.toLowerCase().indexOf(qq) - b.name.toLowerCase().indexOf(qq) : 0) || a.name.localeCompare(b.name, 'sk')).slice(0, qq ? 30 : 500)
           .map((a) => {
             const c = a.cat ? catById[a.cat] : null, on = a.id === cur;
             return {
@@ -2955,10 +2956,10 @@ class Component extends DCLogic {
             };
           });
       })(),
-      canCreate: !!s.shopQ.trim() && !agentsList.some((a) => a.name.toLowerCase() === s.shopQ.trim().toLowerCase()),
-      createLabel: 'Pridať „' + s.shopQ.trim() + '“',
+      canCreate: !!(s.shopQ.trim() || newShopName) && !agentsList.some((a) => a.name.toLowerCase() === (s.shopQ.trim() || newShopName).toLowerCase()),
+      createLabel: 'Pridať „' + (s.shopQ.trim() || newShopName) + '“',
       createShop: () => {
-        const n = s.shopQ.trim(); if (!n) return;
+        const n = s.shopQ.trim() || newShopName; if (!n) return;
         const id = 'a-' + Date.now().toString(36);
         this.setState({ agents: agentsList.concat([{ id: id, name: n, aliases: [], cat: sel.catId, sub: null, acc: payOf(sel.id) || null, note: '' }]), rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: id }), dSheet: null, shopQ: '' });
       },
