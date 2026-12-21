@@ -2808,12 +2808,19 @@ class Component extends DCLogic {
       if (t.rid && rById[t.rid] && rById[t.rid].items && rById[t.rid].items[0]) { cid = rById[t.rid].items[0].catId; sid = rById[t.rid].items[0].subId || null; }
       else if (t.src && t.src.indexOf('m:') === 0) { const mm = s.manual[+t.src.slice(2)]; if (mm && mm.lines && mm.lines[0]) cid = mm.lines[0].cat; }
       const cdef = cid ? catById[cid] : null, sn = cdef ? subName(cid, sid) : '';
-      const catTxt = cdef ? cdef.name + (sn ? ' · ' + sn : '') : (t.amt < 0 && t.kind !== 'transfer' && !(t.rid && rById[t.rid] && rById[t.rid].isTransfer) ? 'Bez kategórie' : '');
+      const rT = t.rid && rById[t.rid] && rById[t.rid].isTransfer ? rById[t.rid] : null;
+      let trTxt = '';
+      if (rT) { // prevod: odkiaľ → kam
+        const p0 = payOf(rT.id), to0 = s.rcptTo && s.rcptTo[rT.id], other = t.acc === p0 ? to0 : p0;
+        const nm = (id) => (accById[id] ? accById[id].name : '?');
+        trTxt = other && accById[other] ? (t.amt < 0 ? 'Z ' + nm(t.acc) + ' na ' + nm(other) : 'Z ' + nm(other) + ' na ' + nm(t.acc)) : 'Prevod';
+      } else if (t.kind === 'transfer') trTxt = 'Prevod';
+      const catTxt = trTxt || (cdef && !rT ? cdef.name + (sn ? ' · ' + sn : '') : (t.amt < 0 && t.kind !== 'transfer' ? 'Bez kategórie' : ''));
       const rr = t.rid ? rById[t.rid] : null;
       const noAgent = t.kind !== 'transfer' && !ownMove(t.raw || t.title) && !(rr && rr.isTransfer) && t.title !== 'Prevod' && !(rr ? (s.rcptAgent[rr.id] || agentOf(rr.shop)) : agentOf(t.title));
       return {
-        noAgent: noAgent, showMeta: !!catTxt || noAgent,
-        catTxt: catTxt, hasCat: !!catTxt, catColor: cdef ? cdef.color : '#8D8781',
+        isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
+        catTxt: catTxt, hasCat: !!catTxt, catColor: trTxt ? '#A9C1F5' : cdef ? cdef.color : '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: noAgent ? 'rgba(240,138,90,0.18)' : a.tint, color: noAgent ? '#F0925F' : a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
@@ -2942,7 +2949,7 @@ class Component extends DCLogic {
     const dayGroups = gDays.map((d) => {
       const rs = allRows.filter((r) => r.day === d);
       const dt = new Date(Date.UTC(2026, 11, d));
-      const spent = rs.filter((r) => r.amt < 0 && r.badge !== 'Presun').reduce((x, r) => x - r.amt, 0);
+      const spent = rs.filter((r) => r.amt < 0 && r.badge !== 'Presun' && !r.isTr).reduce((x, r) => x - r.amt, 0);
       const gl = (d === TODAY ? 'Dnes, ' : '') + dt.getUTCDate() + '. ' + monthsGen[dt.getUTCMonth()];
       const gs = spent ? '−' + this.fmt(spent) : '';
       this.calDayInfo[d] = { label: gl, sum: gs };
