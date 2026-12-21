@@ -3380,7 +3380,7 @@ class Component extends DCLogic {
       accs: ['Účty', ''],
       add: ['', ''],
       widgets: ['', ''],
-      spend: ['Výdavky', hName],
+      spend: ['Analýzy', hName],
       search: ['Hľadať', 'Bločky, položky, platby a plánované'],
       cal: ['Kalendár', s.calMode === 'months' ? 'Vyber mesiac' : s.calSel == null ? 'Ťukni na deň pre jeho platby' : 'Ďalším ťuknutím na deň zobrazíš celý mesiac']
     };
@@ -3410,7 +3410,7 @@ class Component extends DCLogic {
         { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
         { k: 'cal', label: 'Kalendár', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
         { k: 'gap' },
-        { k: 'spend', label: 'Výdavky', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
+        { k: 'spend', label: 'Analýzy', d: 'M5 20V11M10 20V6M15 20v-8M20 20V9' },
         { k: 'more', label: 'Viac', d: 'M4 7h16M4 12h16M4 17h16' },
       ].map((b) => {
         const on = b.k === (tab === 'spend' || tab === 'more' ? tab : tab === 'home' && s.calOn ? 'cal' : 'home');
