@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.5.94
+ * Version:           1.5.95
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.5.94' );
+define( 'EMONEY_VERSION', '1.5.95' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -1012,7 +1012,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				return $t;
 			}
 			foreach ( (array) ( $t['transactions'] ?? array() ) as $x ) {
-				if ( isset( $x['status'] ) && 'BOOK' !== $x['status'] ) {
+				$pend = isset( $x['status'] ) && 'BOOK' !== $x['status']; // nezaúčtované (napr. platby kartou) – banka ich zaúčtuje o pár dní
+				if ( $pend && ! in_array( $x['status'], array( 'PDNG', 'PNDG', 'PENDING', 'INFO' ), true ) ) {
 					continue;
 				}
 				$amt  = (float) ( $x['transaction_amount']['amount'] ?? 0 );
@@ -1020,8 +1021,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				$amt  = $out ? -abs( $amt ) : abs( $amt );
 				$who  = $out ? ( $x['creditor']['name'] ?? '' ) : ( $x['debtor']['name'] ?? '' );
 				$info = is_array( $x['remittance_information'] ?? null ) ? implode( ' ', $x['remittance_information'] ) : '';
-				$date = (string) ( $x['booking_date'] ?? ( $x['value_date'] ?? '' ) );
-				$key  = $uid . '|' . $date . '|' . round( $amt, 2 ) . '|' . trim( $who ) . '|' . trim( $info );
+				$date = (string) ( $x['booking_date'] ?? ( $x['value_date'] ?? ( $x['transaction_date'] ?? gmdate( 'Y-m-d' ) ) ) );
+				$key  = ( $pend ? 'p|' : '' ) . $uid . '|' . $date . '|' . round( $amt, 2 ) . '|' . trim( $who ) . '|' . trim( $info );
 				$seen[ $key ] = isset( $seen[ $key ] ) ? $seen[ $key ] + 1 : 1; // rovnaké pohyby v ten istý deň sa rozlíšia poradím
 				$id   = $key . '|' . $seen[ $key ];
 				$txs[] = array(
@@ -1030,7 +1031,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 					'date'  => $date,
 					'amt'   => round( $amt, 2 ),
 					'title' => trim( $who ) !== '' ? trim( $who ) : ( trim( $info ) !== '' ? trim( $info ) : ( $out ? 'Platba' : 'Príjem' ) ),
-					'note'  => trim( $info ),
+					'note'  => $pend ? trim( 'Čaká na zaúčtovanie · ' . trim( $info ), ' ·' ) : trim( $info ),
+					'pend'  => $pend ? 1 : 0,
 				);
 			}
 			$cont = (string) ( $t['continuation_key'] ?? '' );
