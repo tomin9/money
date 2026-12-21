@@ -942,21 +942,21 @@ Upraviť widgety
 <div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column"><button onClick="{{g.pick}}" style="{{g.style}}">
+<div data-accblk="{{g.id}}" style="{{g.blkStyle}}"><div style="display: flex; flex-direction: column"><button onClick="{{g.pick}}" onPointerDown="{{g.hold}}" style="{{g.style}}">
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
 <span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{g.logoS}}"></sc-if></span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
-</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><button onClick="{{u.pick}}" style="{{u.rowStyle}}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 26px; height: 26px; flex: none; border-radius: 13px; background: {{u.tint}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{u.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></button></sc-if></sc-for></div>
+</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><div data-subblk="{{u.key}}" style="{{u.blkStyle}}"><button onClick="{{u.pick}}" onPointerDown="{{u.hold}}" style="{{u.rowStyle}}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 26px; height: 26px; flex: none; border-radius: 13px; background: {{u.tint}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{u.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></button></div></sc-if></sc-for></div></div>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
 <div data-accblk="{{g.id}}" style="{{g.blkStyle}}">
 <div style="display: flex; align-items: center; gap: 14px; min-height: 64px">
-<button onClick="{{g.pick}}" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left"><span style="width: 52px; height: 52px; flex: none; border-radius: 26px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{g.color}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</span><span style="font-size: 17px; font-weight: 600; color: {{g.balColor}}">{{g.balanceFmt}}</span></span></button>
+<button onClick="{{g.pick}}" onPointerDown="{{g.hold}}" style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; flex: 1; min-width: 0; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left"><span style="width: 52px; height: 52px; flex: none; border-radius: 26px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{g.color}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</span><span style="font-size: 17px; font-weight: 600; color: {{g.balColor}}">{{g.balanceFmt}}</span></span></button>
 <span onPointerDown="{{g.dragDown}}" aria-label="Presunúť" style="flex: none; width: 44px; height: 52px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 12h14M5 15h14"/></svg></span>
 </div>
-<sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div style="{{u.editStyle}}"><button onClick="{{u.pick}}" style="flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 0; color: #F3EFEB; font: inherit; text-align: left"><span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span><span style="font-size: 14px; color: #A39C96; white-space: nowrap">{{u.balFmt}}</span></button><button onClick="{{u.toggle}}" aria-label="{{u.eyeLabel}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; padding: 0; color: #D8D2CC; display: flex; align-items: center; justify-content: center"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if><sc-if value="{{u.off}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM4 4l16 16"/></svg></sc-if></button></div></sc-for>
+<sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div data-subblk="{{u.key}}" style="{{u.blkStyle}}"><div style="{{u.editStyle}}"><button onClick="{{u.pick}}" onPointerDown="{{u.hold}}" style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 0; color: #F3EFEB; font: inherit; text-align: left"><span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span><span style="font-size: 14px; color: #A39C96; white-space: nowrap">{{u.balFmt}}</span></button><button onClick="{{u.toggle}}" aria-label="{{u.eyeLabel}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; padding: 0; color: #D8D2CC; display: flex; align-items: center; justify-content: center"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if><sc-if value="{{u.off}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM4 4l16 16"/></svg></sc-if></button><span onPointerDown="{{u.dragDown}}" aria-label="Presunúť podúčet" style="flex: none; width: 44px; height: 44px; color: #A39C96; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 12h14M5 15h14"/></svg></span></div></div></sc-for>
 </div>
 </sc-if>
 </sc-for>
@@ -1357,7 +1357,7 @@ const monthOffOf = (d) => dayMeta(d).mo;
 const yearOf = (d) => dayMeta(d).y;
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'subHid', 'subNames', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
+const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'subHid', 'subNames', 'subOrder', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2039,6 +2039,37 @@ class Component extends DCLogic {
     });
     return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(Math.round(avg)).replace(/,00(?=\s)/, ''), hasAvg: avg > 0.004 };
   }
+  // presúvanie ťahaním: úchyt hneď, riadok po podržaní (myšou stačí potiahnuť)
+  dragSort(e, o) {
+    if (e.button) return;
+    const el = e.currentTarget.closest('[' + o.attr + ']'); if (!el) return;
+    const H = {}, gap = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
+    Array.prototype.forEach.call(el.parentElement.querySelectorAll('[' + o.attr + ']'), (x) => { H[x.getAttribute(o.attr)] = x.offsetHeight + (parseFloat(getComputedStyle(x).marginTop) || 0) + gap; });
+    const order = o.ids.slice(), mouse = e.pointerType === 'mouse', x0 = e.clientX, y0 = e.clientY;
+    let startY = y0, y = y0, active = false, timer = 0;
+    const start = () => { active = true; startY = y; o.drag(0); };
+    const block = (ev) => { if (active && ev.cancelable) ev.preventDefault(); };
+    const end = () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); window.removeEventListener('touchmove', block);
+      if (active) { this.dragEndAt = Date.now(); o.drag(null); }
+    };
+    const mv = (ev) => {
+      y = ev.clientY;
+      if (!active) {
+        if (Math.abs(ev.clientX - x0) < 7 && Math.abs(y - y0) < 7) return;
+        if (!mouse) return end(); // prst sa hýbe skôr, ako podržal – je to posúvanie stránky
+        start(); startY = y0;
+      }
+      let dy = y - startY, i = order.indexOf(o.id), moved = false;
+      while (i < order.length - 1 && dy > (H[order[i + 1]] || 60) / 2) { const h = H[order[i + 1]] || 60; order.splice(i, 1); order.splice(++i, 0, o.id); startY += h; dy -= h; moved = true; }
+      while (i > 0 && dy < -(H[order[i - 1]] || 60) / 2) { const h = H[order[i - 1]] || 60; order.splice(i, 1); order.splice(--i, 0, o.id); startY -= h; dy += h; moved = true; }
+      if (moved) o.order(order.slice());
+      o.drag(dy);
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('touchmove', block, { passive: false });
+    if (o.hold) timer = setTimeout(start, 320); else { e.preventDefault(); e.stopPropagation(); start(); }
+  }
   renderVals() {
     const s = this.state;
     const accent = this.props.accent ?? '#E0683E';
@@ -2456,56 +2487,44 @@ class Component extends DCLogic {
     const selAcc = accById[s.acc] ? s.acc : 'all';
     const subsRaw = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
     // kľúč podúčtu prežije nové prihlásenie do banky (uid sa vtedy mení)
-    const subsAll = (a) => subsRaw(a).map((x) => { const key = a.id + ':' + String(x.iban || '').replace(/\s+/g, '') + '|' + (x.currency || 'EUR') + '|' + (x.name || ''), own = (s.subNames || {})[key]; return Object.assign({}, x, { key: key, name: own || x.name, off: !!(s.subHid || {})[key] }); });
+    const subsAll = (a) => subsRaw(a).map((x) => { const key = a.id + ':' + String(x.iban || '').replace(/\s+/g, '') + '|' + (x.currency || 'EUR') + '|' + (x.name || ''), own = (s.subNames || {})[key]; return Object.assign({}, x, { key: key, name: own || x.name, bankName: x.name, off: !!(s.subHid || {})[key] }); }).sort((x, y) => { const o = (s.subOrder || {})[a.id] || [], i = o.indexOf(x.key), j = o.indexOf(y.key); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
     const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l.filter((x) => !x.off) : []; };
     const groups = accDefs.map((a) => {
       const on = a.id === selAcc;
+      const dragAcc = (e, hold) => this.dragSort(e, { id: a.id, ids: accDefs.map((x) => x.id), attr: 'data-accblk', hold: hold, order: (o) => this.setState({ accOrder: o }), drag: (dy) => this.setState({ accDrag: dy === null ? null : { id: a.id, dy: dy } }) });
       return {
         name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
-        pick: () => this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
+        pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
         balColor: balOf(a) < 0 ? '#F08A7A' : '#8FD9B4',
         iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
         hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
         id: a.id,
-        subs: (() => { const l = subsAll(a); return l.length > 1 ? l : []; })().map((x, i) => {
+        subs: (() => { const l = subsAll(a); return l.length > 1 ? l : []; })().map((x, i, l) => {
           const label = (x.name || '').trim() || ('Účet ' + (i + 1)) + (x.currency && x.currency !== 'EUR' ? ' · ' + x.currency : '');
+          const dragging = s.subDrag && s.subDrag.id === x.key;
+          const dragSub = (e, hold) => this.dragSort(e, { id: x.key, ids: l.map((y) => y.key), attr: 'data-subblk', hold: hold, order: (o) => this.setState({ subOrder: Object.assign({}, this.state.subOrder, { [a.id]: o }), subOpen: null, homeSub: null }), drag: (dy) => this.setState({ subDrag: dy === null ? null : { id: x.key, dy: dy } }) });
           return {
+            key: x.key, dragDown: (e) => dragSub(e, false), hold: (e) => dragSub(e, true),
+            blkStyle: 'position: relative; z-index: ' + (dragging ? 3 : 1) + '; transform: translateY(' + (dragging ? s.subDrag.dy : 0) + 'px); transition: ' + (dragging ? 'none' : 'transform 0.2s ease'),
             off: x.off, shown: !x.off, color: a.color, tint: a.tint, name: label,
-            rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px; color: #F3EFEB; font: inherit; text-align: left',
+            rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px; color: #F3EFEB; font: inherit; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none',
             balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
             editStyle: 'display: flex; align-items: center; gap: 10px; margin: 4px 0 0 26px; opacity: ' + (x.off ? '0.45' : '1'),
             eyeLabel: (x.off ? 'Zobraziť ' : 'Skryť ') + label,
-            pick: () => this.setState({ tab: 'subEdit', subDraft: { acc: a.id, key: x.key, name: (s.subNames || {})[x.key] || '', off: x.off } }),
+            pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'subEdit', subDraft: { acc: a.id, key: x.key, name: (s.subNames || {})[x.key] || '', off: x.off } }),
             toggle: () => this.setState({ subHid: Object.assign({}, s.subHid, { [x.key]: !x.off }), subOpen: null, homeSub: null })
           };
         }),
         
         blkStyle: 'position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
-        dragDown: (e) => {
-          e.preventDefault(); e.stopPropagation();
-          // výška bloku účtu závisí od počtu podúčtov
-          const H = {}; let startY = e.clientY;
-          const blk = e.currentTarget.closest('[data-accblk]');
-          if (blk) Array.prototype.forEach.call(blk.parentElement.querySelectorAll('[data-accblk]'), (el) => { H[el.getAttribute('data-accblk')] = el.offsetHeight + 10; });
-          const ids0 = accDefs.map((x) => x.id);
-          let order = ids0.slice();
-          this.setState({ accDrag: { id: a.id, dy: 0 } });
-          const mv = (ev) => {
-            let dy = ev.clientY - startY; let idx = order.indexOf(a.id);
-            while (idx < order.length - 1 && dy > (H[order[idx + 1]] || 74) / 2) { const h = H[order[idx + 1]] || 74; order.splice(idx, 1); order.splice(idx + 1, 0, a.id); idx++; startY += h; dy -= h; }
-            while (idx > 0 && dy < -(H[order[idx - 1]] || 74) / 2) { const h = H[order[idx - 1]] || 74; order.splice(idx, 1); order.splice(idx - 1, 0, a.id); idx--; startY -= h; dy += h; }
-            this.setState({ accOrder: order.slice(), accDrag: { id: a.id, dy: dy } });
-          };
-          const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.setState({ accDrag: null }); };
-          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-        },
-        
+        dragDown: (e) => dragAcc(e, false),
+        hold: (e) => dragAcc(e, true),
         onName: (e) => this.setState({ accNames: Object.assign({}, s.accNames, { [a.id]: e.target.value }) }),
         
         onBase: (e) => this.setState({ accBaseEd: Object.assign({}, s.accBaseEd, { [a.id]: e.target.value }) }),
         onBaseBlur: (e) => { const ed = Object.assign({}, s.accBaseEd); delete ed[a.id]; this.setState({ accBase: Object.assign({}, s.accBase, { [a.id]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEd: ed }); },
-        style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
+        style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
       };
     });
     const badges = {
@@ -3742,9 +3761,8 @@ class Component extends DCLogic {
         const dr = s.subDraft || {}, a = accById[dr.acc];
         const x = tab === 'subEdit' && a ? subsAll(a).find((y) => y.key === dr.key) : null;
         if (!x) return { on: false };
-        const bankName = (subsRaw(a)[subsAll(a).findIndex((y) => y.key === dr.key)] || {}).name || '';
         return {
-          on: true, name: dr.name, bankName: bankName || 'Podúčet', accName: a.name,
+          on: true, name: dr.name, bankName: x.bankName || 'Podúčet', accName: a.name,
           balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
           currency: x.currency || 'EUR', iban: String(x.iban || '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban,
           shown: !dr.off, off: !!dr.off, eyeLabel: dr.off ? 'Nezobrazuje sa' : 'Zobrazuje sa',
