@@ -2487,14 +2487,23 @@ class Component extends DCLogic {
     // kľúč podúčtu prežije nové prihlásenie do banky (uid sa vtedy mení)
     const subsAll = (a) => subsRaw(a).map((x) => { const key = a.id + ':' + String(x.iban || '').replace(/\s+/g, '') + '|' + (x.currency || 'EUR') + '|' + (x.name || ''), own = (s.subNames || {})[key]; return Object.assign({}, x, { key: key, name: own || x.name, bankName: x.name, off: !!(s.subHid || {})[key] }); }).sort((x, y) => { const o = (s.subOrder || {})[a.id] || [], i = o.indexOf(x.key), j = o.indexOf(y.key); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
     const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l.filter((x) => !x.off) : []; };
+    // IBAN účtu: ručne zadaný, inak ten, čo poslala banka (z eurového podúčtu s najvyšším zostatkom)
+    const ibanOf = (a) => {
+      let v = String((s.accIban || {})[a.id] || '').trim(); const lk = (s.bankLinks || {})[a.id];
+      if (!v && lk) {
+        const best = subsRaw(a).filter((x) => x.iban).sort((x, y) => ((y.currency || 'EUR') === 'EUR') - ((x.currency || 'EUR') === 'EUR') || (+y.balance || 0) - (+x.balance || 0))[0];
+        v = String((best && best.iban) || lk.iban || '');
+      }
+      return v.replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 ');
+    };
     const groups = accDefs.map((a) => {
       const on = a.id === selAcc;
       const dragAcc = (e, hold) => this.dragSort(e, { id: a.id, ids: accDefs.map((x) => x.id), attr: 'data-accblk', hold: hold, order: (o) => this.setState({ accOrder: o }), drag: (dy) => this.setState({ accDrag: dy === null ? null : { id: a.id, dy: dy } }) });
       return {
         name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
-        pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: (s.accIban || {})[a.id] || '', web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
+        pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: ibanOf(a), web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
         balColor: balOf(a) < 0 ? '#F08A7A' : '#8FD9B4',
-        iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
+        iban: ibanOf(a), hasIban: !!ibanOf(a),
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
         hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
         id: a.id,
