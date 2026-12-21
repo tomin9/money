@@ -1085,7 +1085,7 @@ Odfotiť alebo vybrať fotku
 <sc-if value="{{isAgentEdit}}" hint-placeholder-val="{{ false }}">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 12px">
-<span style="position: relative; overflow: hidden; width: 52px; height: 52px; flex: none; border-radius: 26px; background: {{ae.tint}}; color: {{ae.color}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">{{ae.initial}}<sc-if value="{{ae.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{ae.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span onClick="{{ae.logoTap}}" style="cursor: pointer; position: relative; overflow: hidden; width: 52px; height: 52px; flex: none; border-radius: 26px; background: {{ae.tint}}; color: {{ae.color}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">{{ae.initial}}<sc-if value="{{ae.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{ae.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
 <input aria-label="Názov agenta" value="{{ae.name}}" onInput="{{ae.onName}}" placeholder="Názov (napr. Lidl, pán Novák)" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 17px; outline: none; font-size: 20px; border-bottom: 1px solid rgba(255,255,255,0.12)">
 </div>
 <div style="display: flex; align-items: center; gap: 10px; border-radius: 18px; background: rgba(255,255,255,0.04); padding: 0 14px; margin-top: 4px">
@@ -1168,6 +1168,23 @@ Odfotiť alebo vybrať fotku
 </div>
 </sc-if>
 
+<sc-if value="{{le.on}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{le.cancel}}" style="position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: subIn 0.2s ease"></div>
+<div style="position: fixed; z-index: 73; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); box-sizing: border-box; border-radius: 30px; border: 1px solid rgba(255,255,255,0.12); background: rgba(40,35,32,0.96); padding: 22px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.5)">
+<div style="font-size: 16px; font-weight: 600; color: #F3EFEB">Upraviť logo</div>
+<div onTouchStart="{{le.tStart}}" onTouchMove="{{le.tMove}}" onTouchEnd="{{le.tEnd}}" style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; background: #FFFFFF; position: relative; touch-action: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.15)"><img data-lzprev="1" src="{{le.logo}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: {{le.tf}}"></div>
+<div style="width: 100%; display: flex; align-items: center; gap: 10px">
+<button onClick="{{le.minus}}" aria-label="Oddialiť" style="width: 36px; height: 36px; flex: none; border-radius: 18px; border: 0; background: rgba(255,255,255,0.08); color: #F3EFEB; font-size: 20px">−</button>
+<input type="range" min="0.4" max="3" step="0.01" value="{{le.z}}" onInput="{{le.onZ}}" aria-label="Veľkosť loga" style="flex: 1; accent-color: #E0683E">
+<button onClick="{{le.plus}}" aria-label="Priblížiť" style="width: 36px; height: 36px; flex: none; border-radius: 18px; border: 0; background: rgba(255,255,255,0.08); color: #F3EFEB; font-size: 20px">+</button>
+</div>
+<button onClick="{{le.reset}}" style="border: 0; background: transparent; color: #A39C96; font-size: 13px">{{le.pct}} · pôvodná veľkosť</button>
+<div style="width: 100%; display: flex; gap: 10px">
+<button onClick="{{le.cancel}}" style="flex: 1; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: #F3EFEB; font-size: 15px; font-weight: 500">Zrušiť</button>
+<button onClick="{{le.save}}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(90deg, #E0683E, #F0B48E); color: #1B1715; font-size: 15px; font-weight: 600">Uložiť</button>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{am.on}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{am.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: subIn 0.2s ease"></div>
 <div style="position: fixed; z-index: 71; left: 16px; top: calc(env(safe-area-inset-top) + 100px); width: min(320px, calc(100vw - 32px)); border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(40,35,32,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 18px 50px rgba(0,0,0,0.5); padding: 8px; animation: subIn 0.2s ease">
@@ -1211,7 +1228,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1250,7 +1267,19 @@ class Component extends DCLogic {
       this.acctSave(l2);
     }).catch(() => {});
   }
+  // priblíženie/oddialenie log firiem (podľa domény webu), nastavené v detaile firmy
+  applyLogoZoom() {
+    if (typeof document === 'undefined') return;
+    const lz = this.state.logoZoom || {};
+    document.querySelectorAll('img[src*="s2/favicons?domain="]').forEach((img) => {
+      if (img.hasAttribute('data-lzprev')) return;
+      const m = img.getAttribute('src').match(/domain=([^&]+)/), z = m ? lz[decodeURIComponent(m[1])] : 0;
+      const t = z && z !== 1 ? 'scale(' + z + ')' : '';
+      if (img.style.transform !== t) img.style.transform = t;
+    });
+  }
   componentDidMount() {
+    setTimeout(() => this.applyLogoZoom(), 50);
     if (LIVE) { const d0 = window.BLOCKY && window.BLOCKY.data; const bl0 = (window.BLOCKY.bank || {}).links || {}; if (!d0 || (!d0.accHid && !(d0.userRcpts || []).length && !d0.accBase && !d0.accNames && !Object.keys(bl0).length)) this.setState({ accHid: { vub: true, rev: true } }); } // nový používateľ začína len s Hotovosťou
     setTimeout(() => this.acctRemember(), 1500);
     if (LIVE && BLOCKY_CFG.data && typeof BLOCKY_CFG.data === 'object') {
@@ -1444,6 +1473,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(); }
   componentDidUpdate(prevProps, prevState) {
+    this.applyLogoZoom();
     const st = this.state;
     this.paintHomeSoon();
     if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
@@ -3098,6 +3128,7 @@ class Component extends DCLogic {
     const eaTx = (agentTx[ea.id] || []).slice().sort((a, b) => b.day - a.day);
     const ae = {
       name: ea.name, initial: (ea.name || '?').charAt(0).toUpperCase(), logo: logoOf(ea.name), hasLogo: !!logoOf(ea.name),
+      logoTap: () => { const d = webOf(ea.name); if (!d) return; this.setState({ logoEdit: { dom: d, logo: logoOf(ea.name), z: (s.logoZoom || {})[d] || 1 } }); },
       web: typeof ea.web === 'string' ? ea.web : guessWeb(ea.name),
       onWeb: (e) => updAgent(ea.id, { web: e.target.value }),
       color: ea.cat ? catById[ea.cat].color : '#D8D2CC', tint: ea.cat ? catById[ea.cat].tint : 'rgba(255,255,255,0.08)',
@@ -3249,6 +3280,22 @@ class Component extends DCLogic {
       profDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpFired = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {} this.acctRemember(); this.setState({ acctMenu: true }); }, 450); },
       profUp: () => clearTimeout(this.lpT),
       noMenu: (e) => e.preventDefault(),
+      le: (() => {
+        const L = s.logoEdit || {};
+        const setZ = (z) => this.setState({ logoEdit: Object.assign({}, this.state.logoEdit, { z: Math.max(0.4, Math.min(3, Math.round(z * 100) / 100)) }) });
+        return {
+          on: !!s.logoEdit, logo: L.logo || '', z: String(L.z || 1), tf: 'scale(' + (L.z || 1) + ')', pct: Math.round((L.z || 1) * 100) + ' %',
+          onZ: (e) => setZ(+e.target.value),
+          tStart: (e) => { if (e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; this.pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: (this.state.logoEdit || {}).z || 1 }; } },
+          tMove: (e) => { const p = this.pinch; if (p && e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; setZ(p.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / p.d); } },
+          tEnd: () => { this.pinch = null; },
+          minus: () => setZ(((this.state.logoEdit || {}).z || 1) - 0.1),
+          plus: () => setZ(((this.state.logoEdit || {}).z || 1) + 0.1),
+          reset: () => setZ(1),
+          cancel: () => this.setState({ logoEdit: null }),
+          save: () => { const e2 = this.state.logoEdit; if (!e2) return; this.setState({ logoZoom: Object.assign({}, s.logoZoom, { [e2.dom]: e2.z }), logoEdit: null }); }
+        };
+      })(),
       am: (() => {
         const B = window.BLOCKY || {}, meId = LIVE ? (B.user || {}).id : 'demo';
         let l = LIVE ? this.acctList() : [{ id: 'demo', name: profName, email: profEmail, avatar: s.avatar || '' }];
