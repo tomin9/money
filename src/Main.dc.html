@@ -786,12 +786,14 @@ Upraviť widgety
 </div>
 </sc-if>
 <sc-if value="{{d.isWarranty}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 10px; padding: 2px 6px">
-<span style="font-size: 12px; color: #A39C96">Záruka od dátumu nákupu</span>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 2px 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 16px; color: #F3EFEB">Sledovať záruku</span><button onClick="{{d.war.toggle}}" role="switch" aria-checked="{{d.war.on}}" aria-label="Sledovať záruku" style="{{d.war.sw}}"><span style="{{d.war.knob}}"></span></button></div>
+<sc-if value="{{d.war.on}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 3px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 12px">
+<input aria-label="Názov" value="{{d.war.name}}" onInput="{{d.war.onName}}" placeholder="Názov, napr. práčka" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; width: 100%">
+<span style="font-size: 12px; color: #A39C96">{{d.war.untilTxt}} · <span style="color: {{d.war.leftColor}}">{{d.war.leftTxt}}</span></span>
+</div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.name}}</button></sc-for></div>
-<sc-if value="{{d.war.has}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 2px"><span style="font-size: 16px; color: #F3EFEB">{{d.war.untilTxt}}</span><span style="font-size: 13px; color: {{d.war.leftColor}}">{{d.war.leftTxt}}</span></div>
-<button onClick="{{d.war.clear}}" style="align-self: flex-start; border: 0; background: transparent; color: #A39C96; font-size: 13px; padding: 0">Zrušiť záruku</button>
 </sc-if>
 </div>
 </sc-if>
@@ -3013,16 +3015,20 @@ class Component extends DCLogic {
         const w = (s.rcptWarranty || {})[sel.id] || null, base = dayDate(sel.day);
         const untilOf = (m) => { const d = new Date(base.getTime()); d.setUTCMonth(d.getUTCMonth() + m); return d; };
         const fmtD = (d) => d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCFullYear();
-        const set = (m) => this.setState({ rcptWarranty: Object.assign({}, s.rcptWarranty, { [sel.id]: { months: m } }) });
-        const until = w ? untilOf(w.months) : null, now = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        const upd = (o) => this.setState({ rcptWarranty: Object.assign({}, this.state.rcptWarranty, { [sel.id]: Object.assign({}, (this.state.rcptWarranty || {})[sel.id] || {}, o) }) });
+        const until = w ? untilOf(w.months || 24) : null, now = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
         const left = until ? Math.round((until.getTime() - now) / 86400000) : 0;
         return {
-          has: !!w, none: !w,
-          opts: [6, 12, 24, 36, 60].map((m) => ({ name: m < 12 ? m + ' mes.' : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov'), style: this.pill(!!w && w.months === m), pick: () => set(m) })),
+          on: !!w, off: !w,
+          sw: 'position: relative; width: 50px; height: 30px; flex: none; border-radius: 15px; border: 0; padding: 0; background: ' + (w ? '#8FD9B4' : 'rgba(255,255,255,0.16)') + '; transition: background 0.2s',
+          knob: 'position: absolute; top: 3px; left: ' + (w ? '23px' : '3px') + '; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.2s',
+          toggle: () => { if (w) { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); } else upd({ months: 24, name: (sel.items[0] && sel.items[0].name) || sel.shop || '' }); },
+          name: w ? (w.name || '') : '',
+          onName: (e) => upd({ name: e.target.value }),
+          opts: [6, 12, 24, 36, 60].map((m) => ({ name: m < 12 ? m + ' mes.' : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov'), style: this.pill(!!w && (w.months || 24) === m), pick: () => upd({ months: m }) })),
           untilTxt: until ? 'Platí do ' + fmtD(until) : '',
-          leftTxt: until ? (left < 0 ? 'Záruka skončila' : left === 0 ? 'Končí dnes' : 'Zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
-          leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4',
-          clear: () => { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); }
+          leftTxt: until ? (left < 0 ? 'záruka skončila' : left === 0 ? 'končí dnes' : 'zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
+          leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4'
         };
       })(), isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
       bar: [
