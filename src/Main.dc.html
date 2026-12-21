@@ -411,7 +411,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
 <button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; transform: translateX({{t.rowX}}); transition: transform 0.22s ease-out; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
-<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span><sc-if value="{{t.hasCat}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: {{t.catColor}}"><span style="width: 7px; height: 7px; flex: none; border-radius: 4px; background: {{t.catColor}}"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.catTxt}}</span></span></sc-if></span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
 </button>
 </div>
@@ -2779,7 +2779,13 @@ class Component extends DCLogic {
     };
     const dayTx = txList.filter((t) => inRange(t.day) && fa(t.acc)).sort((a, b) => b.day - a.day).map((t) => {
       const a = accById[t.acc]; const b = badges[t.kind];
+      let cid = null, sid = null;
+      if (t.rid && rById[t.rid] && rById[t.rid].items && rById[t.rid].items[0]) { cid = rById[t.rid].items[0].catId; sid = rById[t.rid].items[0].subId || null; }
+      else if (t.src && t.src.indexOf('m:') === 0) { const mm = s.manual[+t.src.slice(2)]; if (mm && mm.lines && mm.lines[0]) cid = mm.lines[0].cat; }
+      const cdef = cid ? catById[cid] : null, sn = cdef ? subName(cid, sid) : '';
+      const catTxt = cdef ? cdef.name + (sn ? ' · ' + sn : '') : (t.amt < 0 && t.kind !== 'transfer' && !(t.rid && rById[t.rid] && rById[t.rid].isTransfer) ? 'Bez kategórie' : '');
       return {
+        catTxt: catTxt, hasCat: !!catTxt, catColor: cdef ? cdef.color : '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
@@ -2789,6 +2795,7 @@ class Component extends DCLogic {
     const dayPlan = s.planned.filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {
       const a = accById[p.acc] || accById.cash;
       return {
+        catTxt: '', hasCat: false, catColor: 'transparent',
         day: p.day, title: p.title, accName: a.name + ' · ' + repeatNames[p.repeat], tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', initial: logoSOf(p.title).indexOf('padding') === 0 ? '' : p.title.charAt(0).toUpperCase(), logo: logoOf(p.title), logoS: logoSOf(p.title), hasLogo: !!logoOf(p.title),
         amt: 0, amtFmt: (p.amt > 0 ? '+' : '−') + this.fmt(Math.abs(p.amt)), amtColor: p.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: 'Plánované', badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: #F0C35A; background: rgba(240,195,90,0.14)',
