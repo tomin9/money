@@ -3362,7 +3362,7 @@ class Component extends DCLogic {
         open: () => this.openTx({ rid: id }, 'warr') };
     }).filter(Boolean).sort((a, b) => (a.left < 0) - (b.left < 0) || a.left - b.left);
     const profRows = [].concat([{ label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) }]).slice(0, 0);
-    const profSet = setRows.filter((x) => x.label !== 'Rozpočet').map((x) => Object.assign({}, x, { go: x.label === 'Rozpočet' ? () => this.setState({ tab: 'budget', subBack: 'profile' }) : x.label === 'Kategórie' ? () => this.setState({ tab: 'catMgr', mgrBack: 'profile' }) : x.label === 'Agenti' ? () => this.setState({ tab: 'agents', subBack: 'profile' }) : x.label === 'Účty a peňaženky' ? () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) : x.go }));
+    const profSet = setRows.filter((x) => x.label !== 'Rozpočet').sort((a, b) => (b.label === 'Účty a peňaženky') - (a.label === 'Účty a peňaženky')).map((x) => Object.assign({}, x, { go: x.label === 'Rozpočet' ? () => this.setState({ tab: 'budget', subBack: 'profile' }) : x.label === 'Kategórie' ? () => this.setState({ tab: 'catMgr', mgrBack: 'profile' }) : x.label === 'Agenti' ? () => this.setState({ tab: 'agents', subBack: 'profile' }) : x.label === 'Účty a peňaženky' ? () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) : x.go }));
     const acctAdd = () => {
       if (!LIVE) { window.alert('V náhľade sa ďalší účet pridať nedá – funguje to v appke na webe.'); return; }
       const go = () => { window.location.href = window.BLOCKY.addAccount || window.BLOCKY.logout; };
