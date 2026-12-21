@@ -2856,7 +2856,7 @@ class Component extends DCLogic {
       const noAgent = t.kind !== 'transfer' && !ownMove(t.raw || t.title) && !(rr && rr.isTransfer) && t.title !== 'Prevod' && !(rr ? (s.rcptAgent[rr.id] || agentOf(rr.shop)) : agentOf(t.title));
       return {
         isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
-        catTxt: catTxt, hasCat: !!catTxt, catColor: trTxt ? '#A9C1F5' : cdef ? cdef.color : '#8D8781',
+        catTxt: catTxt, hasCat: !!catTxt, catColor: '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: noAgent ? 'rgba(240,138,90,0.18)' : a.tint, color: noAgent ? '#F0925F' : a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + (t.cur && t.cur !== 'EUR' && t.oamt != null ? this.fmt(Math.abs(t.oamt)).replace('€', t.cur) : this.fmt(Math.abs(t.amt))), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
