@@ -659,7 +659,7 @@ Upraviť widgety
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <button onClick="{{d.toggleShop}}" aria-label="Zmeniť obchodníka {{d.shop}}" aria-expanded="{{d.isAgent}}" style="border: 0; background: transparent; color: {{d.shopColor}}; padding: 0; text-align: left; font-size: 22px; font-weight: 500; display: flex; align-items: center; gap: 6px">{{d.shop}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-<div style="font-size: 13px; color: #A39C96">{{d.dateTime}}</div>
+<div style="font-size: 13px; color: #A39C96">{{d.dateTime}}</div><sc-if value="{{d.bankInfo}}" hint-placeholder-val="{{ false }}"><div style="font-size: 11px; color: #6F6964; margin-top: 2px">{{d.bankInfo}}</div></sc-if>
 </div>
 <span style="font-size: 12px; font-weight: 600; {{d.badgeStyle}}; padding: 6px 12px; border-radius: 999px; white-space: nowrap">{{d.badge}}</span>
 </div>
@@ -1903,7 +1903,7 @@ class Component extends DCLogic {
       const fx = this.state.fx || (window.BLOCKY && window.BLOCKY.fx) || {};
       Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => {
         const cur = String(t.cur || 'EUR').toUpperCase(), rate = cur === 'EUR' ? 1 : fx[cur]; // cudzia mena sa prepočíta na eurá kurzom ECB
-        out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, note: t.note || '', amt: rate ? Math.round(t.amt / rate * 100) / 100 : 0, oamt: t.amt, cur: cur, bank: true });
+        out.push({ id: 'b' + t.id, bk: t.bk || '', acc: acc, day: this.dayFromDate(t.date), title: t.title, note: t.note || '', amt: rate ? Math.round(t.amt / rate * 100) / 100 : 0, oamt: t.amt, cur: cur, bank: true });
       }));
       return out;
     }
@@ -3242,6 +3242,7 @@ class Component extends DCLogic {
       signedTotal: (sel.isIncome ? '+' : sel.isTransfer ? '' : '−') + sel.totalFmt,
       totalColor: sel.isIncome ? '#8FD9B4' : sel.isTransfer ? '#8DA9F0' : '#F3EFEB',
       isTransfer: !!sel.isTransfer,
+      bankInfo: (() => { const u = (s.userRcpts || []).find((x) => x.id === sel.id); if (!u || !u.bankTid) return ''; const bt = this.bankTxs().find((x) => x.id === u.bankTid || x.id === 'b' + u.bankTid); return bt && bt.bk ? 'Banka: ' + bt.bk : ''; })(),
       fromName: accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '',
       trLabel: inMap[sel.id] ? 'Na ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' z' : 'Z ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' na',
       toOptions: accDefs.filter((a) => a.id !== payOf(sel.id)).map((a) => ({

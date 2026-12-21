@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.14
+ * Version:           1.6.15
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.14' );
+define( 'EMONEY_VERSION', '1.6.15' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -1061,7 +1061,10 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				$amt  = (float) ( $x['transaction_amount']['amount'] ?? 0 );
 				$tcur = strtoupper( (string) ( $x['transaction_amount']['currency'] ?? $cur ) );
 				$ind  = strtoupper( (string) ( $x['credit_debit_indicator'] ?? '' ) );
-				if ( 'DBIT' === $ind ) {
+				$raw  = (string) ( $x['transaction_amount']['amount'] ?? '' );
+				if ( $amt < 0 ) { // záporná suma je odchádzajúca, nech banka pošle čokoľvek
+					$out = true;
+				} elseif ( 'DBIT' === $ind ) {
 					$out = true;
 				} elseif ( 'CRDT' === $ind ) {
 					$out = false;
@@ -1084,6 +1087,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 					'note'  => $pend ? trim( 'Čaká na zaúčtovanie · ' . trim( $info ), ' ·' ) : trim( $info ),
 					'pend'  => $pend ? 1 : 0,
 					'cur'   => '' !== $tcur ? $tcur : 'EUR',
+					'bk'    => trim( ( '' !== $ind ? $ind : '–' ) . ' · ' . ( $x['status'] ?? '–' ) . ' · ' . $raw . ( ! empty( $x['bank_transaction_code']['description'] ) ? ' · ' . $x['bank_transaction_code']['description'] : '' ) ),
 				);
 			}
 			$cont = (string) ( $t['continuation_key'] ?? '' );
