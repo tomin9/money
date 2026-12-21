@@ -2054,10 +2054,13 @@ class Component extends DCLogic {
 
     // Graf (po ťuknutí na kategóriu len výdavky tej kategórie)
     const fCat = s.spendCat && cats.find((c) => c.id === s.spendCat) ? s.spendCat : null;
-    const fCatDef = fCat ? cats.find((c) => c.id === fCat) : null;
-    const spendC = fCat ? spend.filter((x) => x.cat === fCat) : spend;
-    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : 1;
-    const totalC = fCat ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
+    const whoPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
+    const whoColor = (n) => { let h2 = 0; String(n).split('').forEach((ch) => { h2 = (h2 * 31 + ch.charCodeAt(0)) % 9973; }); return whoPal[h2 % whoPal.length]; };
+    const fWho = !fCat && s.spendWho ? s.spendWho : null;
+    const fCatDef = fCat ? cats.find((c) => c.id === fCat) : fWho ? { id: null, name: fWho, color: whoColor(fWho) } : null;
+    const spendC = fCat ? spend.filter((x) => x.cat === fCat) : fWho ? spend.filter((x) => (x.who || 'Nezaradené') === fWho) : spend;
+    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho ? (() => { const all2 = spend.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
+    const totalC = fCat || fWho ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
     // Graf
     const off = s.chartOff || 0;
     const wdShort = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
@@ -2123,7 +2126,7 @@ class Component extends DCLogic {
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
       avgColor: fCatDef ? fCatDef.color : '#F0A27A',
-      catOn: !!fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, chartSel: null }),
+      catOn: !!fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, spendWho: null, chartSel: null }),
       catScope: this.fmt(cTot),
       range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
       anim: s.chartDir ? 'animation: cal' + s.chartDir + (s.chartN % 2) + ' 0.25s ease-out;' : '',
@@ -2491,11 +2494,11 @@ class Component extends DCLogic {
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
-    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
-        .map((x, i) => svRow(x[0], x[1], cTot, svPal[i % svPal.length], { share: (cTot ? Math.round(x[1] / cTot * 100) : 0) + ' %' }));
+        .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: (cTot ? Math.round(x[1] / cTot * 100) : 0) + ' %', op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
     } else if (svK === 'incexp') {
       const idx = bSel == null ? series.map((x, i) => i) : [bSel];
       const inc = idx.reduce((a2, i) => a2 + incFor(i), 0), ex = cTot, mx = Math.max(inc, ex), nt = inc - ex;
