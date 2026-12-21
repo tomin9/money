@@ -2109,7 +2109,9 @@ class Component extends DCLogic {
     const series = s.period === 'week' ? week : s.period === 'month' ? months : years;
     const entriesFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return spend.filter((x) => x.day === dd); }
-      if (s.period === 'month') { const m = off * 6 + i - 5; return m === 0 ? spend : synth(series[i].v); }
+      if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spend.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spend : synth(series[i].v); }
+      const yy = series[i].y; if (LIVE) return spend.filter((x) => dayDate(x.day).getUTCFullYear() === yy);
+      if (yy === 2026) { const rs = spend.reduce((a, x) => a + x.amt, 0); return spend.concat(synth(Math.max(0, series[i].v - rs))); }
       return synth(series[i].v);
     };
     const bSel = s.chartSel == null || s.chartSel >= series.length ? null : s.chartSel;
