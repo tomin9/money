@@ -2487,7 +2487,7 @@ class Component extends DCLogic {
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
-    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: c.share, pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
