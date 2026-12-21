@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.11
+ * Version:           1.6.12
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.11' );
+define( 'EMONEY_VERSION', '1.6.12' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -1060,7 +1060,14 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				}
 				$amt  = (float) ( $x['transaction_amount']['amount'] ?? 0 );
 				$tcur = strtoupper( (string) ( $x['transaction_amount']['currency'] ?? $cur ) );
-				$out  = ( $x['credit_debit_indicator'] ?? '' ) === 'DBIT';
+				$ind  = strtoupper( (string) ( $x['credit_debit_indicator'] ?? '' ) );
+				if ( 'DBIT' === $ind ) {
+					$out = true;
+				} elseif ( 'CRDT' === $ind ) {
+					$out = false;
+				} else { // banka smer neposlala (napr. VÚB pri nezaúčtovaných platbách kartou): podľa znamienka, inak ide o platbu
+					$out = $amt < 0 || $pend;
+				}
 				$amt  = $out ? -abs( $amt ) : abs( $amt );
 				$who  = $out ? ( $x['creditor']['name'] ?? '' ) : ( $x['debtor']['name'] ?? '' );
 				$info = is_array( $x['remittance_information'] ?? null ) ? implode( ' ', $x['remittance_information'] ) : '';
