@@ -1523,10 +1523,10 @@ class Component extends DCLogic {
       const right = pts.map((p) => 'calc(100% - ' + p[0].toFixed(2) + 'px) ' + p[1].toFixed(2) + 'px');
       const left = pts.slice().reverse().map((p) => p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px');
       body.style.clipPath = 'polygon(0 ' + tp + 'px, 100% ' + tp + 'px, ' + right.join(', ') + ', ' + left.join(', ') + ')';
-      // vrstva so zbaleným týždňom – rovnaký oblúk dole (RH px vysoká, oblúk od 40 px)
+      // vrstva so zbaleným týždňom – rovnaký oblúk dole (RH px vysoká, oblúk od RH − 14 px)
       const slotEl = list.querySelector('[data-slot]');
       if (slotEl && !slotEl.__clip) {
-        const sp = []; for (let i = 0; i <= 7; i++) { const yy2 = i * 2; sp.push([R - Math.sqrt(R * R - yy2 * yy2), 40 + yy2]); }
+        const sp = []; for (let i = 0; i <= 7; i++) { const yy2 = i * 2; sp.push([R - Math.sqrt(R * R - yy2 * yy2), RH - 14 + yy2]); }
         slotEl.style.clipPath = 'polygon(0 0, 100% 0, ' + sp.map((p) => 'calc(100% - ' + p[0].toFixed(2) + 'px) ' + p[1].toFixed(2) + 'px').join(', ') + ', ' + sp.slice().reverse().map((p) => p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px').join(', ') + ')';
         slotEl.__clip = 1;
       }
