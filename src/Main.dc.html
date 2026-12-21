@@ -790,8 +790,10 @@ Upraviť widgety
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><button onClick="{{d.war.toggle}}" role="checkbox" aria-checked="{{d.war.on}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0"><span style="{{d.war.box}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{d.war.chk}}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="font-size: 12px; color: #A39C96">Sledovať záruku</span></button><sc-if value="{{d.war.on}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{d.war.leftColor}}">{{d.war.leftTxt}}</span></sc-if></div>
 <sc-if value="{{d.war.on}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 3px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 12px">
-<div style="display: flex; align-items: center; gap: 10px"><input aria-label="Názov" value="{{d.war.name}}" onInput="{{d.war.onName}}" placeholder="Názov, napr. práčka" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; flex: 1; min-width: 0"><span style="position: relative; display: flex; align-items: center"><select aria-label="Dĺžka záruky" value="{{d.war.months}}" onChange="{{d.war.onMonths}}" style="appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 4px 22px 4px 4px; text-align: right; outline: none"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.name}}</option></sc-for></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; right: 2px; pointer-events: none"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div style="display: flex; align-items: center; gap: 10px"><input aria-label="Názov" value="{{d.war.name}}" onInput="{{d.war.onName}}" placeholder="Názov, napr. práčka" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; flex: 1; min-width: 0"><span style="position: relative; flex: none"><button onClick="{{d.war.menuTap}}" aria-label="Dĺžka záruky" aria-expanded="{{d.war.menuOpen}}" style="display: flex; align-items: center; gap: 4px; border: 0; background: rgba(255,255,255,0.06); color: #F3EFEB; font: inherit; font-size: 15px; padding: 6px 10px 6px 10px; border-radius: 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FD9B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 2px"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>{{d.war.monthsTxt}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<sc-if value="{{d.war.menuOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{d.war.menuClose}}" style="position: fixed; inset: 0; z-index: 40"></div><div role="menu" style="position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 41; display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 150px; background: #2A2522; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); animation: subIn 0.16s ease-out"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="9"><button role="menuitem" onClick="{{o.pick}}" style="{{o.style}}">{{o.name}}</button></sc-for></div></sc-if></span></div>
 <span style="font-size: 12px; color: #A39C96">{{d.war.untilTxt}}</span>
+<sc-if value="{{d.war.sugg.length}}" hint-placeholder-val="{{ 0 }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px"><sc-for list="{{d.war.sugg}}" as="g" hint-placeholder-count="3"><button onClick="{{g.pick}}" style="border: 0; background: rgba(255,255,255,0.06); color: #D9D2CC; font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{g.name}}</button></sc-for></div></sc-if>
 </div>
 
 </sc-if>
@@ -3018,16 +3020,29 @@ class Component extends DCLogic {
         const upd = (o) => this.setState({ rcptWarranty: Object.assign({}, this.state.rcptWarranty, { [sel.id]: Object.assign({}, (this.state.rcptWarranty || {})[sel.id] || {}, o) }) });
         const until = w ? untilOf(w.months || 24) : null, now = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
         const left = until ? Math.round((until.getTime() - now) / 86400000) : 0;
+        const norm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        const mName = (m) => (m < 12 ? m + (m < 5 ? ' mesiace' : ' mesiacov') : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov'));
         return {
           on: !!w, off: !w,
           box: 'width: 16px; height: 16px; flex: none; box-sizing: border-box; border-radius: 5px; display: flex; align-items: center; justify-content: center; border: 1.5px solid ' + (w ? '#8FD9B4' : 'rgba(255,255,255,0.3)') + '; background: ' + (w ? '#8FD9B4' : 'transparent'),
           chk: w ? '1' : '0',
           toggle: () => { if (w) { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); } else upd({ months: 24, name: (sel.items[0] && sel.items[0].name) || sel.shop || '' }); },
           name: w ? (w.name || '') : '',
-          onName: (e) => upd({ name: e.target.value }),
-          months: String(w ? (w.months || 24) : 24),
-          onMonths: (e) => upd({ months: +e.target.value }),
-          opts: [3, 6, 12, 24, 36, 48, 60, 120].map((m) => ({ v: String(m), name: m < 12 ? m + ' mesiace'.replace('3 mesiace', '3 mesiace') : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov') })).map((o) => (o.v === '6' ? Object.assign(o, { name: '6 mesiacov' }) : o)),
+          onName: (e) => { upd({ name: e.target.value }); if (!s.warTyping || s.warMenu) this.setState({ warTyping: true, warMenu: false }); },
+          sugg: (() => {
+            if (!w || !s.warTyping) return [];
+            const q = norm(w.name || ''), seen = {};
+            return (sel.items || []).map((it) => (it && it.name) || '').filter((n) => { const k = norm(n); if (!n || seen[k] || k === q || (q && k.indexOf(q) < 0)) return false; seen[k] = 1; return true; }).slice(0, 6)
+              .map((n) => ({ name: n, pick: () => { upd({ name: n }); this.setState({ warTyping: false }); } }));
+          })(),
+          monthsTxt: mName(w ? (w.months || 24) : 24),
+          menuOpen: !!s.warMenu,
+          menuTap: () => this.setState({ warMenu: !s.warMenu, warTyping: false }),
+          menuClose: () => this.setState({ warMenu: false }),
+          opts: [3, 6, 12, 24, 36, 48, 60, 72, 120].map((m) => {
+            const on = !!w && (w.months || 24) === m;
+            return { name: mName(m), style: 'border: 0; background: ' + (on ? 'rgba(245,211,188,0.12)' : 'transparent') + '; color: ' + (on ? '#F5D3BC' : '#F3EFEB') + '; font: inherit; font-size: 15px; font-weight: ' + (on ? '600' : '400') + '; text-align: left; padding: 9px 14px; border-radius: 10px; white-space: nowrap', pick: () => { upd({ months: m }); this.setState({ warMenu: false }); } };
+          }),
           untilTxt: until ? 'Platí do ' + fmtD(until) : '',
           leftTxt: until ? (left < 0 ? 'záruka skončila' : left === 0 ? 'končí dnes' : 'zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
           leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4'
