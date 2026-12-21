@@ -264,7 +264,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 1px dashed {{chart.avgColor}}; opacity: 0.8; z-index: 2"></div>
 <div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: {{chart.avgColor}}; white-space: nowrap">{{chart.avgLabel}}</div>
 </sc-if>
-<div style="position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
+<div style="position: absolute; inset: 0; z-index: 3; padding: 0 3px; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="width: 36px; height: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: flex-end; justify-content: center">
 <span style="{{b.style}}"></span>
@@ -272,7 +272,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-for>
 </div>
 </div>
-<div style="display: flex; justify-content: space-around; margin-left: 46px; {{chart.anim}}">
+<div style="display: flex; justify-content: space-around; margin-left: 46px; padding: 0 3px; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <div style="width: 36px; text-align: center; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13px; color: {{b.labelColor}}; font-weight: {{b.labelWeight}}">{{b.label}}</span>
