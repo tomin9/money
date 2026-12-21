@@ -2087,7 +2087,7 @@ class Component extends DCLogic {
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare, base: (ySample[y] || 5300) * share }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (fWho ? (y === 2026 ? spendC.reduce((a, x) => a + x.amt, 0) : 0) + (fWho === 'Nezaradené' ? Math.max(0, (ySample[y] || 5300) * share - (y === 2026 ? spend.reduce((a, x) => a + x.amt, 0) : 0)) : 0) : (ySample[y] || 5300) * share * fShare), base: (ySample[y] || 5300) * share }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
