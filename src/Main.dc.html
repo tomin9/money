@@ -2057,6 +2057,18 @@ class Component extends DCLogic {
     const spendAll = [];
     all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
+    // pohyby z banky bez bločku: tiež výdavky (bez kategórie), okrem prevodov medzi vlastnými účtami
+    const ownMove = (n) => /(exchang|^to [a-z]{3}\b|top-?up|^prevod|^transfer|^výber|bankomat|\batm\b|^vklad)/i.test(String(n || '').trim());
+    {
+      const br1 = s.bankRid || {}, used1 = {};
+      this.bankTxs().forEach((t) => {
+        if (hid['t:' + t.id] || !(t.amt < 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
+        if (br1[t.id] || br1[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ráta sa cez záznam
+        const r1 = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !used1[x.id]);
+        if (r1) { used1[r1.id] = true; return; } // zodpovedá bločku
+        spendAll.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+      });
+    }
     // Výber kategórie (ako v MoneyPro): kruhy s ikonou a krúžkom čerpania rozpočtu, pod riadkom sa rozbalia podkategórie
     const spendByCat = {};
     spendAll.forEach((x) => { if (LIVE ? monthOffOf(x.day) === CUR_OFF : x.day <= 31) spendByCat[x.cat] = (spendByCat[x.cat] || 0) + x.amt; });
@@ -2119,7 +2131,7 @@ class Component extends DCLogic {
       all.forEach((r) => { if (r.isIncome && !r.isTransfer) incAll.push({ cat: (r.items[0] && r.items[0].catId) || 'inc', amt: r.total || 0, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) }); });
       s.manual.forEach((m) => { if (m.type !== 'out') incAll.push({ cat: 'inc', amt: m.total, day: m.day, acc: m.acc, who: m.merchant }); });
       this.bankTxs().forEach((t) => {
-        if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid) return;
+        if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
         if (br0[t.id] || br0[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ten sa ráta vyššie
         incAll.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
       });
@@ -2620,7 +2632,7 @@ class Component extends DCLogic {
     if (svK === 'cats' && inMode) {
       const by = {}; entries.forEach((x) => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
       Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = cats.find((c) => c.id === k); svRows.push(svRow(cd ? cd.name : 'Príjem', by[k], cTot, cd ? cd.color : '#6CC59A')); });
-    } else if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    } else if (svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
