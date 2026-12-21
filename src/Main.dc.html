@@ -740,6 +740,9 @@ Upraviť widgety
 </div>
 </div>
 </section>
+<sc-if value="{{d.canQR}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{d.scanForThis}}" style="height: 52px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #F3EFEB; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 13v2"/></svg>Načítať bloček cez QR kód</button>
+</sc-if>
 <sc-if value="{{d.choose}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 10px">
 <button onClick="{{d.chooseScan}}" style="flex: 1; height: 56px; border-radius: 28px; border: 0; background: linear-gradient(90deg, {{accent}}, #F0B48E); color: #1B1715; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 13v2"/></svg>Naskenuj QR kód</button>
@@ -1464,6 +1467,13 @@ class Component extends DCLogic {
         const rc = j.receipt, st = this.state;
         const dup = (st.userRcpts || []).find((u) => u.code && u.code === rc.code);
         if (dup) { this.setState({ scanBusy: false, scanMsg: '', tab: 'detail', sel: dup.id, backTo: 'home', dSheet: null }); return; }
+        const ag0 = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
+        if (st.scanTarget && (st.userRcpts || []).some((u) => u.id === st.scanTarget)) {
+          // bloček k existujúcej platbe – doplnia sa položky z eKasy, účet a prepojenie s bankou ostanú
+          const tid = st.scanTarget;
+          this.setState({ scanBusy: false, scanMsg: '', scanCode: '', scanTarget: null, userRcpts: st.userRcpts.map((u) => (u.id === tid ? Object.assign({}, u, { shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', code: rc.code, ekasa: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat, cat: (ag0 && ag0.cat) || u.cat }) : u)), tab: 'detail', sel: tid, dSheet: null, openItem: null });
+          return;
+        }
         const id = 'k' + Date.now().toString(36);
         const ag = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
         const rec = { id: id, shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', cat: (ag && ag.cat) || 'other', code: rc.code, ekasa: true, draft: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat };
@@ -2925,6 +2935,8 @@ class Component extends DCLogic {
         pick: () => this.setState({ rcptTo: Object.assign({}, s.rcptTo, { [sel.id]: a.id }) })
       })),
       isUser: !!sel.isUser,
+      canQR: !!sel.isUser && !s.addChoose,
+      scanForThis: () => this.setState({ scanTarget: sel.id, dSheet: null, tab: 'scan', prevTab: 'detail' }),
       addItem: () => {
         const ur = (s.userRcpts || []).map((u) => (u.id === sel.id ? Object.assign({}, u, { items: u.items.concat([['', '1 ks', 0]]) }) : u));
         this.setState({ userRcpts: ur });
@@ -3220,7 +3232,7 @@ class Component extends DCLogic {
           go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false, calOn: false, sy: 0 } : { tab: b.k, fabMenu: false }) };
       }),
       showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail' && tab !== 'scan' && tab !== 'accEdit', showNav: tab === 'home' || tab === 'spend' || tab === 'more', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget' || tab === 'settings',
-      goBack: () => this.setState({ userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'settings' ? 'profile' : tab === 'agents' || tab === 'accs' || tab === 'budget' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
+      goBack: () => this.setState({ scanTarget: null, userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'settings' ? 'profile' : tab === 'agents' || tab === 'accs' || tab === 'budget' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
