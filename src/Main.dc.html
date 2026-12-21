@@ -436,7 +436,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="width: 139px; flex: none"></div>
 </div>
 <sc-if value="{{hasSubChips}}" hint-placeholder-val="{{ false }}">
-<div class="noscroll" style="position: absolute; left: 0; right: 0; top: calc(100% - 46px); z-index: 2; animation: subIn 0.25s ease; display: flex; justify-content: center; gap: 6px; overflow-x: auto; padding: 0 16px"><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for></div>
+<div class="noscroll" ref="{{subRef}}" onScroll="{{subScroll}}" style="position: absolute; left: 0; right: 0; top: calc(100% - 47px); z-index: 2; animation: subIn 0.25s ease; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 130px, #000 calc(100% - 130px), transparent calc(100% - 60px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 130px, #000 calc(100% - 130px), transparent calc(100% - 60px), transparent 100%)"><div style="width: calc(50% - 49px); flex: none"></div><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for><div style="width: calc(50% - 49px); flex: none"></div></div>
 </sc-if>
 </div>
 </sc-if>
@@ -2073,7 +2073,7 @@ class Component extends DCLogic {
         return {
           name: c.name, balFmt: this.fmt(c.bal), color: c.color,
           style: 'width: 96px; height: 44px; flex: none; scroll-snap-align: center; border-radius: 22px; padding: 0 12px; color: ' + (on ? '#FFFFFF' : '#CFC8C2') + '; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transform: scale(' + (on ? 1 : 0.8) + '); opacity: ' + (on ? 1 : 0.75) + '; transition: transform 0.2s, opacity 0.2s, border-color 0.2s, background 0.2s; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.1)') + '; background: ' + (on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)'),
-          tap: () => { const open = !!(c.id && accById[c.id] && subsOf(accById[c.id]).length); if (!on) { scrollToIdx(i); if (open) this.setState({ subOpen: c.id, homeSub: null }); } else if (open) this.setState({ subOpen: this.state.subOpen === c.id ? null : c.id, homeSub: null }); }
+          tap: () => { const open = !!(c.id && accById[c.id] && subsOf(accById[c.id]).length); if (!on) { scrollToIdx(i); if (open) this.setState({ subOpen: c.id, homeSub: { acc: c.id, i: 0 } }); } else if (open) this.setState(this.state.subOpen === c.id ? { subOpen: null, homeSub: null } : { subOpen: c.id, homeSub: { acc: c.id, i: 0 } }); }
         };
       });
     const carDots = carIds.map((id, i) => ({ style: 'width: ' + (i === selIdx ? 16 : 6) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s; background: ' + (i === selIdx ? '#F5D3BC' : 'rgba(255,255,255,0.2)') }));
@@ -2126,11 +2126,20 @@ class Component extends DCLogic {
     const hSub = hSubI >= 0 ? hSubs[hSubI] : null;
     const hName = hAcc ? accById[hAcc].name + (hSub ? ' · ' + ((hSub.name || '').trim() || 'Účet ' + (hSubI + 1)) : '') : 'Všetky účty';
     const hBalFmt = this.fmt(hSub && hSub.balance !== null && hSub.balance !== undefined ? hSub.balance : (hAcc ? balOf(accById[hAcc]) : accTotal));
-    const subChips = subOpen ? [].concat(hSubs.map((x, i) => ({ name: (x.name || '').trim() || 'Účet ' + (i + 1), on: hSubI === i, i: i }))).map((c) => ({
-      name: c.name,
-      style: 'height: 28px; padding: 0 12px; border-radius: 14px; flex: none; font-size: 12px; font-weight: ' + (c.on ? 600 : 500) + '; white-space: nowrap; color: ' + (c.on ? '#F3EFEB' : '#A39C96') + '; border: 1px solid ' + (c.on ? 'rgba(245,211,188,0.55)' : 'rgba(255,255,255,0.10)') + '; background: ' + (c.on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.03)'),
-      tap: () => this.setState({ homeSub: c.on ? null : { acc: hAcc, i: c.i } })
-    })) : [];
+    const SCARD = 92;
+    const subChips = subOpen ? hSubs.map((x, i) => {
+      const on = hSubI === i;
+      return {
+        name: (x.name || '').trim() || 'Účet ' + (i + 1),
+        style: 'width: 86px; height: 30px; flex: none; scroll-snap-align: center; padding: 0 8px; border-radius: 15px; font-size: 12px; font-weight: ' + (on ? 600 : 500) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (on ? '#F3EFEB' : '#A39C96') + '; border: 1px solid ' + (on ? 'rgba(245,211,188,0.55)' : 'rgba(255,255,255,0.10)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.03)') + '; transition: color 0.2s, background 0.2s, border-color 0.2s',
+        tap: () => { if (!on && this.subEl) this.subEl.scrollTo({ left: i * SCARD, behavior: 'smooth' }); }
+      };
+    }) : [];
+    const subRef = (el) => { this.subEl = el; if (el && !el.dataset.init) { el.dataset.init = '1'; el.scrollLeft = Math.max(0, hSubI) * SCARD; } };
+    const subScroll = (e) => {
+      const i = Math.max(0, Math.min(hSubs.length - 1, Math.round(e.target.scrollLeft / SCARD)));
+      if (i !== hSubI) this.setState({ homeSub: { acc: hAcc, i: i } });
+    };
 
     // Plánované
     const repeatNames = { never: 'Jednorazovo', week: 'Týždenne', month: 'Mesačne', year: 'Ročne' };
@@ -3148,7 +3157,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
