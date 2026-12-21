@@ -836,13 +836,30 @@ Odfotiť alebo vybrať fotku
 </sc-if>
 <sc-if value="{{bp.on}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 60; background: rgba(17,15,14,0.97); display: flex; flex-direction: column; padding: max(48px, env(safe-area-inset-top)) 16px 24px; box-sizing: border-box">
-<div style="display: flex; align-items: center; gap: 12px"><button onClick="{{bp.close}}" aria-label="Zavrieť" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); color: #F3EFEB; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-size: 20px; font-weight: 600">Vyber banku</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><button onClick="{{bp.close}}" aria-label="Zavrieť" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); color: #F3EFEB; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-size: 20px; font-weight: 600">{{bp.title}}</span></div>
+<sc-if value="{{bp.noFio}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 6px; margin-top: 14px"><sc-for list="{{bp.countries}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.code}}</button></sc-for></div>
 <input aria-label="Hľadať banku" value="{{bp.q}}" onInput="{{bp.onQ}}" placeholder="Hľadať banku" style="margin-top: 12px; height: 46px; border-radius: 23px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #F3EFEB; font: inherit; font-size: 15px; padding: 0 18px; outline: none">
 <sc-if value="{{bp.loading}}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 6px; color: #A39C96; font-size: 14px">Načítavam banky…</div></sc-if>
 <sc-if value="{{bp.hasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 16px 6px; color: #F08A7A; font-size: 14px">{{bp.err}}</div></sc-if>
-<div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column"><sc-for list="{{bp.list}}" as="b" hint-placeholder-count="6"><button onClick="{{b.pick}}" style="min-height: 58px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0 4px; display: flex; align-items: center; gap: 12px; text-align: left"><span style="position: relative; overflow: hidden; width: 38px; height: 38px; flex: none; border-radius: 19px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-weight: 600">{{b.initial}}<sc-if value="{{b.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{b.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; background: #FFFFFF; object-fit: contain"></sc-if></span><span style="font-size: 15px">{{b.name}}</span></button></sc-for></div>
+<div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column"><sc-for list="{{bp.list}}" as="b" hint-placeholder-count="6"><button onClick="{{b.pick}}" style="min-height: 58px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0 4px; display: flex; align-items: center; gap: 12px; text-align: left"><span style="position: relative; overflow: hidden; width: 38px; height: 38px; flex: none; border-radius: 19px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-weight: 600">{{b.initial}}<sc-if value="{{b.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{b.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; background: #FFFFFF; object-fit: contain"></sc-if></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px">{{b.name}}</span><sc-if value="{{b.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96">{{b.sub}}</span></sc-if></span></button></sc-for></div>
 <sc-if value="{{bp.busy}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 6px; color: #F5D3BC; font-size: 14px">Presmerovávam do banky…</div></sc-if>
+</sc-if>
+<sc-if value="{{bp.fio}}" hint-placeholder-val="{{ false }}">
+<div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-top: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="border-radius: 22px; background: rgba(255,255,255,0.05); padding: 16px 18px; font-size: 14px; line-height: 1.5; color: #CFC8C2">
+<div style="font-weight: 600; color: #F3EFEB; margin-bottom: 6px">Ako získať token</div>
+<div>1. Prihlás sa do internetbankingu Fio (ib.fio.sk).</div>
+<div>2. Nastavenia → API → Pridať nový token.</div>
+<div>3. Zvoľ účet, oprávnenie len <b>Sledovať účet</b> (iba čítanie) a potvrď.</div>
+<div>4. Skopíruj token a vlož ho sem.</div>
+</div>
+<input aria-label="Fio API token" value="{{bp.token}}" onInput="{{bp.onToken}}" placeholder="Vlož API token" autocomplete="off" autocapitalize="off" spellcheck="false" style="height: 50px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #F3EFEB; font: inherit; font-size: 15px; padding: 0 18px; outline: none">
+<sc-if value="{{bp.hasErr}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 6px; color: #F08A7A; font-size: 14px">{{bp.err}}</div></sc-if>
+<button onClick="{{bp.fioGo}}" style="height: 50px; border-radius: 25px; border: 0; background: linear-gradient(135deg, #F5D3BC, #E0683E); color: #1B1715; font-size: 16px; font-weight: 600">{{bp.fioLabel}}</button>
+<div style="padding: 0 6px; font-size: 12px; color: #8D8781; line-height: 1.5">Token sa uloží zašifrovaný len na tvojej stránke. Pohyby sa sťahujú za posledných 90 dní, Fio dovolí stiahnuť ich najviac raz za 30 sekúnd.</div>
+</div>
+</sc-if>
 </div>
 </sc-if>
 </sc-if>
@@ -1630,15 +1647,18 @@ class Component extends DCLogic {
   bankSync(acc) {
     if (!LIVE) return;
     this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: true }) });
-    this.bankApi('sync', { acc: acc }).then((j) => {
+    this.bankApi('sync', { acc: acc }).then((j) => this.bankApply(acc, j)).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
+  }
+  bankApply(acc, j) {
+    {
       const cur = (this.state.bankTx || {})[acc] || [], byId = {};
       cur.forEach((t) => { byId[t.id] = t; });
       (j.txs || []).forEach((t) => { byId[t.id] = t; });
       const list = Object.keys(byId).map((k) => byId[k]).sort((a, b) => (a.date < b.date ? 1 : -1));
       const links = Object.assign({}, this.state.bankLinks);
-      if (links[acc]) links[acc] = Object.assign({}, links[acc], { synced: j.synced });
+      if (j.link) links[acc] = j.link; else if (links[acc]) links[acc] = Object.assign({}, links[acc], { synced: j.synced });
       this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankSub: j.subs ? Object.assign({}, this.state.bankSub, { [acc]: j.subs }) : this.state.bankSub, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
-    }).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
+    }
   }
   bankTxs() {
     if (LIVE) {
@@ -1992,7 +2012,8 @@ class Component extends DCLogic {
     const balOf = (a) => (a.manual ? txList.filter((t) => t.acc === a.id).reduce((x, t) => x + t.amt, a.base) : a.base);
     const accTotal = accDefs.reduce((x, a) => x + balOf(a), 0);
     const selAcc = accById[s.acc] ? s.acc : 'all';
-    const subsOf = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
+    const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l : []; };
+    const subsAll = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
     const groups = accDefs.map((a) => {
       const on = a.id === selAcc;
       return {
@@ -3110,7 +3131,7 @@ class Component extends DCLogic {
           unlink: () => { if (!window.confirm('Odpojiť účet od banky? Stiahnuté pohyby ostanú.')) return; this.bankApi('unlink', { acc: a.id }).then(() => { const l = Object.assign({}, s.bankLinks); delete l[a.id]; this.setState({ bankLinks: l }); }).catch((e) => window.alert(e.message)); },
           openPick: () => {
             if (!LIVE) { window.alert('Napojenie na banku funguje v appke na stránke.'); return; }
-            if (!s.bankOn) { window.alert('Najprv treba vo WordPresse v Nastavenia → eMoney – banka vložiť kľúče z Enable Banking.'); return; }
+            if (!s.bankOn) { this.setState({ bankPick: { country: 'SK', q: '', banks: [], err: '', fio: true, token: '' } }); return; }
             this.setState({ bankPick: { country: 'SK', q: '', banks: null, err: '' } }); this.loadBanks('SK');
           },
           hasBank: !!(dr.bank || dr.iban || dr.showIban), noBank: !(dr.bank || dr.iban || dr.showIban),
@@ -3122,16 +3143,24 @@ class Component extends DCLogic {
       bp: (() => {
         const p = s.bankPick; if (!p) return { on: false };
         const q = (p.q || '').trim().toLowerCase();
-        const list = (p.banks || []).filter((b) => !q || b.name.toLowerCase().indexOf(q) >= 0).slice(0, 60).map((b) => ({ name: b.name, logo: b.logo || '', hasLogo: !!b.logo, initial: b.name.charAt(0), pick: () => {
+        const fioRow = { name: 'Fio banka', sub: 'Cez API token z internetbankingu', hasSub: true, logo: '', hasLogo: false, initial: 'F', pick: () => this.setState({ bankPick: Object.assign({}, p, { fio: true, token: '', err: '' }) }) };
+        const list = (!q || 'fio banka'.indexOf(q) >= 0 ? [fioRow] : []).concat((p.banks || []).filter((b) => !q || b.name.toLowerCase().indexOf(q) >= 0).slice(0, 60).map((b) => ({ name: b.name, sub: '', hasSub: false, logo: b.logo || '', hasLogo: !!b.logo, initial: b.name.charAt(0), pick: () => {
           const acc = (s.accDraft || {}).id; if (!acc) return;
           this.setState({ bankPick: Object.assign({}, p, { busy: true }) });
           this.bankApi('start', { acc: acc, bank: b.name, country: b.country || p.country }).then((j) => { window.location.href = j.url; }).catch((e) => this.setState({ bankPick: Object.assign({}, p, { busy: false, err: e.message }) }));
-        } }));
+        } })));
+        const fioGo = () => {
+          const acc = (s.accDraft || {}).id, tok = String(p.token || '').trim(); if (!acc) return;
+          if (tok.length < 20) { this.setState({ bankPick: Object.assign({}, p, { err: 'Token je príliš krátky – skopíruj ho celý.' }) }); return; }
+          this.setState({ bankPick: Object.assign({}, p, { busy: true, err: '' }) });
+          this.bankApi('fio', { acc: acc, token: tok }).then((j) => { this.bankApply(acc, j); this.setState({ bankPick: null }); })
+            .catch((e) => { const cp = this.state.bankPick; if (cp) this.setState({ bankPick: Object.assign({}, cp, { busy: false, err: e.message }) }); });
+        };
         return {
-          on: true, q: p.q || '', onQ: (e) => this.setState({ bankPick: Object.assign({}, p, { q: e.target.value }) }), list: list,
-          loading: !p.banks && !p.err, err: p.err || '', hasErr: !!p.err, busy: !!p.busy,
+          on: true, fio: !!p.fio, noFio: !p.fio, token: p.token || '', onToken: (e) => this.setState({ bankPick: Object.assign({}, p, { token: e.target.value, err: '' }) }), fioGo: fioGo, fioLabel: p.busy ? 'Pripájam…' : 'Pripojiť', fioBack: () => (s.bankOn ? this.setState({ bankPick: Object.assign({}, p, { fio: false, err: '', busy: false }) }) : this.setState({ bankPick: null })), title: p.fio ? 'Fio banka' : 'Vyber banku', q: p.q || '', onQ: (e) => this.setState({ bankPick: Object.assign({}, p, { q: e.target.value }) }), list: list,
+          loading: !p.banks && !p.err && !p.fio, err: p.err || '', hasErr: !!p.err, busy: !!p.busy && !p.fio,
           countries: ['SK', 'CZ', 'LT', 'AT', 'DE'].map((c) => ({ code: c, style: this.pill(c === p.country), pick: () => { this.setState({ bankPick: Object.assign({}, p, { country: c, banks: null, err: '' }) }); this.loadBanks(c); } })),
-          close: () => this.setState({ bankPick: null })
+          close: () => (p.fio && s.bankOn ? this.setState({ bankPick: Object.assign({}, p, { fio: false, err: '', busy: false }) }) : this.setState({ bankPick: null }))
         };
       })(),
       groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',

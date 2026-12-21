@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.76
+ * Version:           1.4.77
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.76' );
+define( 'EMONEY_VERSION', '1.4.77' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -377,7 +377,7 @@ function emoney_register_routes() {
 }
 
 function emoney_register_bank_routes() {
-	foreach ( array( 'aspsps' => 'emoney_rest_bank_aspsps', 'start' => 'emoney_rest_bank_start', 'sync' => 'emoney_rest_bank_sync', 'unlink' => 'emoney_rest_bank_unlink' ) as $route => $cb ) {
+	foreach ( array( 'aspsps' => 'emoney_rest_bank_aspsps', 'start' => 'emoney_rest_bank_start', 'sync' => 'emoney_rest_bank_sync', 'unlink' => 'emoney_rest_bank_unlink', 'fio' => 'emoney_rest_bank_fio' ) as $route => $cb ) {
 		register_rest_route(
 			'emoney/v1',
 			'/bank/' . $route,
@@ -809,7 +809,9 @@ function emoney_rest_bank_unlink( WP_REST_Request $req ) {
 	$acc   = sanitize_key( (string) $req->get_param( 'acc' ) );
 	$links = emoney_bank_links( get_current_user_id() );
 	if ( isset( $links[ $acc ] ) ) {
-		emoney_eb_request( 'DELETE', '/sessions/' . rawurlencode( $links[ $acc ]['session'] ) );
+		if ( empty( $links[ $acc ]['provider'] ) || 'fio' !== $links[ $acc ]['provider'] ) {
+			emoney_eb_request( 'DELETE', '/sessions/' . rawurlencode( $links[ $acc ]['session'] ) );
+		}
 		unset( $links[ $acc ] );
 		update_user_meta( get_current_user_id(), 'emoney_bank', $links );
 	}
@@ -824,6 +826,15 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		return new WP_Error( 'emoney_bank_none', 'Účet nie je prepojený s bankou.', array( 'status' => 400 ) );
 	}
 	$link    = $links[ $acc ];
+	if ( isset( $link['provider'] ) && 'fio' === $link['provider'] ) {
+		$r = emoney_fio_fetch( emoney_fio_decrypt( (string) $link['token'] ), $link['synced'] ? (int) $link['synced'] - 10 * DAY_IN_SECONDS : 0 );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$links[ $acc ]['synced'] = time();
+		update_user_meta( $user_id, 'emoney_bank', $links );
+		return rest_ensure_response( array( 'txs' => $r['txs'], 'balance' => $r['balance'], 'subs' => array( $r['sub'] ), 'synced' => time() ) );
+	}
 	$from    = gmdate( 'Y-m-d', $link['synced'] ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
 	$txs     = array();
 	$balance = null;
@@ -904,6 +915,126 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 	$links[ $acc ]['accounts'] = array_values( $meta );
 	update_user_meta( $user_id, 'emoney_bank', $links );
 	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time() ) );
+}
+
+/* ---------- Fio banka cez vlastné API (token iba na čítanie) ---------- */
+function emoney_fio_key() {
+	return hash( 'sha256', wp_salt( 'auth' ) . 'emoney-fio', true );
+}
+
+function emoney_fio_encrypt( $plain ) {
+	if ( ! function_exists( 'openssl_encrypt' ) ) {
+		return 'p:' . base64_encode( $plain );
+	}
+	$iv = random_bytes( 16 );
+	return 'e:' . base64_encode( $iv . openssl_encrypt( $plain, 'aes-256-cbc', emoney_fio_key(), OPENSSL_RAW_DATA, $iv ) );
+}
+
+function emoney_fio_decrypt( $stored ) {
+	$raw = base64_decode( substr( $stored, 2 ) );
+	if ( 0 === strpos( $stored, 'p:' ) ) {
+		return (string) $raw;
+	}
+	if ( strlen( $raw ) < 17 || ! function_exists( 'openssl_decrypt' ) ) {
+		return '';
+	}
+	return (string) openssl_decrypt( substr( $raw, 16 ), 'aes-256-cbc', emoney_fio_key(), OPENSSL_RAW_DATA, substr( $raw, 0, 16 ) );
+}
+
+/* stiahne pohyby za obdobie; Fio povolí jeden dopyt na token za 30 s */
+function emoney_fio_fetch( $token, $since ) {
+	if ( ! preg_match( '/^[A-Za-z0-9]{20,100}$/', $token ) ) {
+		return new WP_Error( 'emoney_fio_token', 'Neplatný Fio token.', array( 'status' => 400 ) );
+	}
+	$from = gmdate( 'Y-m-d', max( $since, time() - 89 * DAY_IN_SECONDS ) );
+	$to   = gmdate( 'Y-m-d', time() + DAY_IN_SECONDS );
+	$res  = wp_remote_get( 'https://fioapi.fio.cz/v1/rest/periods/' . rawurlencode( $token ) . '/' . $from . '/' . $to . '/transactions.json', array( 'timeout' => 30 ) );
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'emoney_fio_net', 'Fio API je nedostupné: ' . $res->get_error_message(), array( 'status' => 502 ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 409 === $code ) {
+		return new WP_Error( 'emoney_fio_wait', 'Fio dovolí sťahovať pohyby najviac raz za 30 sekúnd. Skús to o chvíľu.', array( 'status' => 429 ) );
+	}
+	if ( 200 !== $code ) {
+		return new WP_Error( 'emoney_fio_http', 401 === $code || 404 === $code || 500 === $code ? 'Fio token nefunguje – skontroluj, či je platný a celý.' : 'Fio vrátilo chybu ' . $code . '.', array( 'status' => 502 ) );
+	}
+	$j    = json_decode( wp_remote_retrieve_body( $res ), true );
+	$st   = is_array( $j ) && isset( $j['accountStatement'] ) ? $j['accountStatement'] : null;
+	if ( ! is_array( $st ) ) {
+		return new WP_Error( 'emoney_fio_body', 'Fio vrátilo nečakanú odpoveď.', array( 'status' => 502 ) );
+	}
+	$info = (array) ( $st['info'] ?? array() );
+	$uid  = 'fio-' . preg_replace( '/[^0-9]/', '', (string) ( $info['accountId'] ?? '' ) );
+	$cur  = strtoupper( (string) ( $info['currency'] ?? 'EUR' ) );
+	$bal  = isset( $info['closingBalance'] ) ? (float) $info['closingBalance'] : null;
+	$txs  = array();
+	$col  = function ( $x, $n ) {
+		return isset( $x[ 'column' . $n ]['value'] ) ? $x[ 'column' . $n ]['value'] : '';
+	};
+	foreach ( (array) ( $st['transactionList']['transaction'] ?? array() ) as $x ) {
+		$amt  = (float) $col( $x, 1 );
+		$date = substr( (string) $col( $x, 0 ), 0, 10 );
+		$who  = trim( (string) $col( $x, 10 ) );
+		$msg  = trim( (string) $col( $x, 16 ) );
+		$ui   = trim( (string) $col( $x, 7 ) );
+		$com  = trim( (string) $col( $x, 25 ) );
+		$id   = (string) $col( $x, 22 );
+		$note = trim( implode( ' · ', array_unique( array_filter( array( $msg, $ui ) ) ) ) );
+		$title = '' !== $who ? $who : ( '' !== $ui ? $ui : ( '' !== $msg ? $msg : ( '' !== $com ? $com : ( $amt < 0 ? 'Platba' : 'Príjem' ) ) ) );
+		$txs[] = array(
+			'uid'   => $uid,
+			'id'    => substr( md5( $uid . '|' . ( '' !== $id ? $id : $date . $amt . $title ) ), 0, 16 ),
+			'date'  => $date,
+			'amt'   => round( $amt, 2 ),
+			'title' => $title,
+			'note'  => $note,
+		);
+	}
+	$iban = (string) ( $info['iban'] ?? '' );
+	return array(
+		'txs'     => $txs,
+		'balance' => 'EUR' === $cur ? $bal : null,
+		'iban'    => $iban,
+		'sub'     => array( 'uid' => $uid, 'name' => 'Fio účet', 'iban' => $iban, 'currency' => $cur, 'balance' => $bal ),
+	);
+}
+
+function emoney_rest_bank_fio( WP_REST_Request $req ) {
+	$user_id = get_current_user_id();
+	$acc     = sanitize_key( (string) $req->get_param( 'acc' ) );
+	$token   = preg_replace( '/\s+/', '', (string) $req->get_param( 'token' ) );
+	if ( '' === $acc ) {
+		return new WP_Error( 'emoney_bank_args', 'Chýba účet.', array( 'status' => 400 ) );
+	}
+	$r = emoney_fio_fetch( $token, 0 );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$links         = emoney_bank_links( $user_id );
+	$links[ $acc ] = array(
+		'provider'    => 'fio',
+		'token'       => emoney_fio_encrypt( $token ),
+		'session'     => '',
+		'uids'        => array( $r['sub']['uid'] ),
+		'aspsp'       => 'Fio banka',
+		'country'     => 'SK',
+		'iban'        => $r['iban'],
+		'accounts'    => array( array( 'uid' => $r['sub']['uid'], 'name' => 'Fio účet', 'product' => '', 'iban' => $r['iban'], 'currency' => $r['sub']['currency'] ) ),
+		'valid_until' => '',
+		'synced'      => time(),
+	);
+	update_user_meta( $user_id, 'emoney_bank', $links );
+	$pub = emoney_bank_public( $user_id );
+	return rest_ensure_response(
+		array(
+			'txs'     => $r['txs'],
+			'balance' => $r['balance'],
+			'subs'    => array( $r['sub'] ),
+			'synced'  => time(),
+			'link'    => $pub['links'][ $acc ],
+		)
+	);
 }
 
 /* nastavenia kľúčov */
