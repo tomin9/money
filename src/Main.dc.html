@@ -249,7 +249,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 
 <section data-chart="1" onTouchStart="{{chart.ts}}" onTouchMove="{{chart.tm}}" onTouchEnd="{{chart.te}}" onTouchCancel="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerMove="{{chart.pm}}" onPointerUp="{{chart.pu}}" style="flex: none; touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 16px 18px 18px; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px">
-<div style="flex: 1 1 auto; min-width: 0; position: relative"><button onClick="{{chart.modeToggle}}" aria-label="Prepnúť výdavky a príjmy" style="display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 20px; font-weight: 500; color: #F3EFEB; white-space: nowrap">{{chart.modeTitle}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div style="position: absolute; left: 0; top: 100%; margin-top: 2px; display: flex; align-items: center; gap: 8px; white-space: nowrap"><sc-if value="{{chart.catOff}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #CFC8C2">{{chart.sumFmt}}</span></sc-if><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; white-space: nowrap; color: {{chart.catColor}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{chart.catColor}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div></div>
+<div style="flex: 1 1 auto; min-width: 0; position: relative"><button onClick="{{chart.modeToggle}}" aria-label="Prepnúť výdavky a príjmy" style="display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 20px; font-weight: 500; color: #F3EFEB; white-space: nowrap">{{chart.modeTitle}}<sc-if value="{{chart.canToggle}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></sc-if></button><div style="position: absolute; left: 0; top: 100%; margin-top: 2px; display: flex; align-items: center; gap: 8px; white-space: nowrap"><sc-if value="{{chart.catOff}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #CFC8C2">{{chart.sumFmt}}</span></sc-if><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; white-space: nowrap; color: {{chart.catColor}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{chart.catColor}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div></div>
 <div style="flex: none; display: flex; align-items: center; gap: 2px"><div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
 <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
@@ -266,6 +266,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: {{chart.avgColor}}; white-space: nowrap">{{chart.avgLabel}}</div>
 </sc-if>
 <div style="position: absolute; inset: 0; z-index: 3; clip-path: inset(-60px -18px -20px -4px)"><div ref="{{chart.refBars}}" style="position: absolute; inset: 0;  padding: 0 6px; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
+<sc-if value="{{chart.isFlow}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 6px; right: 6px; top: 0; bottom: 0; pointer-events: none"><svg width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" style="display: block; overflow: visible"><path d="{{chart.flow.area}}" fill="rgba(245,179,138,0.12)" stroke="none"/><path d="{{chart.flow.line}}" fill="none" stroke="#F5B38A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><sc-if value="{{chart.flow.hasDot}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; {{chart.flow.dot}} width: 10px; height: 10px; margin: 0 0 -5px -5px; border-radius: 5px; background: #F5D3BC; box-shadow: 0 0 12px rgba(245,190,150,0.7)"></span></sc-if><sc-if value="{{chart.flowEmpty}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 13px; color: #8D8781">Pre toto obdobie nemám pohyby</span></sc-if></div></sc-if>
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="width: 36px; height: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: flex-end; justify-content: center">
 <span style="{{b.style}}"></span>
@@ -2703,6 +2704,56 @@ class Component extends DCLogic {
     const SV = inMode ? [['cats', 'Kategórie'], ['agents', 'Agenti']] : [['cats', 'Kategórie'], ['agents', 'Agenti'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
     const svI = Math.max(0, SV.findIndex((v) => v[0] === (s.spendView || 'cats')));
     const svK = SV[svI][0];
+    // Peňažný tok: namiesto stĺpcov čiara so stavom majetku v čase
+    Object.assign(chart, { isFlow: false, canToggle: true, flow: null, flowEmpty: false });
+    if (onSpend && svK === 'flow') {
+      const ids = hAcc ? [hAcc] : accDefs.map((a) => a.id), inIds = {};
+      ids.forEach((id) => { inIds[id] = true; });
+      const txs = txList.filter((t) => inIds[t.acc]).sort((a2, b2) => b2.day - a2.day);
+      const cur = ids.reduce((x, id) => x + balOf(accById[id]), 0);
+      // stav na konci dňa = dnešný stav mínus všetko, čo prišlo alebo odišlo neskôr
+      const after = (d) => { let v = cur; for (let i = 0; i < txs.length && txs[i].day > d; i++) v -= txs[i].amt; return v; };
+      // čiara sa začína tam, kde sú pohyby úplné (pri bankách od najstaršieho stiahnutého pohybu)
+      const firstOf = (id) => txs.reduce((m, t) => (t.acc === id && t.day < m ? t.day : m), TODAY);
+      const banks = ids.filter((id) => !accById[id].manual && txs.some((t) => t.acc === id));
+      const from = banks.length ? Math.max.apply(null, banks.map(firstOf)) : txs.length ? Math.min(TODAY, txs[txs.length - 1].day) : TODAY;
+      const dayNo = (y, m, d) => Math.round((Date.UTC(y, m, d) - Date.UTC(2026, 11, 1)) / 86400000) + 1;
+      const n = series.length, pts = [];
+      series.forEach((x, i) => {
+        let a2, b2, step = 1;
+        if (s.period === 'week') a2 = b2 = firstDay + i;
+        else if (s.period === 'month') { const m = CUR_OFF + off * 6 + i - 5; a2 = dayNo(2026, 11 + m, 1); b2 = dayNo(2026, 12 + m, 1) - 1; }
+        else { a2 = dayNo(x.y, 0, 1); b2 = dayNo(x.y, 11, 31); step = 7; }
+        const len = b2 - a2 + 1, lo2 = Math.max(a2, from), hi2 = Math.min(b2, TODAY);
+        for (let d = lo2; d <= hi2; d = d < hi2 ? Math.min(hi2, d + step) : d + 1) pts.push({ i: i, x: (i + (len > 1 ? (d - a2 + 0.5) / len : 0.5)) / n, v: after(d) });
+      });
+      const vals = pts.map((p2) => p2.v), vMin = pts.length ? Math.min.apply(null, vals) : 0, vMax = pts.length ? Math.max.apply(null, vals) : 100;
+      // štyri rovnaké dieliky so zaokrúhlenými hodnotami
+      let base = vMin >= 0 && vMin < vMax * 0.6 ? 0 : vMin, span = Math.max(vMax - base, Math.abs(vMax) * 0.05, 10), pow = Math.pow(10, Math.floor(Math.log10(span / 4))), lo = 0, stp = 0;
+      const nice = [1, 2, 2.5, 5, 10];
+      for (let k = 0; k < 12 && !stp; k++) {
+        const c = nice[k % 4 === 0 && k ? 4 : k % 4] * pow * (k > 4 ? 10 : 1), l = Math.floor(base / c) * c;
+        if (l + 4 * c >= vMax + c * 0.05) { stp = c; lo = l; }
+      }
+      if (!stp) { stp = span / 3; lo = base; }
+      const pc = (v) => (v - lo) / (stp * 4) * 100;
+      const lbl = (v) => (Math.abs(v) >= 100000 ? String(Math.round(v / 1000)) + ' tis. €' : this.fmt(Math.round(v * 10) / 10).replace(/,00(?=\s)/, ''));
+      chart.ticks = [0, 1, 2, 3, 4].map((k) => ({ pos: k * 25 + '%', labelPos: 'calc(' + k * 25 + '% - 7px)', label: lbl(lo + stp * k) }));
+      const xy = (p2) => (p2.x * 1000).toFixed(1) + ' ' + (1000 - pc(p2.v) * 10).toFixed(1);
+      const line = pts.length ? 'M' + pts.map(xy).join(' L') : '';
+      const inSel = bSel == null ? pts : pts.filter((p2) => p2.i === bSel), mark = inSel.length ? inSel[inSel.length - 1] : null;
+      chart.isFlow = true; chart.canToggle = false; chart.hasAvg = false; chart.flowEmpty = !pts.length;
+      chart.flow = {
+        line: line, area: pts.length > 1 ? line + ' L' + (pts[pts.length - 1].x * 1000).toFixed(1) + ' 1000 L' + (pts[0].x * 1000).toFixed(1) + ' 1000 Z' : '',
+        hasDot: !!mark, dot: mark ? 'left: ' + (mark.x * 100).toFixed(2) + '%; bottom: ' + pc(mark.v).toFixed(2) + '%;' : ''
+      };
+      chart.modeTitle = 'Majetok'; chart.modeToggle = null;
+      chart.sumFmt = mark ? this.fmt(mark.v) : '—';
+      chart.bars = chart.bars.map((b, i) => {
+        const p2 = pts.filter((q) => q.i === i), last = p2[p2.length - 1];
+        return Object.assign({}, b, { style: 'display: none;', aria: series[i].label + ' ' + series[i].sub + (last ? ', ' + this.fmt(last.v) : '') });
+      });
+    }
     const incFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return incTx.filter((t) => t.day === dd).reduce((a2, t) => a2 + t.amt, 0); }
       if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return incTx.filter((t) => monthOffOf(t.day) === CUR_OFF + m).reduce((a2, t) => a2 + t.amt, 0); return m === 0 ? incTx.reduce((a2, t) => a2 + t.amt, 0) : incBase; }
