@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.5.97
+ * Version:           1.5.98
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.5.97' );
+define( 'EMONEY_VERSION', '1.5.98' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -964,6 +964,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 	}
 	$full    = empty( $link['v'] ) || (int) $link['v'] < 2; // prvé stiahnutie po zmene identifikátorov – celé obdobie, appka nahradí staré
 	$long    = ! empty( $link['fresh'] ) && time() - (int) $link['fresh'] < 15 * MINUTE_IN_SECONDS; // tesne po pripojení: čo najdlhšia história (banky ju dávajú len hneď po overení)
+	$tried   = $long;
+	$lerr    = '';
 	$from    = gmdate( 'Y-m-d', $long ? time() - 730 * DAY_IN_SECONDS : ( $link['synced'] && ! $full ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS ) );
 	$seen    = array();
 	$txs     = array();
@@ -1018,6 +1020,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 			$q = '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from . ( $long ? '&strategy=longest' : '' ) . ( $cont ? '&continuation_key=' . rawurlencode( $cont ) : '' );
 			$t = emoney_eb_request( 'GET', $q );
 			if ( is_wp_error( $t ) && $long && 0 === $pages ) { // banka dlhšiu históriu nedá – aspoň 90 dní
+				$lerr = $t->get_error_message();
 				$long = false;
 				$from = gmdate( 'Y-m-d', time() - 90 * DAY_IN_SECONDS );
 				$t    = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from );
@@ -1059,7 +1062,13 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 	unset( $links[ $acc ]['fresh'] );
 	$links[ $acc ]['accounts'] = array_values( $meta );
 	update_user_meta( $user_id, 'emoney_bank', $links );
-	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from ) );
+	$oldest = '';
+	foreach ( $txs as $x ) {
+		if ( '' !== $x['date'] && ( '' === $oldest || $x['date'] < $oldest ) ) {
+			$oldest = $x['date'];
+		}
+	}
+	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from, 'history' => $tried ? array( 'oldest' => $oldest, 'error' => $lerr ) : null ) );
 }
 
 /* Revolut a pod. dávajú ako názov podúčtu meno majiteľa – vtedy sa použije typ účtu, popis alebo mena */

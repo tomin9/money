@@ -1834,6 +1834,10 @@ class Component extends DCLogic {
     this.bankApi('sync', { acc: acc }).then((j) => this.bankApply(acc, j)).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
   }
   bankApply(acc, j) {
+    if (j && j.history) { // po znovupripojení: koľko histórie banka dala
+      const o = j.history.oldest ? j.history.oldest.split('-') : null;
+      setTimeout(() => window.alert(o ? 'Banka poslala pohyby od ' + (+o[2]) + '. ' + (+o[1]) + '. ' + o[0] + '.' + (j.history.error ? '\n\nStaršiu históriu banka odmietla: ' + j.history.error : '') : 'Banka neposlala žiadne pohyby.' + (j.history.error ? '\n\n' + j.history.error : '')), 300);
+    }
     {
       const cur = ((this.state.bankTx || {})[acc] || []).filter((t) => !j.from || t.date < j.from), byId = {};
       cur.forEach((t) => { byId[t.id] = t; });
