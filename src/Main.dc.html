@@ -1704,7 +1704,7 @@ class Component extends DCLogic {
   }
   openTx(t, back) {
     const s = this.state;
-    if (t.rid) { this.setState({ backTo: back, tab: 'detail', sel: t.rid, openItem: null }); return; }
+    if (t.rid) { this.setState({ backTo: back, tab: 'detail', sel: t.rid, openItem: null, dSheet: null, addChoose: false, shopEdit: false }); return; }
     if (!t.src || t.src.indexOf('t:') !== 0) return;
     const tid = t.src.slice(2), id = 'u' + Date.now().toString(36);
     this.setState({
@@ -1879,7 +1879,7 @@ class Component extends DCLogic {
         isEkasa: r.ekasa !== false, badge: r.ekasa === false ? 'Ručne' : 'eKasa ✓', badgeStyle: r.ekasa === false ? 'color: #D8D2CC; background: rgba(255,255,255,0.08)' : 'color: #8FD9B4; background: rgba(108,197,154,0.14)', codeLabel: r.code ? 'Doklad ' + r.code : 'Zadané ručne',
         isIncome: s.rcptType[r.id] === 'in', isTransfer: s.rcptType[r.id] === 'tr', total: total, totalFmt: this.fmt(total), items: items,
         count: n + (n < 5 ? ' položky' : ' položiek'),
-        open: () => this.setState({ backTo: s.tab, tab: 'detail', sel: r.id, openItem: null, shopEdit: false, dSheet: null })
+        open: () => this.setState({ backTo: s.tab, tab: 'detail', sel: r.id, openItem: null, shopEdit: false, dSheet: null, addChoose: false })
       };
     });
     const all = allFull.filter((r) => r.id !== '__none');
@@ -2047,7 +2047,7 @@ class Component extends DCLogic {
     const usedR = {};
     this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
       let r = t.rid ? rById[t.rid] : null;
-      if (!r && (s.bankRid || {})[t.id.replace(/^b/, '')]) r = rById[s.bankRid[t.id.replace(/^b/, '')]] || null;
+      { const br = s.bankRid || {}, rk = br[t.id] || br[t.id.replace(/^b/, '')]; if (rk && rById[rk]) r = rById[rk]; } // pohyb z banky už prevzatý do záznamu
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
@@ -2674,7 +2674,7 @@ class Component extends DCLogic {
         sRows.push({
           day: r.day, amt: -amt, title: r.shop, sub: r.date + ' · ' + a.name + ' · bloček',
           match: its.length ? its.map((it) => it.name + ' ' + it.priceFmt).join(', ') : '', tint: a.tint, color: a.color,
-          open: () => this.setState({ backTo: 'search', tab: 'detail', sel: r.id, openItem: null })
+          open: () => this.setState({ backTo: 'search', tab: 'detail', sel: r.id, openItem: null, dSheet: null, addChoose: false, shopEdit: false })
         });
       });
       txList.filter((t) => !t.rid && (norm(t.title).indexOf(sq) >= 0 || norm(t.sub).indexOf(sq) >= 0)).forEach((t) => {
