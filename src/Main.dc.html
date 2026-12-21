@@ -785,6 +785,16 @@ Upraviť widgety
 </sc-for>
 </div>
 </sc-if>
+<sc-if value="{{d.isWarranty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 2px 6px">
+<span style="font-size: 12px; color: #A39C96">Záruka od dátumu nákupu</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.name}}</button></sc-for></div>
+<sc-if value="{{d.war.has}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 2px"><span style="font-size: 16px; color: #F3EFEB">{{d.war.untilTxt}}</span><span style="font-size: 13px; color: {{d.war.leftColor}}">{{d.war.leftTxt}}</span></div>
+<button onClick="{{d.war.clear}}" style="align-self: flex-start; border: 0; background: transparent; color: #A39C96; font-size: 13px; padding: 0">Zrušiť záruku</button>
+</sc-if>
+</div>
+</sc-if>
 <sc-if value="{{d.isNote}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 4px; padding: 2px 6px"><span style="font-size: 12px; color: #A39C96">Opis</span>
 <textarea autofocus rows="3" value="{{d.note}}" onInput="{{d.onNote}}" placeholder="Pridaj opis" style="width: 100%; box-sizing: border-box; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; resize: none"></textarea></label>
@@ -1258,7 +1268,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2998,11 +3008,28 @@ class Component extends DCLogic {
       // spodná lišta: Opis, Fotka, Kategória, Agent, Skupina – ťuknutím sa otvorí panel nad lištou
       sheet: s.dSheet,
       closeSheet: () => this.setState({ dSheet: null, pickOpen: null }),
-      isNote: s.dSheet === 'note', isCatBar: s.dSheet === 'catbar', isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
+      isNote: s.dSheet === 'note', isCatBar: s.dSheet === 'catbar', isWarranty: s.dSheet === 'warranty',
+      war: (() => {
+        const w = (s.rcptWarranty || {})[sel.id] || null, base = dayDate(sel.day);
+        const untilOf = (m) => { const d = new Date(base.getTime()); d.setUTCMonth(d.getUTCMonth() + m); return d; };
+        const fmtD = (d) => d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCFullYear();
+        const set = (m) => this.setState({ rcptWarranty: Object.assign({}, s.rcptWarranty, { [sel.id]: { months: m } }) });
+        const until = w ? untilOf(w.months) : null, now = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        const left = until ? Math.round((until.getTime() - now) / 86400000) : 0;
+        return {
+          has: !!w, none: !w,
+          opts: [6, 12, 24, 36, 60].map((m) => ({ name: m < 12 ? m + ' mes.' : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov'), style: this.pill(!!w && w.months === m), pick: () => set(m) })),
+          untilTxt: until ? 'Platí do ' + fmtD(until) : '',
+          leftTxt: until ? (left < 0 ? 'Záruka skončila' : left === 0 ? 'Končí dnes' : 'Zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
+          leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4',
+          clear: () => { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); }
+        };
+      })(), isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
       bar: [
         ['note', 'Opis', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', !!(s.rcptNote[sel.id] || '').trim()],
         ['photo', 'Fotka', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', !!s.rcptPhoto[sel.id]],
-        ['cat', 'Kategória', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', false]
+        ['cat', 'Kategória', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', false],
+        ['warranty', 'Záruka', 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5', !!(s.rcptWarranty || {})[sel.id]]
       ].map((b) => {
         const on = s.dSheet === b[0] || (b[0] === 'cat' && s.dSheet === 'catbar');
         return {
