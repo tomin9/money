@@ -1858,7 +1858,20 @@ class Component extends DCLogic {
     return 'height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; border: 1px solid ' + (on ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.14)') + '; background: ' + (on ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)') + '; color: ' + (on ? '#FFFFFF' : '#D8D2CC');
   }
   buildChart(series, unit, accent) {
-    const max = this.nice(Math.max.apply(null, series.map((x) => x.v)));
+    const maxV = Math.max.apply(null, series.map((x) => x.v));
+    // najvyšší stĺpec má končiť okolo 3/4 grafu: krok úrovní sa vyberie tak, aby 3. úroveň vyšla čo najbližšie k maximu
+    let max = 10;
+    if (maxV > 0) {
+      let best = null;
+      const p0 = Math.pow(10, Math.floor(Math.log10(maxV / 3)));
+      [p0 / 10, p0, p0 * 10].forEach((p) => [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8].forEach((m) => {
+        const st = m * p, mx = st * 4;
+        if (maxV > mx * 0.96) return;
+        const d = Math.abs(maxV / mx - 0.75);
+        if (!best || d < best.d) best = { d: d, mx: mx };
+      }));
+      max = best ? best.mx : this.nice(maxV);
+    }
     const avg = series.reduce((a, x) => a + x.v, 0) / series.length;
     const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({
       pos: f * 100 + '%', labelPos: 'calc(' + f * 100 + '% - 7px)', label: avg > 0.004 && Math.abs(f - avg / max) * 182 < 14 ? '' : this.short(max * f)
