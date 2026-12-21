@@ -2889,7 +2889,7 @@ class Component extends DCLogic {
         if (agentName0 && agentName0.trim()) ensureAgent(agentName0.trim(), { cat: sel.items.length && sel.items[0].catId !== 'other' ? sel.items[0].catId : null, acc: payOf(sel.id) || null, ico: u.ico || '' });
         this.setState({ userRcpts: s.userRcpts.map((x) => (x.id === sel.id ? Object.assign({}, x, { draft: false }) : x)), tab: s.backTo && s.backTo !== 'detail' && s.backTo !== 'scan' ? s.backTo : 'home', dSheet: null, openItem: null });
       },
-      toggleShop: () => { this.setState({ dSheet: 'agent', shopQ: '' }); setTimeout(() => { try { this.shopInput && this.shopInput.focus({ preventScroll: true }); } catch (e) {} }, 330); },
+      toggleShop: () => { const q0 = sel.shop && sel.shop !== 'Vyber firmu' ? String(sel.shop) : String(sel.rawShop || ''); this.setState({ dSheet: 'agent', shopQ: q0 }); setTimeout(() => { try { if (this.shopInput) { this.shopInput.focus({ preventScroll: true }); if (q0) this.shopInput.setSelectionRange(q0.length, q0.length); } } catch (e) {} }, 330); }, // názov z banky sa predvyplní na úpravu
       closeShop: () => this.setState({ dSheet: null, shopQ: '' }),
       shopInputRef: (el) => { this.shopInput = el; },
       slideX: slid ? '-100%' : '0',
