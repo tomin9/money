@@ -866,12 +866,12 @@ Upraviť widgety
 <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="font-size: 15px; color: #A39C96; flex: none">Počiatočný stav</span>
 <input aria-label="Počiatočný stav" inputmode="decimal" value="{{acx.base}}" onInput="{{acx.onBase}}" onBlur="{{acx.onBaseBlur}}" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; text-align: right; padding: 0; outline: none">
-<span style="color: #A39C96">€</span>
+<span style="color: #A39C96">{{acx.sign}}</span>
 </label>
 </sc-if>
-<div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)">
-<span style="font-size: 15px; color: #A39C96">Mena</span><span style="font-size: 15px; color: #A39C96">EUR</span>
-</div>
+<sc-if value="{{acx.linked}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">Mena</span><span style="font-size: 15px; color: #A39C96">EUR €</span></div></sc-if>
+<sc-if value="{{acx.notLinked}}" hint-placeholder-val="{{ true }}"><button onClick="{{acx.curToggle}}" aria-label="Mena účtu" style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; padding: 0; font: inherit; color: #F3EFEB"><span style="font-size: 15px; color: #A39C96">Mena</span><span style="display: flex; align-items: center; gap: 8px; font-size: 15px">{{acx.curLabel}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="transform: {{acx.curRot}}; transition: transform 0.2s"><path d="M6 9l6 6 6-6"/></svg></span></button>
+<sc-if value="{{acx.curOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; margin: 6px 0; border-radius: 16px; background: rgba(255,255,255,0.05); overflow: hidden"><sc-for list="{{acx.curs}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" style="min-height: 42px; flex: none; border: 0; background: transparent; padding: 0 14px; font: inherit; font-size: 15px; text-align: right; color: {{m.color}}">{{m.name}}</button></sc-for></div></sc-if></sc-if>
 <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; color: #A39C96">IBAN</span>
@@ -1349,7 +1349,7 @@ const monthOffOf = (d) => dayMeta(d).mo;
 const yearOf = (d) => dayMeta(d).y;
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'subHid', 'subNames', 'subOrder', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
+const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'subHid', 'subNames', 'subOrder', 'accCur', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2445,6 +2445,9 @@ class Component extends DCLogic {
       accDefs.push({ id: 'g' + i, name: ((s.accNames || {})['g' + i] || '').trim() || 'Skupina ' + i, kind: 'Ručne', color: '#C3A1EE', tint: 'rgba(195,161,238,0.16)', base: LIVE ? (+((s.accBase || {})['g' + i]) || 0) : 0, manual: true });
     }
     accDefs.forEach((a) => { const lk = (s.bankLinks || {})[a.id]; if (LIVE && lk) { a.manual = false; a.kind = 'Banka'; if (s.bankBal && s.bankBal[a.id] !== undefined && s.bankBal[a.id] !== null) a.base = +s.bankBal[a.id]; } });
+    // účet v inej mene (ručný): počiatočný stav je v nej, do súčtov ide prepočítaný na eurá kurzom ECB
+    const rates = s.fx || (window.BLOCKY && window.BLOCKY.fx) || (LIVE ? {} : { USD: 1.17, GBP: 0.87, CHF: 0.94, CZK: 24.3, PLN: 4.25, HUF: 395, INR: 98 });
+    accDefs.forEach((a) => { const c = (s.accCur || {})[a.id]; if (a.manual && c && c !== 'EUR' && rates[c]) { a.cur = c; a.rate = rates[c]; a.base = a.base / a.rate; } });
     const accById = {};
     accDefs.forEach((a) => { accById[a.id] = a; });
     for (let i = accDefs.length - 1; i >= 0; i--) if ((s.accHid || {})[accDefs[i].id] && accDefs.length > 1) accDefs.splice(i, 1);
@@ -2481,6 +2484,7 @@ class Component extends DCLogic {
     const balC = {};
     const balOf = (a) => (!a.manual ? a.base : a.id in balC ? balC[a.id] : (balC[a.id] = txList.filter((t) => t.acc === a.id).reduce((x, t) => x + t.amt, a.base)));
     const accTotal = accDefs.reduce((x, a) => x + balOf(a), 0);
+    const balStr = (a) => (a.cur ? this.fmtCur(balOf(a) * a.rate, a.cur) : this.fmt(balOf(a)));
     const selAcc = accById[s.acc] ? s.acc : 'all';
     const subsRaw = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
     // kľúč podúčtu prežije nové prihlásenie do banky (uid sa vtedy mení)
@@ -2499,8 +2503,8 @@ class Component extends DCLogic {
       const on = a.id === selAcc;
       const dragAcc = (e, hold) => this.dragSort(e, { id: a.id, ids: accDefs.map((x) => x.id), attr: 'data-accblk', hold: hold, order: (o) => this.setState({ accOrder: o }), drag: (dy) => this.setState({ accDrag: dy === null ? null : { id: a.id, dy: dy } }) });
       return {
-        name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: this.fmt(balOf(a)),
-        pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'accEdit', accDraft: { id: a.id, name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: ibanOf(a), web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
+        name: a.name, kind: a.kind, color: a.color, tint: a.tint, initial: a.name.charAt(0), balanceFmt: balStr(a),
+        pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'accEdit', accDraft: { id: a.id, cur: (s.accCur || {})[a.id] || 'EUR', name: a.name, base: this.money2((s.accBase || {})[a.id] || 0), note: (s.accNotes || {})[a.id] || '', iban: ibanOf(a), web: (s.accWeb || {})[a.id] || '', bank: !a.manual || a.id === 'vub' || a.id === 'rev' } }),
         balColor: balOf(a) < 0 ? '#F08A7A' : '#8FD9B4',
         iban: ibanOf(a), hasIban: !!ibanOf(a),
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
@@ -2541,7 +2545,7 @@ class Component extends DCLogic {
       manual: ['Ručne', '#D8D2CC', 'rgba(255,255,255,0.08)']
     };
     // Dnes
-    const chips = accDefs.map((a) => ({ name: a.name, color: a.color, balanceFmt: this.fmt(balOf(a)), open: () => this.setState({ tab: 'accs', acc: a.id }) }));
+    const chips = accDefs.map((a) => ({ name: a.name, color: a.color, balanceFmt: balStr(a), open: () => this.setState({ tab: 'accs', acc: a.id }) }));
     // Karusel účtov: karta 0 = všetky, potom jednotlivé skupiny
     const CARD = 104;
     const carIds = [null].concat(accDefs.map((a) => a.id));
@@ -2608,7 +2612,7 @@ class Component extends DCLogic {
     const hSubI = subOpen && s.homeSub && s.homeSub.acc === hAcc && hSubs[s.homeSub.i] ? s.homeSub.i : -1;
     const hSub = hSubI >= 0 ? hSubs[hSubI] : null;
     const hName = hAcc ? accById[hAcc].name + (hSub ? ' · ' + ((hSub.name || '').trim() || 'Účet ' + (hSubI + 1)) : '') : 'Všetky účty';
-    const hBalFmt = this.fmt(hSub && hSub.balance !== null && hSub.balance !== undefined ? hSub.balance : (hAcc ? balOf(accById[hAcc]) : accTotal));
+    const hBalFmt = hAcc && !hSub && accById[hAcc].cur ? balStr(accById[hAcc]) : this.fmt(hSub && hSub.balance !== null && hSub.balance !== undefined ? hSub.balance : (hAcc ? balOf(accById[hAcc]) : accTotal));
     const SCARD = 92;
     const subChips = subOpen ? hSubs.map((x, i) => {
       const on = hSubI === i;
@@ -3786,14 +3790,17 @@ class Component extends DCLogic {
         return {
           ibanRest: (() => { const T = 'SK00 0000 0000 0000 0000 0000', v = dr.iban || ''; return v.length < T.length ? T.slice(v.length) : ''; })(), ibanTyped: dr.iban || '',
           on: true, name: dr.name, base: dr.base, note: dr.note, iban: dr.iban, color: a.color, tint: a.tint,
-          balFmt: this.fmt(balOf(a) - (+((s.accBase || {})[a.id]) || 0) + (this.num(String(dr.base).replace(/[\s\u00a0€]/g, '')) || 0)),
+          balFmt: (() => { const c = !(s.bankLinks || {})[a.id] && rates[dr.cur] ? dr.cur : 'EUR', tx = a.manual ? balOf(a) - (+((s.accBase || {})[a.id]) || 0) / (a.rate || 1) : 0, typed = this.num(String(dr.base).replace(/[\s\u00a0€]/g, '')) || 0; return a.manual ? this.fmtCur(typed + tx * (rates[c] || 1), c) : this.fmt(balOf(a)); })(),
+          curLabel: (dr.cur || 'EUR') === 'CHF' ? 'CHF' : (dr.cur || 'EUR') + ' ' + this.fmtCur(0, dr.cur).replace(/^[\d,]+\s*/, ''), sign: this.fmtCur(0, dr.cur).replace(/^[\d,]+\s*/, ''), curOpen: !!dr.curOpen, curRot: dr.curOpen ? 'rotate(180deg)' : 'none',
+          curToggle: () => this.setState({ accDraft: Object.assign({}, s.accDraft, { curOpen: !dr.curOpen }) }),
+          curs: ['EUR', 'USD', 'GBP', 'CHF', 'CZK', 'PLN', 'HUF', 'INR'].filter((c) => c === 'EUR' || rates[c]).map((c) => ({ name: c === 'CHF' ? c : c + ' ' + this.fmtCur(0, c).replace(/^[\d,]+\s*/, ''), on: c === (dr.cur || 'EUR'), color: c === (dr.cur || 'EUR') ? '#F5B38A' : '#F3EFEB', pick: () => this.setState({ accDraft: Object.assign({}, s.accDraft, { cur: c, curOpen: false }) }) })),
           onName: upd('name'), onBase: upd('base'), onNote: upd('note'),
           onIban: (e) => { const v = String(e.target.value).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 34).replace(/(.{4})(?=.)/g, '$1 '); this.setState({ accDraft: Object.assign({}, s.accDraft, { iban: v }) }); },
           onBaseBlur: (e) => this.setState({ accDraft: Object.assign({}, s.accDraft, { base: this.money2(this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0) }) }),
           close: () => this.setState(Object.assign({ tab: 'accs', accDraft: null, bankPick: null }, dr.isNew && s.extra > 0 && dr.id === 'g' + s.extra ? { extra: s.extra - 1 } : {})),
           save: () => {
             const base = this.num(String(dr.base).replace(/[\s\u00a0€]/g, '')) || 0;
-            this.setState({ tab: 'accs', accDraft: null, bankPick: null, accNames: Object.assign({}, s.accNames, { [a.id]: String(dr.name || '').trim() }), accBase: Object.assign({}, s.accBase, { [a.id]: Math.round(base * 100) / 100 }), accNotes: Object.assign({}, s.accNotes, { [a.id]: dr.note || '' }), accIban: Object.assign({}, s.accIban, { [a.id]: String(dr.iban || '').replace(/\s+/g, ' ').trim() }), accWeb: Object.assign({}, s.accWeb, { [a.id]: String(dr.web || '').trim() }) });
+            this.setState({ tab: 'accs', accDraft: null, bankPick: null, accNames: Object.assign({}, s.accNames, { [a.id]: String(dr.name || '').trim() }), accBase: Object.assign({}, s.accBase, { [a.id]: Math.round(base * 100) / 100 }), accNotes: Object.assign({}, s.accNotes, { [a.id]: dr.note || '' }), accIban: Object.assign({}, s.accIban, { [a.id]: String(dr.iban || '').replace(/\s+/g, ' ').trim() }), accWeb: Object.assign({}, s.accWeb, { [a.id]: String(dr.web || '').trim() }), accCur: Object.assign({}, s.accCur, { [a.id]: dr.cur || 'EUR' }) });
           },
           web: dr.web || '', onWeb: upd('web'),
           logo: (() => { const w = String(dr.web || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
