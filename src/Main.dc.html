@@ -761,6 +761,30 @@ Upraviť widgety
 </sc-if>
 <sc-if value="{{d.sheetOpen}}" hint-placeholder-val="{{ false }}">
 <div style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 12px">
+<sc-if value="{{d.isCatBar}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 2px">
+<sc-for list="{{d.catGrid.rows}}" as="pr" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{pr.cells}}" as="pc" hint-placeholder-count="4">
+<button onClick="{{pc.pick}}" aria-label="{{pc.name}}" aria-pressed="{{pc.sel}}" style="{{pc.style}}">
+<span style="position: relative; width: 56px; height: 56px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 28px; background: {{pc.bg}}">
+<svg width="56" height="56" viewBox="0 0 56 56" style="position: absolute; left: 0; top: 0" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"></circle><circle cx="28" cy="28" r="26" fill="none" stroke="{{pc.ringColor}}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="{{pc.dash}}" transform="rotate(-90 28 28)"></circle></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{pc.color}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{pc.icon}}"></path></svg>
+</span>
+<span lang="sk" style="font-size: 12px; line-height: 1.2; text-align: center; color: {{pc.labelColor}}; max-width: 100%; hyphens: auto; -webkit-hyphens: auto">{{pc.name}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{pr.open}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; margin: 2px 0 6px; border-radius: 18px; background: rgba(255,255,255,0.05)">
+<sc-for list="{{pr.subs}}" as="ps" hint-placeholder-count="3">
+<button onClick="{{ps.pick}}" style="{{ps.style}}">{{ps.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
 <sc-if value="{{d.isNote}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; flex-direction: column; gap: 4px; padding: 2px 6px"><span style="font-size: 12px; color: #A39C96">Opis</span>
 <textarea autofocus rows="3" value="{{d.note}}" onInput="{{d.onNote}}" placeholder="Pridaj opis" style="width: 100%; box-sizing: border-box; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; resize: none"></textarea></label>
@@ -774,7 +798,7 @@ Upraviť widgety
 <sc-if value="{{d.noPhoto}}" hint-placeholder-val="{{ true }}">
 <label style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 12px; cursor: pointer">
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
-<span style="font-size: 12px; color: #A39C96">Odfotiť alebo vybrať fotku</span>
+<span style="font-size: 16px; color: #7D7570">Odfotiť alebo vybrať fotku</span>
 <input type="file" accept="image/*" onChange="{{d.onPhoto}}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
 </label>
 </sc-if>
@@ -2967,24 +2991,24 @@ class Component extends DCLogic {
       chooseScan: () => this.setState({ addChoose: false, dSheet: null, shopQ: '', pendCat: s.cat[sel.id] ? { cat: s.cat[sel.id], sub: s.subCat[sel.id] || null } : null, userRcpts: (s.userRcpts || []).filter((x) => x.id !== sel.id), tab: 'scan', prevTab: s.backTo || 'home' }),
       searchLabel: s.dSheet === 'catpick' ? 'Hľadať kategóriu' : 'Hľadať firmu alebo osobu',
       catHits: catHits,
-      catGrid: s.dSheet === 'catpick' ? catPicker('slide:' + (s.catTarget || ''), curMain, curSub, (m) => applyCat(m, null, true), (m, sb) => applyCat(m, sb, !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa))), s.shopQ) : { rows: [] },
+      catGrid: s.dSheet === 'catpick' || s.dSheet === 'catbar' ? catPicker('slide:' + (s.catTarget || ''), curMain, curSub, (m) => applyCat(m, null, true), (m, sb) => applyCat(m, sb, !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa))), s.shopQ) : { rows: [] },
       // neaktívna strana sa po dojazde zbalí, aby rámček mal výšku aktívnej strany
       pane1Fx: s.dSheet === 'agent' ? 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s' : 'max-height: 3000px; transition: opacity 0.25s',
       pane2Fx: s.dSheet === 'agent' ? 'max-height: 3000px; transition: opacity 0.25s' : 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s',
       // spodná lišta: Opis, Fotka, Kategória, Agent, Skupina – ťuknutím sa otvorí panel nad lištou
       sheet: s.dSheet,
       closeSheet: () => this.setState({ dSheet: null, pickOpen: null }),
-      isNote: s.dSheet === 'note', isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
+      isNote: s.dSheet === 'note', isCatBar: s.dSheet === 'catbar', isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
       bar: [
         ['note', 'Opis', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', !!(s.rcptNote[sel.id] || '').trim()],
         ['photo', 'Fotka', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', !!s.rcptPhoto[sel.id]],
         ['cat', 'Kategória', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', false]
       ].map((b) => {
-        const on = s.dSheet === b[0] || (b[0] === 'cat' && s.dSheet === 'catpick' && s.catTarget === 'rcpt');
+        const on = s.dSheet === b[0] || (b[0] === 'cat' && s.dSheet === 'catbar');
         return {
           label: b[1], d: b[2], dot: b[3] ? '#F5D3BC' : 'transparent', stroke: on ? '#F5D3BC' : '#A39C96', pressed: on ? 'true' : 'false',
           style: 'width: 48px; height: 44px; border-radius: 22px; border: 0; position: relative; display: flex; align-items: center; justify-content: center; background: ' + (on ? 'rgba(245,211,188,0.12)' : 'transparent'),
-          tap: () => { if (b[0] === 'cat') { this.setState({ dSheet: 'catpick', catTarget: 'rcpt', shopQ: '' }); setTimeout(() => { try { this.shopInput && this.shopInput.focus({ preventScroll: true }); } catch (e) {} }, 330); return; } this.setState({ dSheet: on ? null : b[0], shopQ: '', pickOpen: null }); }
+          tap: () => { if (b[0] === 'cat') { this.setState({ dSheet: s.dSheet === 'catbar' ? null : 'catbar', catTarget: 'rcpt', shopQ: '' }); return; } this.setState({ dSheet: on ? null : b[0], shopQ: '', pickOpen: null }); }
         };
       }),
       note: s.rcptNote[sel.id] || '',
