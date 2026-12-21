@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.5.95
+ * Version:           1.5.96
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.5.95' );
+define( 'EMONEY_VERSION', '1.5.96' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -811,6 +811,8 @@ function emoney_bank_public( $user_id ) {
 	foreach ( emoney_bank_links( $user_id ) as $acc => $l ) {
 		$out['links'][ $acc ] = array(
 			'bank'        => isset( $l['aspsp'] ) ? $l['aspsp'] : '',
+			'country'     => isset( $l['country'] ) ? $l['country'] : '',
+			'provider'    => isset( $l['provider'] ) ? $l['provider'] : 'eb',
 			'valid_until' => isset( $l['valid_until'] ) ? $l['valid_until'] : '',
 			'iban'        => isset( $l['iban'] ) ? $l['iban'] : '',
 			'synced'      => isset( $l['synced'] ) ? (int) $l['synced'] : 0,
@@ -906,6 +908,7 @@ function emoney_bank_callback( $code, $state ) {
 				'uid'      => (string) $a['uid'],
 				'name'     => (string) ( $a['name'] ?? ( $a['product'] ?? ( $a['details'] ?? '' ) ) ),
 				'product'  => (string) ( $a['product'] ?? '' ),
+				'details'  => (string) ( $a['details'] ?? '' ),
 				'iban'     => $ai,
 				'currency' => (string) ( $a['currency'] ?? '' ),
 			);
@@ -921,6 +924,8 @@ function emoney_bank_callback( $code, $state ) {
 		'accounts'    => $accts,
 		'valid_until' => (string) ( $res['access']['valid_until'] ?? '' ),
 		'synced'      => 0,
+		'v'           => 2,
+		'fresh'       => time(), // hneď po overení v banke sa dá stiahnuť aj staršia história
 	);
 	update_user_meta( $user_id, 'emoney_bank', $links );
 	update_user_meta( $user_id, 'emoney_bank_msg', 'ok:' . $pending['acc'] );
@@ -958,7 +963,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		return rest_ensure_response( array( 'txs' => $r['txs'], 'balance' => $r['balance'], 'subs' => array( $r['sub'] ), 'synced' => time(), 'from' => $r['from'] ) );
 	}
 	$full    = empty( $link['v'] ) || (int) $link['v'] < 2; // prvé stiahnutie po zmene identifikátorov – celé obdobie, appka nahradí staré
-	$from    = gmdate( 'Y-m-d', $link['synced'] && ! $full ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
+	$long    = ! empty( $link['fresh'] ) && time() - (int) $link['fresh'] < 15 * MINUTE_IN_SECONDS; // tesne po pripojení: čo najdlhšia história (banky ju dávajú len hneď po overení)
+	$from    = gmdate( 'Y-m-d', $long ? time() - 730 * DAY_IN_SECONDS : ( $link['synced'] && ! $full ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS ) );
 	$seen    = array();
 	$txs     = array();
 	$balance = null;
@@ -984,13 +990,14 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		if ( null !== $sub_bal && ( '' === $cur || 'EUR' === strtoupper( $cur ) ) ) {
 			$balance = ( null === $balance ? 0 : $balance ) + $sub_bal; // do súčtu len eurové podúčty
 		}
-		if ( empty( $meta[ $uid ]['name'] ) ) {
+		if ( empty( $meta[ $uid ]['name'] ) || ! isset( $meta[ $uid ]['details'] ) ) {
 			$d = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/details' );
 			if ( ! is_wp_error( $d ) ) {
 				$meta[ $uid ] = array(
 					'uid'      => $uid,
 					'name'     => (string) ( $d['name'] ?? ( $d['product'] ?? ( $d['details'] ?? '' ) ) ),
 					'product'  => (string) ( $d['product'] ?? '' ),
+					'details'  => (string) ( $d['details'] ?? '' ),
 					'iban'     => (string) ( $d['account_id']['iban'] ?? ( $meta[ $uid ]['iban'] ?? '' ) ),
 					'currency' => (string) ( $d['currency'] ?? $cur ),
 				);
@@ -999,6 +1006,8 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		$subs[] = array(
 			'uid'      => $uid,
 			'name'     => (string) ( $meta[ $uid ]['name'] ?? '' ),
+			'product'  => (string) ( $meta[ $uid ]['product'] ?? '' ),
+			'details'  => (string) ( $meta[ $uid ]['details'] ?? '' ),
 			'iban'     => (string) ( $meta[ $uid ]['iban'] ?? '' ),
 			'currency' => '' !== $cur ? $cur : (string) ( $meta[ $uid ]['currency'] ?? '' ),
 			'balance'  => $sub_bal,
@@ -1006,8 +1015,13 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		$cont  = '';
 		$pages = 0;
 		do {
-			$q = '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from . ( $cont ? '&continuation_key=' . rawurlencode( $cont ) : '' );
+			$q = '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from . ( $long ? '&strategy=longest' : '' ) . ( $cont ? '&continuation_key=' . rawurlencode( $cont ) : '' );
 			$t = emoney_eb_request( 'GET', $q );
+			if ( is_wp_error( $t ) && $long && 0 === $pages ) { // banka dlhšiu históriu nedá – aspoň 90 dní
+				$long = false;
+				$from = gmdate( 'Y-m-d', time() - 90 * DAY_IN_SECONDS );
+				$t    = emoney_eb_request( 'GET', '/accounts/' . rawurlencode( $uid ) . '/transactions?date_from=' . $from );
+			}
 			if ( is_wp_error( $t ) ) {
 				return $t;
 			}
@@ -1037,13 +1051,50 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 			}
 			$cont = (string) ( $t['continuation_key'] ?? '' );
 			++$pages;
-		} while ( $cont && $pages < 20 );
+		} while ( $cont && $pages < ( $long ? 60 : 20 ) );
 	}
+	$subs = emoney_sub_names( $subs );
 	$links[ $acc ]['synced']   = time();
 	$links[ $acc ]['v']        = 2;
+	unset( $links[ $acc ]['fresh'] );
 	$links[ $acc ]['accounts'] = array_values( $meta );
 	update_user_meta( $user_id, 'emoney_bank', $links );
 	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from ) );
+}
+
+/* Revolut a pod. dávajú ako názov podúčtu meno majiteľa – vtedy sa použije typ účtu, popis alebo mena */
+function emoney_sub_names( $subs ) {
+	$cnt = array();
+	foreach ( $subs as $s ) {
+		$k         = mb_strtolower( trim( (string) $s['name'] ) );
+		$cnt[ $k ] = ( $cnt[ $k ] ?? 0 ) + 1;
+	}
+	$used = array();
+	foreach ( $subs as $i => $s ) {
+		$n = trim( (string) $s['name'] );
+		if ( '' === $n || $cnt[ mb_strtolower( $n ) ] > 1 ) {
+			$alt = trim( (string) ( $s['details'] ?? '' ) );
+			if ( '' === $alt || mb_strtolower( $alt ) === mb_strtolower( $n ) ) {
+				$alt = trim( (string) ( $s['product'] ?? '' ) );
+			}
+			if ( '' === $alt || mb_strtolower( $alt ) === mb_strtolower( $n ) ) {
+				$alt = 'Účet';
+			}
+			$cur = strtoupper( trim( (string) ( $s['currency'] ?? '' ) ) );
+			if ( '' !== $cur && false === stripos( $alt, $cur ) ) {
+				$alt .= ' ' . $cur;
+			}
+			$n = $alt;
+		}
+		$base = $n;
+		$k    = 2;
+		while ( isset( $used[ mb_strtolower( $n ) ] ) ) {
+			$n = $base . ' ' . $k++;
+		}
+		$used[ mb_strtolower( $n ) ] = true;
+		$subs[ $i ]['name']          = $n;
+	}
+	return $subs;
 }
 
 /* ---------- Fio banka cez vlastné API (token iba na čítanie) ---------- */
