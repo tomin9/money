@@ -261,8 +261,8 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; left: -48px; width: 42px; text-align: right; bottom: {{t.labelPos}}; font-size: 11px; color: #8D8781; white-space: nowrap">{{t.label}}</div>
 </sc-for>
 <sc-if value="{{chart.hasAvg}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 1px dashed rgba(240, 150, 105, 0.75); z-index: 2"></div>
-<div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: #F0A27A; white-space: nowrap">{{chart.avgLabel}}</div>
+<div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 1px dashed {{chart.avgColor}}; opacity: 0.8; z-index: 2"></div>
+<div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: {{chart.avgColor}}; white-space: nowrap">{{chart.avgLabel}}</div>
 </sc-if>
 <div style="position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
@@ -2119,6 +2119,7 @@ class Component extends DCLogic {
     const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : series[bSel].label;
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
+      avgColor: fCatDef ? fCatDef.color : '#F0A27A',
       catOn: !!fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, chartSel: null }),
       catScope: this.fmt(cTot),
       range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
