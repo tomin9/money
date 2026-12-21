@@ -2700,7 +2700,7 @@ class Component extends DCLogic {
       name: g[0], label: this.fmt(g[1]) + ' z ' + this.fmt(g[2]), pct: Math.round(g[1] / g[2] * 100) + '%', sub: Math.round(g[1] / g[2] * 100) + ' % · ' + g[3]
     })));
     // Výdavky: posuvné pohľady pod grafom
-    const SV = inMode ? [['cats', 'Kategórie'], ['agents', 'Agenti']] : [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy/výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
+    const SV = inMode ? [['cats', 'Kategórie'], ['agents', 'Agenti']] : [['cats', 'Kategórie'], ['agents', 'Agenti'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
     const svI = Math.max(0, SV.findIndex((v) => v[0] === (s.spendView || 'cats')));
     const svK = SV[svI][0];
     const incFor = (i) => {
@@ -2750,11 +2750,6 @@ class Component extends DCLogic {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
         .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: '', hasArrow: true, arrowTap: openList({ kind: 'who', id: x[0], name: x[0], color: whoColor(x[0]) }), op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
-    } else if (!sl && svK === 'incexp') {
-      const idx = bSel == null ? series.map((x, i) => i) : [bSel];
-      const inc = idx.reduce((a2, i) => a2 + incFor(i), 0), ex = cTot, mx = Math.max(inc, ex), nt = inc - ex;
-      svRows = [svRow('Príjmy', inc, mx, '#6CC59A'), svRow('Výdavky', ex, mx, '#E8705A'), svRow('Rozdiel', nt, mx, nt >= 0 ? '#8FD9B4' : '#F3A08F', { amountFmt: (nt >= 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: nt >= 0 ? '#8FD9B4' : '#F3A08F' })];
-      svEmpty = '';
     } else if (!sl && svK === 'flow') {
       const nets = series.map((x, i) => incFor(i) - x.v), mx = Math.max.apply(null, nets.map(Math.abs).concat([1]));
       svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period === 'week' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
