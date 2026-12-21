@@ -2099,16 +2099,16 @@ class Component extends DCLogic {
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
-      txList.push({ acc: t.acc, day: t.day, title: matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
+      txList.push({ acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
     });
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     const inMap = {}; (s.userRcpts || []).forEach((u) => { if (u.bankAmt > 0) inMap[u.id] = true; }); // prevod, ktorý na účet prišiel (+)
     { const br = s.bankRid || {}; this.bankTxs().forEach((t) => { const rk = br[t.id] || br[String(t.id).replace(/^b/, '')]; if (rk && t.amt > 0) inMap[rk] = true; }); }
     all.forEach((r) => {
       const p = payOf(r.id), cameIn = r.isTransfer && inMap[r.id];
-      if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.shop, amt: r.isIncome || cameIn ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id, src: 'r:' + r.id });
+      if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.isTransfer ? 'Prevod' : r.shop, amt: r.isIncome || cameIn ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id, src: 'r:' + r.id });
       const tTo = r.isTransfer && s.rcptTo && s.rcptTo[r.id];
-      if (tTo && accById[tTo] && accById[tTo].manual && tTo !== p) txList.push({ acc: tTo, day: r.day, title: r.shop, amt: cameIn ? -r.total : r.total, kind: 'transfer', rid: r.id, src: 'r:' + r.id });
+      if (tTo && accById[tTo] && accById[tTo].manual && tTo !== p) txList.push({ acc: tTo, day: r.day, title: 'Prevod', amt: cameIn ? -r.total : r.total, kind: 'transfer', rid: r.id, src: 'r:' + r.id });
     });
     s.manual.forEach((m, mi) => txList.push({
       src: 'm:' + mi, acc: m.acc, day: m.day, title: m.merchant, amt: m.type === 'out' ? -m.total : m.total,
