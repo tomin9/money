@@ -2131,7 +2131,7 @@ class Component extends DCLogic {
       const on = hSubI === i;
       return {
         name: (x.name || '').trim() || 'Účet ' + (i + 1),
-        style: 'width: 86px; height: 30px; flex: none; scroll-snap-align: center; padding: 0 8px; border-radius: 15px; font-size: 12px; font-weight: ' + (on ? 600 : 400) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #A39C96; border: 0; background: transparent',
+        style: 'width: 86px; height: 30px; flex: none; scroll-snap-align: center; padding: 0 8px; border-radius: 15px; font-size: 12px; font-weight: ' + (on ? 600 : 300) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #A39C96; border: 0; background: transparent',
         tap: () => { if (!on && this.subEl) this.subEl.scrollTo({ left: i * SCARD, behavior: 'smooth' }); }
       };
     }) : [];
