@@ -855,7 +855,7 @@ Odfotiť alebo vybrať fotku
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
-</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div style="{{u.rowStyle}}"><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span><sc-if value="{{u.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #A39C96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.iban}}</span></sc-if></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></div></sc-for></div>
+</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div style="{{u.rowStyle}}"><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></div></sc-for></div>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
 <div style="{{g.rowStyle}}">
