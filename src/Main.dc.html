@@ -433,6 +433,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-for>
 <div style="width: 139px; flex: none"></div>
 </div>
+<sc-if value="{{hasSubChips}}" hint-placeholder-val="{{ false }}">
+<div class="noscroll" style="display: flex; justify-content: center; gap: 6px; overflow-x: auto; margin-top: 10px; padding: 0 16px"><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for></div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -2115,8 +2118,16 @@ class Component extends DCLogic {
       pm: (e) => { if (e.pointerType === 'mouse') swipeMove(e.clientX, e.clientY); },
       pu: (e) => { if (e.pointerType === 'mouse') swipeEnd(e.clientX); }
     };
-    const hName = hAcc ? accById[hAcc].name : 'Všetky účty';
-    const hBalFmt = this.fmt(hAcc ? balOf(accById[hAcc]) : accTotal);
+    const hSubs = hAcc && accById[hAcc] ? subsOf(accById[hAcc]) : [];
+    const hSubI = s.homeSub && s.homeSub.acc === hAcc && hSubs[s.homeSub.i] ? s.homeSub.i : -1;
+    const hSub = hSubI >= 0 ? hSubs[hSubI] : null;
+    const hName = hAcc ? accById[hAcc].name + (hSub ? ' · ' + ((hSub.name || '').trim() || 'Účet ' + (hSubI + 1)) : '') : 'Všetky účty';
+    const hBalFmt = this.fmt(hSub && hSub.balance !== null && hSub.balance !== undefined ? hSub.balance : (hAcc ? balOf(accById[hAcc]) : accTotal));
+    const subChips = hSubs.length ? [{ name: 'Všetky', on: hSubI < 0, i: -1 }].concat(hSubs.map((x, i) => ({ name: (x.name || '').trim() || 'Účet ' + (i + 1), on: hSubI === i, i: i }))).map((c) => ({
+      name: c.name,
+      style: 'height: 30px; padding: 0 12px; border-radius: 15px; flex: none; font-size: 12px; font-weight: ' + (c.on ? 600 : 500) + '; white-space: nowrap; color: ' + (c.on ? '#F3EFEB' : '#A39C96') + '; border: 1px solid ' + (c.on ? 'rgba(245,211,188,0.55)' : 'rgba(255,255,255,0.10)') + '; background: ' + (c.on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.03)'),
+      tap: () => this.setState({ homeSub: c.i < 0 ? null : { acc: hAcc, i: c.i } })
+    })) : [];
 
     // Plánované
     const repeatNames = { never: 'Jednorazovo', week: 'Týždenne', month: 'Mesačne', year: 'Ročne' };
@@ -3134,7 +3145,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, hasSubChips: subChips.length > 0, hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
