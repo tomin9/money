@@ -712,15 +712,15 @@ Upraviť widgety
 </div>
 <div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: 12px">
 <sc-if value="{{d.isAgent}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{d.canCreate}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{d.createShop}}" style="min-height: 44px; border: 0; background: transparent; color: #F5D3BC; padding: 0; text-align: left; font-size: 14px">+ {{d.createLabel}}</button>
+</sc-if>
 <sc-for list="{{d.shopHits}}" as="a" hint-placeholder-count="4">
 <button onClick="{{a.pick}}" style="min-height: 44px; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left">
 <span style="flex: 1; min-width: 0; font-size: 14px">{{a.name}}</span>
 <span style="color: #F5D3BC; font-size: 16px">{{a.check}}</span>
 </button>
 </sc-for>
-<sc-if value="{{d.canCreate}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{d.createShop}}" style="min-height: 44px; border: 0; background: transparent; color: #A39C96; padding: 0; text-align: left; font-size: 14px">+ {{d.createLabel}}</button>
-</sc-if>
 </sc-if>
 <sc-if value="{{d.isCatPick}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 0 0">
