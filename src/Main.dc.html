@@ -233,7 +233,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 <sc-for list="{{search.rows}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.open}}" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); text-align: left; padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 15px; font-weight: 500">{{t.title}}</span>
 <span style="font-size: 12px; color: #A39C96">{{t.sub}}</span>
@@ -399,7 +399,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div data-rowswipe="1" style="position: relative; overflow: hidden; border-radius: {{t.rad}}; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
 <button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
 <button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; transform: translateX({{t.rowX}}); transition: transform 0.22s ease-out; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
-<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
 </button>
@@ -615,7 +615,7 @@ Upraviť widgety
 <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{all}}" as="r" hint-placeholder-count="6">
 <button onClick="{{r.open}}" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); text-align: left; padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.initial}}<sc-if value="{{r.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{r.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.initial}}<sc-if value="{{r.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{r.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{r.logoS}}"></sc-if></span>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 15px; font-weight: 500">{{r.shop}}</span>
 <span style="font-size: 13px; color: #A39C96">{{r.date}} · {{r.count}}</span>
@@ -874,7 +874,7 @@ Odfotiť alebo vybrať fotku
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column"><button onClick="{{g.pick}}" style="{{g.style}}">
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{g.logoS}}"></sc-if></span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
@@ -1071,7 +1071,7 @@ Odfotiť alebo vybrať fotku
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 6px 16px; display: flex; flex-direction: column">
 <sc-for list="{{ag.rows}}" as="a" hint-placeholder-count="6">
 <button onClick="{{a.open}}" style="min-height: 64px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left">
-<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{a.tint}}; color: {{a.color}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{a.initial}}<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{a.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{a.tint}}; color: {{a.color}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{a.initial}}<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{a.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{a.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{a.name}}</span><span style="font-size: 12px; color: #A39C96; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{a.sub}}</span></span>
 <span style="font-size: 14px; color: #D8D2CC; white-space: nowrap">{{a.totalFmt}}</span>
 </button>
@@ -1085,7 +1085,7 @@ Odfotiť alebo vybrať fotku
 <sc-if value="{{isAgentEdit}}" hint-placeholder-val="{{ false }}">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 12px">
-<span onClick="{{ae.logoTap}}" style="cursor: pointer; position: relative; overflow: hidden; width: 52px; height: 52px; flex: none; border-radius: 26px; background: {{ae.tint}}; color: {{ae.color}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">{{ae.initial}}<sc-if value="{{ae.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{ae.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
+<span onClick="{{ae.logoTap}}" style="cursor: pointer; position: relative; overflow: hidden; width: 52px; height: 52px; flex: none; border-radius: 26px; background: {{ae.tint}}; color: {{ae.color}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">{{ae.initial}}<sc-if value="{{ae.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{ae.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{ae.logoS}}"></sc-if></span>
 <input aria-label="Názov agenta" value="{{ae.name}}" onInput="{{ae.onName}}" placeholder="Názov (napr. Lidl, pán Novák)" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 17px; outline: none; font-size: 20px; border-bottom: 1px solid rgba(255,255,255,0.12)">
 </div>
 <div style="display: flex; align-items: center; gap: 10px; border-radius: 18px; background: rgba(255,255,255,0.04); padding: 0 14px; margin-top: 4px">
@@ -1172,7 +1172,7 @@ Odfotiť alebo vybrať fotku
 <div onClick="{{le.cancel}}" style="position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: subIn 0.2s ease"></div>
 <div style="position: fixed; z-index: 73; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); box-sizing: border-box; border-radius: 30px; border: 1px solid rgba(255,255,255,0.12); background: rgba(40,35,32,0.96); padding: 22px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.5)">
 <div style="font-size: 16px; font-weight: 600; color: #F3EFEB">Upraviť logo</div>
-<div onTouchStart="{{le.tStart}}" onTouchMove="{{le.tMove}}" onTouchEnd="{{le.tEnd}}" style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; background: #FFFFFF; position: relative; touch-action: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.15)"><img data-lzprev="1" src="{{le.logo}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: {{le.tf}}"></div>
+<div onTouchStart="{{le.tStart}}" onTouchMove="{{le.tMove}}" onTouchEnd="{{le.tEnd}}" style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; background: #FFFFFF; position: relative; touch-action: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.15)"><img data-lzprev="1" src="{{le.logo}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: {{le.pad}}; object-fit: cover; transform: {{le.tf}}"></div>
 <div style="width: 100%; display: flex; align-items: center; gap: 10px">
 <button onClick="{{le.minus}}" aria-label="Oddialiť" style="width: 36px; height: 36px; flex: none; border-radius: 18px; border: 0; background: rgba(255,255,255,0.08); color: #F3EFEB; font-size: 20px">−</button>
 <input type="range" min="0.4" max="3" step="0.01" value="{{le.z}}" onInput="{{le.onZ}}" aria-label="Veľkosť loga" style="flex: 1; accent-color: #E0683E">
@@ -1279,7 +1279,6 @@ class Component extends DCLogic {
     });
   }
   componentDidMount() {
-    setTimeout(() => this.applyLogoZoom(), 50);
     if (LIVE) { const d0 = window.BLOCKY && window.BLOCKY.data; const bl0 = (window.BLOCKY.bank || {}).links || {}; if (!d0 || (!d0.accHid && !(d0.userRcpts || []).length && !d0.accBase && !d0.accNames && !Object.keys(bl0).length)) this.setState({ accHid: { vub: true, rev: true } }); } // nový používateľ začína len s Hotovosťou
     setTimeout(() => this.acctRemember(), 1500);
     if (LIVE && BLOCKY_CFG.data && typeof BLOCKY_CFG.data === 'object') {
@@ -1473,7 +1472,6 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(); }
   componentDidUpdate(prevProps, prevState) {
-    this.applyLogoZoom();
     const st = this.state;
     this.paintHomeSoon();
     if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
@@ -1858,6 +1856,7 @@ class Component extends DCLogic {
     const guessWeb = (n) => { const k = String(n || '').trim().toLowerCase(); return knownWeb[k] || (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(k) ? k : ''); };
     const webOf = (n) => { const a = agentOf(n); return a && typeof a.web === 'string' ? a.web.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') : guessWeb(n); };
     const logoOf = (n) => { const w = webOf(n); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; };
+    const logoSOf = (n) => { const w = webOf(n), z = w ? (s.logoZoom || {})[w] : 0; if (!z || z === 1) return ''; return z < 1 ? 'padding: ' + ((1 - z) * 50).toFixed(1) + '%' : 'transform: scale(' + z + ')'; }; // veľkosť loga v kruhu
     const setAgents = (list) => this.setState({ agents: list });
     const updAgent = (id, patch) => setAgents(agentsList.map((a) => (a.id === id ? Object.assign({}, a, patch) : a)));
     const ensureAgent = (name, extra) => {
@@ -1907,7 +1906,7 @@ class Component extends DCLogic {
       const c = catById[rCat];
       return {
         id: r.id, shop: rShop(r), rawShop: r.shop, day: r.day, date: r.day + '. 12.', time: r.time, dateTime: r.day + '. 12.' + (r.time ? ', ' + r.time : ''), code: r.code, catId: rCat,
-        catName: c.name, tint: c.tint, color: c.color, initial: rShop(r).charAt(0).toUpperCase(), logo: logoOf(rShop(r)), hasLogo: !!logoOf(rShop(r)),
+        catName: c.name, tint: c.tint, color: c.color, initial: rShop(r).charAt(0).toUpperCase(), logo: logoOf(rShop(r)), logoS: logoSOf(rShop(r)), hasLogo: !!logoOf(rShop(r)),
         vat: typeof r.vat === 'number' ? r.vat : undefined,
         isUser: r.ekasa === false && !!(s.userRcpts || []).find((u) => u.id === r.id), noShop: !r.shop && !s.rcptAgent[r.id],
         isEkasa: r.ekasa !== false, badge: r.ekasa === false ? 'Ručne' : 'eKasa ✓', badgeStyle: r.ekasa === false ? 'color: #D8D2CC; background: rgba(255,255,255,0.08)' : 'color: #8FD9B4; background: rgba(108,197,154,0.14)', codeLabel: r.code ? 'Doklad ' + r.code : 'Zadané ručne',
@@ -2153,7 +2152,7 @@ class Component extends DCLogic {
       const b = badges[t.kind];
       return {
         title: t.title, date: t.day + '. 12.', accName: t.sub ? a.name + ' · ' + t.sub : a.name, tint: a.tint, color: a.color,
-        initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
+        initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
         open: () => this.openTx(t, s.tab)
@@ -2163,7 +2162,7 @@ class Component extends DCLogic {
     const today = txList.filter((t) => t.day === TODAY && fa(t.acc)).map((t) => {
       const a = accById[t.acc];
       return {
-        title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
+        title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         open: () => { if (t.rid || (t.src || '').indexOf('t:') === 0) this.openTx(t, s.tab); else this.setState({ tab: 'accs', acc: t.acc }); }
       };
@@ -2508,7 +2507,7 @@ class Component extends DCLogic {
     const dayTx = txList.filter((t) => inRange(t.day) && fa(t.acc)).sort((a, b) => b.day - a.day).map((t) => {
       const a = accById[t.acc]; const b = badges[t.kind];
       return {
-        day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
+        day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
         ...swRow(t.src || ('x:' + t.day + t.title), () => this.openTx(t, 'home'))
@@ -2517,7 +2516,7 @@ class Component extends DCLogic {
     const dayPlan = s.planned.filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {
       const a = accById[p.acc] || accById.cash;
       return {
-        day: p.day, title: p.title, accName: a.name + ' · ' + repeatNames[p.repeat], tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', initial: p.title.charAt(0).toUpperCase(), logo: logoOf(p.title), hasLogo: !!logoOf(p.title),
+        day: p.day, title: p.title, accName: a.name + ' · ' + repeatNames[p.repeat], tint: 'rgba(240,195,90,0.14)', color: '#F0C35A', initial: p.title.charAt(0).toUpperCase(), logo: logoOf(p.title), logoS: logoSOf(p.title), hasLogo: !!logoOf(p.title),
         amt: 0, amtFmt: (p.amt > 0 ? '+' : '−') + this.fmt(Math.abs(p.amt)), amtColor: p.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: 'Plánované', badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: #F0C35A; background: rgba(240,195,90,0.14)',
         ...swRow('p:' + p.id, () => {})
@@ -2728,7 +2727,7 @@ class Component extends DCLogic {
       chips: ['Lidl', 'Káva', 'Potraviny', 'Nájom', 'Shell'].map((n) => ({ name: n, pick: () => this.setState({ q: n }) })),
       summary: sRows.length ? 'Nájdené: ' + sRows.length + (sSpent ? ' · minuté ' + this.fmt(sSpent) : '') : 'Nič sa nenašlo',
       rows: sRows.map((r) => Object.assign({}, r, {
-        initial: r.title.charAt(0).toUpperCase(), logo: logoOf(r.title), hasLogo: !!logoOf(r.title),
+        initial: r.title.charAt(0).toUpperCase(), logo: logoOf(r.title), logoS: logoSOf(r.title), hasLogo: !!logoOf(r.title),
         amtFmt: (r.amt > 0 ? '+' : '−') + this.fmt(Math.abs(r.amt)), amtColor: r.amt > 0 ? '#8FD9B4' : '#F3EFEB'
       }))
     };
@@ -3111,7 +3110,7 @@ class Component extends DCLogic {
       rows: agentsList.filter((a) => !aq || a.name.toLowerCase().indexOf(aq) >= 0).slice().sort((a, b) => a.name.localeCompare(b.name, 'sk')).map((a) => {
         const tx = agentTx[a.id] || [], spent = tx.reduce((x, t) => x + (t.amt < 0 ? -t.amt : 0), 0), c = a.cat ? catById[a.cat] : null;
         return {
-          name: a.name, initial: a.name.charAt(0).toUpperCase(), logo: logoOf(a.name), hasLogo: !!logoOf(a.name), color: c ? c.color : '#D8D2CC', tint: c ? c.tint : 'rgba(255,255,255,0.08)',
+          name: a.name, initial: a.name.charAt(0).toUpperCase(), logo: logoOf(a.name), logoS: logoSOf(a.name), hasLogo: !!logoOf(a.name), color: c ? c.color : '#D8D2CC', tint: c ? c.tint : 'rgba(255,255,255,0.08)',
           sub: (tx.length ? tx.length + (tx.length === 1 ? ' platba' : tx.length < 5 ? ' platby' : ' platieb') : 'zatiaľ bez platieb') + (c ? ' · ' + catLabel(a.cat, a.sub) : ''),
           totalFmt: spent ? '−' + this.fmt(spent) : '',
           open: () => this.setState({ tab: 'agentEdit', editAgent: a.id, agentBack: 'agents', pickOpen: null })
@@ -3127,7 +3126,7 @@ class Component extends DCLogic {
     const ea = agentsList.find((a) => a.id === s.editAgent) || agentsList[0] || { id: '', name: '', aliases: [], cat: null, sub: null, acc: null, note: '' };
     const eaTx = (agentTx[ea.id] || []).slice().sort((a, b) => b.day - a.day);
     const ae = {
-      name: ea.name, initial: (ea.name || '?').charAt(0).toUpperCase(), logo: logoOf(ea.name), hasLogo: !!logoOf(ea.name),
+      name: ea.name, initial: (ea.name || '?').charAt(0).toUpperCase(), logo: logoOf(ea.name), logoS: logoSOf(ea.name), hasLogo: !!logoOf(ea.name),
       logoTap: () => { const d = webOf(ea.name); if (!d) return; this.setState({ logoEdit: { dom: d, logo: logoOf(ea.name), z: (s.logoZoom || {})[d] || 1 } }); },
       web: typeof ea.web === 'string' ? ea.web : guessWeb(ea.name),
       onWeb: (e) => updAgent(ea.id, { web: e.target.value }),
@@ -3284,7 +3283,7 @@ class Component extends DCLogic {
         const L = s.logoEdit || {};
         const setZ = (z) => this.setState({ logoEdit: Object.assign({}, this.state.logoEdit, { z: Math.max(0.4, Math.min(3, Math.round(z * 100) / 100)) }) });
         return {
-          on: !!s.logoEdit, logo: L.logo || '', z: String(L.z || 1), tf: 'scale(' + (L.z || 1) + ')', pct: Math.round((L.z || 1) * 100) + ' %',
+          on: !!s.logoEdit, logo: L.logo || '', z: String(L.z || 1), tf: (L.z || 1) < 1 ? 'none' : 'scale(' + (L.z || 1) + ')', pad: (L.z || 1) < 1 ? ((1 - L.z) * 50).toFixed(1) + '%' : '0', pct: Math.round((L.z || 1) * 100) + ' %',
           onZ: (e) => setZ(+e.target.value),
           tStart: (e) => { if (e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; this.pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: (this.state.logoEdit || {}).z || 1 }; } },
           tMove: (e) => { const p = this.pinch; if (p && e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; setZ(p.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / p.d); } },
