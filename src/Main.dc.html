@@ -1231,7 +1231,7 @@ class Component extends DCLogic {
   acctSave(l) { try { window.localStorage.setItem('emoney_accounts', JSON.stringify(l)); } catch (e) {} this.setState({ acctTick: Date.now() }); }
   acctPost(path, body) {
     const B = window.BLOCKY || {};
-    return fetch(B.rest + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, path.indexOf('remember') >= 0 ? { 'X-WP-Nonce': B.nonce } : {}), body: JSON.stringify(body || {}) })
+    return fetch(B.rest + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, path.indexOf('remember') >= 0 || (body && body.logout) ? { 'X-WP-Nonce': B.nonce } : {}), body: JSON.stringify(body || {}) })
       .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j && j.message || 'Chyba ' + r.status); return j; }));
   }
   acctRemember() {
@@ -3029,7 +3029,14 @@ class Component extends DCLogic {
       this.acctRemember();
       window.location.href = window.BLOCKY.addAccount || window.BLOCKY.logout;
     };
-    const profOut = [{ label: 'Pridať účet', sub: 'Prihlásiť ďalší účet na tomto zariadení', d: 'M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', go: acctAdd }].concat(LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } }] : []);
+    const profOut = [{ label: 'Pridať účet', sub: 'Prihlásiť ďalší účet na tomto zariadení', d: 'M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', go: acctAdd }].concat(LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => {
+      const B = window.BLOCKY, meId = (B.user || {}).id, all = this.acctList(), me = all.find((a) => a.id === meId), others = all.filter((a) => a.id !== meId && a.token);
+      if (!others.length) { if (me) this.acctPost('switch/forget', { id: me.id, token: me.token }).catch(() => {}); this.acctSave([]); window.location.href = B.logout; return; }
+      const next = others[0];
+      const done = () => this.acctPost('switch/to', { id: next.id, token: next.token, logout: 1 }).then(() => { this.acctSave(others); window.location.reload(); })
+        .catch(() => { this.acctSave(all.filter((a) => a.id !== next.id)); window.location.href = B.logout; });
+      (me ? this.acctPost('switch/forget', { id: me.id, token: me.token }).catch(() => {}) : Promise.resolve()).then(done);
+    } }] : []);
     const ec = cats.find((c) => c.id === s.editCat) || cats[0];
     const ce = {
       name: ec.name, icon: icons[ec.icon] || icons.dots, color: ec.color, tint: ec.tint,

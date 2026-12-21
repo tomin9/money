@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.88
+ * Version:           1.4.89
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.88' );
+define( 'EMONEY_VERSION', '1.4.89' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -492,6 +492,9 @@ function emoney_rest_switch_to( WP_REST_Request $req ) {
 	$tokens = emoney_switch_tokens( $id );
 	$tokens[ hash( 'sha256', (string) $req->get_param( 'token' ) ) ] = time();
 	update_user_meta( $id, 'emoney_devices', $tokens );
+	if ( $req->get_param( 'logout' ) && is_user_logged_in() && get_current_user_id() !== $id ) {
+		wp_destroy_current_session(); // odhlásenie aktuálneho účtu a prepnutie na ďalší uložený
+	}
 	wp_clear_auth_cookie();
 	wp_set_current_user( $id );
 	wp_set_auth_cookie( $id, true, is_ssl() );
