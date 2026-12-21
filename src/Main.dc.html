@@ -20,7 +20,7 @@ section>button:last-of-type{border-bottom-color:transparent!important}
 @keyframes subIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 button{font:inherit;cursor:pointer}
 main *{flex-shrink:0}
-@keyframes calL0{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calL1{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR0{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR1{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes svL0{from{transform:translateX(100%)}to{transform:none}}@keyframes svL1{from{transform:translateX(100%)}to{transform:none}}@keyframes svR0{from{transform:translateX(-100%)}to{transform:none}}@keyframes svR1{from{transform:translateX(-100%)}to{transform:none}}@keyframes calL0{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calL1{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR0{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR1{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 [data-calcell] > span{opacity:var(--calo,1)}
 [data-spy] > span:first-child{background:rgba(245,211,188,0.22)!important;box-shadow:inset 0 0 0 1.5px rgba(245,211,188,0.9)!important}
 .noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
@@ -284,7 +284,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </section>
 <div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 20px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 20px); flex: none"></div></div>
 <div class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 0 16px 110px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px); mask-image: linear-gradient(180deg, transparent 0, #000 10px)">
-<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px 18px; display: flex; flex-direction: column; gap: 16px">
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px 18px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 16px; {{sv.anim}}">
+<sc-if value="{{sv.drill}}" hint-placeholder-val="{{ false }}"><button onClick="{{sv.drillBack}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0 4px; font: inherit; font-size: 15px; font-weight: 600; color: #F3EFEB; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span style="width: 8px; height: 8px; border-radius: 4px; background: {{sv.drillColor}}"></span><span style="flex: 1">{{sv.drillName}}</span><span style="font-weight: 500">{{sv.drillAmt}}</span></button></sc-if>
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
 </sc-if>
@@ -306,6 +308,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{sv.hasAction}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{sv.action}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.06); color: #F5D3BC; font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 18px">{{sv.actionLabel}}</button>
 </sc-if>
+</div>
 </section>
 </div>
 </div>
@@ -2496,12 +2499,14 @@ class Component extends DCLogic {
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
-    if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0, isOpen = hasSubs && s.spendCatOpen === c.id; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowRot: isOpen ? '90deg' : '0deg', arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: isOpen ? null : c.id }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
-      if (isOpen) {
-        const xs = entries.filter((x) => x.cat === c.id), rest = xs.filter((x) => !x.sub || !cd.subs.find((sb) => sb.id === x.sub)).reduce((a2, x) => a2 + x.amt, 0);
-        cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0)]).concat([['Bez podkategórie', rest]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
-          .forEach((x) => svRows.push(svRow(x[0], x[1], c.amount, c.color, { pad: '20px', fs: '13px', barH: '5px', nameColor: '#CFC8C2', op: fCat && fCat !== c.id ? '0.4' : '1' })));
-      }
+    const drillCat = svK === 'cats' && s.spendCatOpen ? chartCats.find((c) => c.id === s.spendCatOpen) || null : null;
+    if (drillCat) {
+      const cd = cats.find((x) => x.id === drillCat.id) || { subs: [] };
+      const xs = entries.filter((x) => x.cat === drillCat.id), rest = xs.filter((x) => !x.sub || !cd.subs.find((sb) => sb.id === x.sub)).reduce((a2, x) => a2 + x.amt, 0);
+      cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0)]).concat([['Bez podkategórie', rest]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
+        .forEach((x) => svRows.push(svRow(x[0], x[1], drillCat.amount, drillCat.color)));
+    }
+    if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0, isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
@@ -2527,7 +2532,9 @@ class Component extends DCLogic {
       svScope = ''; svEmpty = 'Zatiaľ nemáš žiadne ciele';
     }
     const spendViews = {
-      title: SV[svI][1], scope: svScope, rows: svRows, empty: svRows.length === 0 && !!svEmpty, emptyTxt: svEmpty,
+      title: SV[svI][1], scope: svScope,
+      drill: !!drillCat, drillName: drillCat ? drillCat.name : '', drillColor: drillCat ? drillCat.color : 'transparent', drillAmt: drillCat ? drillCat.amountFmt : '', drillBack: () => this.setState({ spendCatOpen: null, svDir: 'R', svN: (s.svN || 0) + 1 }),
+      anim: s.svDir ? 'animation: sv' + s.svDir + ((s.svN || 0) % 2) + ' 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);' : '', rows: svRows, empty: svRows.length === 0 && !!svEmpty, emptyTxt: svEmpty,
       hasAction: !!svAction, actionLabel: svAction ? svAction.label : '', action: svAction ? svAction.go : null,
       chips: SV.map((v, i) => {
         const on = i === svI;
