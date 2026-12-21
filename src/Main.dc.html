@@ -265,22 +265,22 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 1px dashed {{chart.avgColor}}; opacity: 0.8; z-index: 2"></div>
 <div style="position: absolute; right: calc(100% + 6px); bottom: {{chart.avgPos}}; transform: translateY(50%); z-index: 4; padding: 1px 0; background: transparent; font-size: 10px; font-weight: 600; color: {{chart.avgColor}}; white-space: nowrap">{{chart.avgLabel}}</div>
 </sc-if>
-<div ref="{{chart.refBars}}" style="position: absolute; inset: 0; z-index: 3; padding: 0 6px; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
+<div style="position: absolute; inset: 0; z-index: 3; clip-path: inset(-60px -18px -20px -4px)"><div ref="{{chart.refBars}}" style="position: absolute; inset: 0;  padding: 0 6px; display: flex; align-items: flex-end; justify-content: space-around; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <button onClick="{{b.pick}}" aria-label="{{b.aria}}" style="width: 36px; height: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: flex-end; justify-content: center">
 <span style="{{b.style}}"></span>
 </button>
 </sc-for>
+</div></div>
 </div>
-</div>
-<div ref="{{chart.refLabels}}" style="display: flex; justify-content: space-around; margin-left: 46px; padding: 0 6px; {{chart.anim}}">
+<div style="margin-left: 46px; clip-path: inset(-60px -18px -20px -4px)"><div ref="{{chart.refLabels}}" style="display: flex; justify-content: space-around;  padding: 0 6px; {{chart.anim}}">
 <sc-for list="{{chart.bars}}" as="b" hint-placeholder-count="7">
 <div style="width: 36px; text-align: center; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13px; color: {{b.labelColor}}; font-weight: {{b.labelWeight}}">{{b.label}}</span>
 <span style="font-size: 11px; color: #8D8781">{{b.sub}}</span>
 </div>
 </sc-for>
-</div>
+</div></div>
 </section>
 <div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 20px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 20px); flex: none"></div></div>
 <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 96px">
