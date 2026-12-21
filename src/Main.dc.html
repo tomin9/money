@@ -286,8 +286,8 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 96px">
 <section style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden">
 <div class="noscroll" onScroll="{{sv.listScroll}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 19px 20px">
-<div style="display: flex; flex-direction: column; gap: 16px; {{sv.anim}}">
-<sc-if value="{{sv.drill}}" hint-placeholder-val="{{ false }}"><button onClick="{{sv.drillBack}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0 4px; font: inherit; font-size: 15px; font-weight: 600; color: #F3EFEB; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span style="width: 8px; height: 8px; border-radius: 4px; background: {{sv.drillColor}}"></span><span style="flex: 1">{{sv.drillName}}</span><span style="font-weight: 500">{{sv.drillAmt}}</span></button></sc-if>
+<div ref="{{sv.boxRef}}" style="display: flex; flex-direction: column; gap: 16px; {{sv.anim}}">
+<sc-if value="{{sv.drill}}" hint-placeholder-val="{{ false }}"><button onClick="{{sv.drillBack}}" aria-label="Späť" style="position: sticky; top: -6px; z-index: 2; margin: -6px 0; display: flex; align-items: center; gap: 8px; border: 0; background: #111111; padding: 6px 4px; font: inherit; font-size: 15px; font-weight: 600; color: #F3EFEB; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span style="width: 8px; height: 8px; border-radius: 4px; background: {{sv.drillColor}}"></span><span style="flex: 1">{{sv.drillName}}</span><span style="font-weight: 500">{{sv.drillAmt}}</span></button></sc-if>
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
 </sc-if>
@@ -296,14 +296,15 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="display: flex; align-items: center; gap: 8px; font-size: {{c.fs}}">
 <span style="width: 8px; height: 8px; border-radius: 4px; flex: none; background: {{c.color}}"></span>
 <span style="flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{c.nameColor}}">{{c.name}}</span>
-<sc-if value="{{c.hasArrow}}" hint-placeholder-val="{{ false }}"><button onClick="{{c.arrowTap}}" aria-label="Podkategórie" style="flex: none; border: 0; background: transparent; padding: 4px; margin: -4px 0 -4px -4px; display: flex; align-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: rotate({{c.arrowRot}}); transition: transform 0.2s"><path d="M9 6l6 6-6 6"/></svg></button></sc-if>
 <span style="flex: 1"></span>
 <span style="color: #8D8781; font-size: 13px">{{c.share}}</span>
 <span style="min-width: 76px; text-align: right; font-weight: 500; color: {{c.amtColor}}">{{c.amountFmt}}</span>
+<sc-if value="{{c.hasArrow}}" hint-placeholder-val="{{ false }}"><button onClick="{{c.arrowTap}}" aria-label="Zobraziť položky" style="flex: none; border: 0; background: transparent; padding: 8px 4px 8px 6px; margin: -8px -4px -8px -2px; display: flex; align-items: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if>
 </div>
-<div style="height: {{c.barH}}; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden">
+<sc-if value="{{c.hasMeta}}" hint-placeholder-val="{{ false }}"><div style="margin-top: -4px; padding-left: 16px; font-size: 12px; color: #8D8781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.meta}}</div></sc-if>
+<sc-if value="{{c.isBar}}" hint-placeholder-val="{{ true }}"><div style="height: {{c.barH}}; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden">
 <div style="height: 100%; width: {{c.pct}}; border-radius: 4px; background: {{c.color}}; opacity: 0.85"></div>
-</div>
+</div></sc-if>
 </div>
 </sc-for>
 <sc-if value="{{sv.hasAction}}" hint-placeholder-val="{{ false }}">
@@ -2144,7 +2145,7 @@ class Component extends DCLogic {
       return (rIdx0[acc + '|' + Math.round(-amt * 100)] || []).find((x) => Math.abs(x.day - day) <= 3 && !used[x.id]) || null;
     };
     const spendAll = [];
-    all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
+    all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, n: it.name, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
     // pohyby z banky bez bločku: tiež výdavky (bez kategórie), okrem prevodov medzi vlastnými účtami
     const ownMove = (n) => /(exchang|^to [a-z]{3}\b|top-?up|^prevod|^transfer|^výber|bankomat|\batm\b|^vklad)/i.test(String(n || '').trim());
@@ -2157,7 +2158,7 @@ class Component extends DCLogic {
         if (br1[t.id] || br1[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ráta sa cez záznam
         const r1 = rMatch(t.acc, t.amt, t.day, used1);
         if (r1) { used1[r1.id] = true; return; } // zodpovedá bločku
-        out.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+        out.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, t: t, who: genericTitle(t.title) ? t.title : agentName(t.title) });
       });
       return out;
     }).forEach((x) => spendAll.push(x));
@@ -2222,7 +2223,7 @@ class Component extends DCLogic {
         btAll.forEach((t) => {
           if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
           if (br0[t.id] || br0[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ten sa ráta vyššie
-          out.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+          out.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, t: t, who: genericTitle(t.title) ? t.title : agentName(t.title) });
         });
         return out;
       }).forEach((x) => incAll.push(x));
@@ -2362,7 +2363,7 @@ class Component extends DCLogic {
       catOn: !!fCatDef, catOff: !fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, spendWho: null, chartSel: null }),
       
       sumFmt: this.fmt(bSel == null ? series.reduce((a2, x) => a2 + x.v, 0) : series[bSel].v),
-      modeTitle: inMode ? 'Príjmy' : 'Výdavky', modeToggle: () => this.setState({ spendMode: inMode ? 'out' : 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: inMode ? 'R' : 'L', chartN: (s.chartN || 0) + 1, svDir: inMode ? 'R' : 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
+      modeTitle: inMode ? 'Príjmy' : 'Výdavky', modeToggle: () => this.setState({ spendMode: inMode ? 'out' : 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendList: null, spendView: 'cats', chartSel: null, chartDir: inMode ? 'R' : 'L', chartN: (s.chartN || 0) + 1, svDir: inMode ? 'R' : 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
       
       
       
@@ -2708,45 +2709,69 @@ class Component extends DCLogic {
       const y = series[i].y; if (LIVE) return incTx.filter((t) => yearOf(t.day) === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
-    const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
+    const svRow = (name, amt, max, color, extra) => Object.assign({ isItem: false, isBar: true, hasMeta: false, meta: '', op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svEmpty = inMode ? 'Žiadne príjmy' : 'Žiadne výdavky', svAction = null;
-    const drillCat = svK === 'cats' && s.spendCatOpen ? chartCats.find((c) => c.id === s.spendCatOpen) || null : null;
-    if (drillCat) {
+    // zoznam odíde do strany a nový príde z druhej (dir 'L' = dopredu, 'R' = späť)
+    const svGo = (dir, patch) => {
+      const el = this.svBox, go = () => this.setState(Object.assign({ svDir: dir, svN: (this.state.svN || 0) + 1 }, patch), () => { if (el) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } const sc = el && el.parentNode; if (sc) sc.scrollTop = dir === 'L' ? 0 : (this.svPos || 0); });
+      if (this.svBusy) return;
+      if (dir === 'L' && el && el.parentNode && !this.state.spendList) this.svPos = el.parentNode.scrollTop;
+      if (!el) return go();
+      this.svBusy = true;
+      el.style.transition = 'transform 0.18s ease-in, opacity 0.18s ease-in'; el.style.transform = 'translateX(' + (dir === 'L' ? '-100%' : '100%') + ')'; el.style.opacity = '0';
+      setTimeout(() => { this.svBusy = false; go(); }, 180);
+    };
+    const inList = (x, l) => (l.kind === 'who' ? (x.who || 'Nezaradené') === l.id : l.kind === 'inc' ? (catByIdRaw[x.cat] ? x.cat : 'inc') === l.id : x.cat === l.id && (l.sub === undefined || (l.sub ? x.sub === l.sub : !x.sub || !l.subs.includes(x.sub))));
+    const sl = s.spendList && ((s.spendList.kind === 'who' && svK === 'agents') || (s.spendList.kind !== 'who' && svK === 'cats')) ? s.spendList : null;
+    const drillCat = !sl && svK === 'cats' && s.spendCatOpen ? chartCats.find((c) => c.id === s.spendCatOpen) || null : null;
+    const openList = (l) => (e) => { if (e) e.stopPropagation(); svGo('L', { spendList: l }); };
+    if (sl) {
+      const xs = entries.filter((x) => inList(x, sl)).sort((a2, b2) => b2.day - a2.day || b2.amt - a2.amt), lim = s.spendLim || 100;
+      svRows = xs.slice(0, lim).map((x) => {
+        const dt = new Date(Date.UTC(2026, 11, x.day)), when = x.day ? dt.getUTCDate() + '. ' + (dt.getUTCMonth() + 1) + '.' + (dt.getUTCFullYear() !== curY ? ' ' + dt.getUTCFullYear() : '') : '';
+        const name = x.n || x.who || 'Nezaradené', target = x.rid ? { rid: x.rid } : x.t ? { src: 't:' + x.t.id, raw: x.t.title, rawNote: x.t.note || '', title: x.who, amt: x.t.amt, day: x.t.day, acc: x.t.acc } : null;
+        return svRow(name, x.amt, 0, sl.color, { isItem: true, isBar: false, meta: [when, x.n && x.who !== x.n ? x.who : ''].filter(Boolean).join(' · '), hasMeta: true, hasArrow: !!target, arrowTap: null, tap: target ? () => { const sc = this.svBox && this.svBox.parentNode; this.svSaveTop = sc ? sc.scrollTop : null; this.openTx(target, 'spend'); } : null });
+      });
+      svEmpty = 'Žiadne položky';
+      if (xs.length > lim) svAction = { label: 'Zobraziť ďalšie (' + (xs.length - lim) + ')', go: () => this.setState({ spendLim: lim + 100 }) };
+    } else if (drillCat) {
       const cd = cats.find((x) => x.id === drillCat.id) || { subs: [] };
       const xs = entries.filter((x) => x.cat === drillCat.id), rest = xs.filter((x) => !x.sub || !cd.subs.find((sb) => sb.id === x.sub)).reduce((a2, x) => a2 + x.amt, 0);
-      cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0)]).concat([['Bez podkategórie', rest]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
-        .forEach((x) => svRows.push(svRow(x[0], x[1], drillCat.amount, drillCat.color)));
+      const ids = cd.subs.map((sb) => sb.id);
+      cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0), sb.id]).concat([['Bez podkategórie', rest, null]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
+        .forEach((x) => { const go = openList({ kind: 'cat', id: drillCat.id, sub: x[2], subs: ids, name: x[0], color: drillCat.color }); svRows.push(svRow(x[0], x[1], drillCat.amount, drillCat.color, { hasArrow: true, arrowTap: go, tap: go })); });
     }
-    if (svK === 'cats' && inMode) {
+    if (!sl && svK === 'cats' && inMode) {
       const by = {}; entries.forEach((x) => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
-      Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = catByIdRaw[k], kk = cd ? k : 'inc'; svRows.push(svRow(cd ? cd.name : 'Bez kategórie', by[k], cTot, cd ? cd.color : '#8D8781', { pct: (cTot ? Math.round(by[k] / cTot * 100) : 0) + '%', op: fCat && fCat !== kk ? '0.4' : '1', tap: () => this.setState(fCat === kk ? { spendCat: null, chartSel: null } : { spendCat: kk, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) })); });
-    } else if (svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)); if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+      Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = catByIdRaw[k], kk = cd ? k : 'inc'; svRows.push(svRow(cd ? cd.name : 'Bez kategórie', by[k], cTot, cd ? cd.color : '#8D8781', { hasArrow: true, arrowTap: openList({ kind: 'inc', id: kk, name: cd ? cd.name : 'Bez kategórie', color: cd ? cd.color : '#8D8781' }), pct: (cTot ? Math.round(by[k] / cTot * 100) : 0) + '%', op: fCat && fCat !== kk ? '0.4' : '1', tap: () => this.setState(fCat === kk ? { spendCat: null, chartSel: null } : { spendCat: kk, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) })); });
+    } else if (!sl && svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)); if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: true, arrowTap: hasSubs ? (e) => { if (e) e.stopPropagation(); svGo('L', { spendCatOpen: c.id }); } : openList({ kind: 'cat', id: c.id, name: c.name, color: c.color }), share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
-    else if (svK === 'agents') {
+    else if (!sl && svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
-        .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: '', op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
-    } else if (svK === 'incexp') {
+        .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: '', hasArrow: true, arrowTap: openList({ kind: 'who', id: x[0], name: x[0], color: whoColor(x[0]) }), op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
+    } else if (!sl && svK === 'incexp') {
       const idx = bSel == null ? series.map((x, i) => i) : [bSel];
       const inc = idx.reduce((a2, i) => a2 + incFor(i), 0), ex = cTot, mx = Math.max(inc, ex), nt = inc - ex;
       svRows = [svRow('Príjmy', inc, mx, '#6CC59A'), svRow('Výdavky', ex, mx, '#E8705A'), svRow('Rozdiel', nt, mx, nt >= 0 ? '#8FD9B4' : '#F3A08F', { amountFmt: (nt >= 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: nt >= 0 ? '#8FD9B4' : '#F3A08F' })];
       svEmpty = '';
-    } else if (svK === 'flow') {
+    } else if (!sl && svK === 'flow') {
       const nets = series.map((x, i) => incFor(i) - x.v), mx = Math.max.apply(null, nets.map(Math.abs).concat([1]));
       svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period === 'week' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
       svEmpty = '';
-    } else if (svK === 'budget') {
+    } else if (!sl && svK === 'budget') {
       const bc = cats.filter((c) => c.budget > 0);
       svRows = bc.map((c) => { const sp = spendByCat[c.id] || 0, over = sp > c.budget; return svRow(c.name, sp, c.budget, over ? '#E8705A' : c.color, { share: 'z ' + this.fmt(c.budget), amtColor: over ? '#F3A08F' : '#F3EFEB' }); });
       svEmpty = 'Zatiaľ nemáš nastavený rozpočet';
       svAction = { label: bc.length ? 'Upraviť rozpočet' : 'Nastaviť rozpočet', go: () => this.setState({ prevTab: 'spend', tab: 'budget' }) };
-    } else {
+    } else if (!sl) {
       svRows = goals.map((g, i) => svRow(g.name, 0, 0, svPal[i % svPal.length], { amountFmt: g.label, pct: g.pct, share: '' }));
       svEmpty = 'Zatiaľ nemáš žiadne ciele';
     }
     const spendViews = {
       title: SV[svI][1], 
-      drill: !!drillCat, drillName: drillCat ? drillCat.name : '', drillColor: drillCat ? drillCat.color : 'transparent', drillAmt: drillCat ? drillCat.amountFmt : '', drillBack: () => this.setState({ spendCatOpen: null, svDir: 'R', svN: (s.svN || 0) + 1 }),
+      drill: !!(drillCat || sl), drillName: sl ? sl.name : drillCat ? drillCat.name : '', drillColor: sl ? sl.color : drillCat ? drillCat.color : 'transparent', drillAmt: sl ? this.fmt(entries.filter((x) => inList(x, sl)).reduce((a2, x) => a2 + x.amt, 0)) : drillCat ? drillCat.amountFmt : '', drillBack: () => svGo('R', sl ? { spendList: null, spendLim: 0 } : { spendCatOpen: null }),
+      boxRef: (el) => { this.svBox = el; if (el && this.svSaveTop != null) { const v = this.svSaveTop; this.svSaveTop = null; requestAnimationFrame(() => { el.parentNode.scrollTop = v; }); } },
       anim: s.svDir ? 'animation: sv' + s.svDir + ((s.svN || 0) % 2) + ' 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);' : '', rows: svRows, empty: svRows.length === 0 && !!svEmpty, emptyTxt: svEmpty,
       hasAction: !!svAction, actionLabel: svAction ? svAction.label : '', action: svAction ? svAction.go : null,
       chips: SV.map((v, i) => {
@@ -2755,7 +2780,7 @@ class Component extends DCLogic {
       }),
       listScroll: (e) => this.navTrack(e.target.scrollTop, 'sv'),
       ref: (el) => { this.svEl = el; if (el && !el.dataset.init) { el.dataset.init = '1'; requestAnimationFrame(() => { const b = el.querySelectorAll('button')[svI]; if (b) el.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - el.clientWidth / 2; }); } },
-      scroll: (e) => { const el = e.target, c = el.scrollLeft + el.clientWidth / 2; let i = 0, bd = 1e9; Array.prototype.forEach.call(el.querySelectorAll('button'), (b, k) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c); if (d < bd) { bd = d; i = k; } }); if (SV[i][0] !== (s.spendView || 'cats')) this.setState({ spendView: SV[i][0], spendWho: null, spendCat: null, spendCatOpen: null, chartSel: null }); }
+      scroll: (e) => { const el = e.target, c = el.scrollLeft + el.clientWidth / 2; let i = 0, bd = 1e9; Array.prototype.forEach.call(el.querySelectorAll('button'), (b, k) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c); if (d < bd) { bd = d; i = k; } }); if (SV[i][0] !== (s.spendView || 'cats')) this.setState({ spendView: SV[i][0], spendWho: null, spendCat: null, spendCatOpen: null, spendList: null, chartSel: null }); }
     };
     const wdefMap = {
       budget: ['Rozpočet a výdavky', 'Minuté oproti rozpočtu, po ťuknutí graf a kategórie', 'R'],
@@ -3620,7 +3645,7 @@ class Component extends DCLogic {
       ].map((b) => {
         const on = b.k === (tab === 'spend' || tab === 'more' ? tab : tab === 'home' && s.calOn ? 'cal' : 'home');
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
-          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false, calOn: false, calMore: 0 } : { tab: b.k, fabMenu: false }) };
+          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, spendCatOpen: null, spendList: null, spendLim: 0, fabMenu: false, calOn: false, calMore: 0 } : { tab: b.k, fabMenu: false }) };
       }),
       showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail' && tab !== 'scan' && tab !== 'accEdit', showNav: tab === 'home' || tab === 'spend' || tab === 'more', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget' || tab === 'settings' || tab === 'planned' || tab === 'warr' || tab === 'goals',
       goBack: () => this.setState({ scanTarget: null, userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'settings' ? 'profile' : tab === 'agents' || tab === 'accs' || tab === 'budget' || tab === 'planned' || tab === 'warr' || tab === 'goals' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
