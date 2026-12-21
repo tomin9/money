@@ -1162,8 +1162,6 @@ Odfotiť alebo vybrať fotku
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span><span style="font-size: 12px; color: #A39C96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.sub}}</span></span>
 <sc-if value="{{a.me}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
 </button><sc-if value="{{a.notMe}}" hint-placeholder-val="{{ false }}"><button onClick="{{a.forget}}" aria-label="Odobrať účet" style="width: 36px; height: 36px; flex: none; border: 0; background: transparent; color: #8D8781; font-size: 18px">×</button></sc-if></div></sc-for>
-<div style="height: 1px; background: rgba(255,255,255,0.08); margin: 6px 10px"></div>
-<button onClick="{{am.add}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; background: transparent; color: #F3EFEB; text-align: left; font-size: 15px; border-radius: 18px"><span style="width: 40px; height: 40px; flex: none; border-radius: 20px; border: 1px dashed rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #CFC8C2">+</span>Pridať účet</button>
 </div>
 </sc-if>
 <sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
@@ -3015,7 +3013,13 @@ class Component extends DCLogic {
     ];
     const profRows = [{ label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'profile' }) }];
     const profSet = setRows.filter((x) => x.label !== 'Účty a peňaženky').map((x) => Object.assign({}, x, { go: x.label === 'Rozpočet' ? () => this.setState({ tab: 'budget', subBack: 'profile' }) : x.label === 'Kategórie' ? () => this.setState({ tab: 'catMgr', mgrBack: 'profile' }) : x.label === 'Agenti' ? () => this.setState({ tab: 'agents', subBack: 'profile' }) : x.go }));
-    const profOut = LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } }] : [];
+    const acctAdd = () => {
+      if (!LIVE) { window.alert('V náhľade sa ďalší účet pridať nedá – funguje to v appke na webe.'); return; }
+      if (!window.confirm('Prihlásiš sa ďalším účtom. Tento účet ostane uložený a prepneš sa naň podržaním profilovej ikonky.')) return;
+      this.acctRemember();
+      window.location.href = window.BLOCKY.addAccount || window.BLOCKY.logout;
+    };
+    const profOut = [{ label: 'Pridať účet', sub: 'Prihlásiť ďalší účet na tomto zariadení', d: 'M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', go: acctAdd }].concat(LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => { window.location.href = window.BLOCKY.logout; } }] : []);
     const ec = cats.find((c) => c.id === s.editCat) || cats[0];
     const ce = {
       name: ec.name, icon: icons[ec.icon] || icons.dots, color: ec.color, tint: ec.tint,
@@ -3244,11 +3248,7 @@ class Component extends DCLogic {
               notMe: !me
             };
           }),
-          add: () => {
-            if (!LIVE) { window.alert('V náhľade sa ďalší účet pridať nedá – funguje to v appke na webe.'); return; }
-            if (!window.confirm('Prihlásiš sa ďalším účtom. Tento účet ostane uložený a prepneš sa naň podržaním profilovej ikonky.')) return;
-            window.location.href = B.addAccount || B.logout;
-          }
+          add: () => {}
         };
       })(), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
       openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
