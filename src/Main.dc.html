@@ -2012,6 +2012,11 @@ class Component extends DCLogic {
   short(n) {
     return (n >= 1000 ? String(+(n / 1000).toFixed(1)).replace('.', ',') + ' tis.' : String(+n.toFixed(n < 10 ? 1 : 0)).replace('.', ',')) + ' €';
   }
+  // suma v cudzej mene so znakom meny (140,03 $)
+  fmtCur(n, cur) {
+    const c = String(cur || 'EUR').toUpperCase(), sign = { EUR: '€', USD: '$', INR: '₹', GBP: '£', CZK: 'Kč', PLN: 'zł', HUF: 'Ft', JPY: '¥', CNY: '¥', TRY: '₺', UAH: '₴' }[c] || c;
+    return this.fmt(n).replace('€', sign);
+  }
   // suma vždy na 2 desatinné miesta (3 → 3,00; 3,5 → 3,50)
   money2(v) { const t = String(v == null ? '' : v).replace(/[\s\u00a0€]/g, ''); if (!t) return ''; const n = this.num(t); return isFinite(n) ? n.toFixed(2).replace('.', ',') : t; }
   pill(on) {
@@ -2515,7 +2520,7 @@ class Component extends DCLogic {
             blkStyle: 'position: relative; z-index: ' + (dragging ? 3 : 1) + '; transform: translateY(' + (dragging ? s.subDrag.dy : 0) + 'px); transition: ' + (dragging ? 'none' : 'transform 0.2s ease'),
             off: x.off, shown: !x.off, color: a.color, tint: a.tint, name: label,
             rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px; color: #F3EFEB; font: inherit; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none',
-            balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
+            balFmt: x.balance === null || x.balance === undefined ? '–' : this.fmtCur(x.balance, x.currency),
             editStyle: 'display: flex; align-items: center; gap: 10px; margin: 4px 0 0 66px; opacity: ' + (x.off ? '0.45' : '1'),
             eyeLabel: (x.off ? 'Zobraziť ' : 'Skryť ') + label,
             pick: () => Date.now() - (this.dragEndAt || 0) > 400 && this.setState({ tab: 'subEdit', subDraft: { acc: a.id, key: x.key, name: (s.subNames || {})[x.key] || '', off: x.off } }),
@@ -3021,7 +3026,7 @@ class Component extends DCLogic {
         isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
         catTxt: catTxt, hasCat: !!catTxt, catColor: '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: noAgent ? 'rgba(240,138,90,0.18)' : a.tint, color: noAgent ? '#F0925F' : a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
-        amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + (t.cur && t.cur !== 'EUR' && t.oamt != null ? this.fmt(Math.abs(t.oamt)).replace('€', t.cur) : this.fmt(Math.abs(t.amt))), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
+        amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + (t.cur && t.cur !== 'EUR' && t.oamt != null ? this.fmtCur(Math.abs(t.oamt), t.cur) : this.fmt(Math.abs(t.amt))), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
         ...swRow(t.src || ('x:' + t.day + t.title), () => this.openTx(t, 'home'))
       };
@@ -3769,7 +3774,7 @@ class Component extends DCLogic {
         if (!x) return { on: false };
         return {
           on: true, name: dr.name, bankName: x.bankName || 'Podúčet', accName: a.name,
-          balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
+          balFmt: x.balance === null || x.balance === undefined ? '–' : this.fmtCur(x.balance, x.currency),
           currency: x.currency || 'EUR', iban: String(x.iban || '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban,
           shown: !dr.off, off: !!dr.off, eyeLabel: dr.off ? 'Nezobrazuje sa' : 'Zobrazuje sa',
           onName: (e) => this.setState({ subDraft: Object.assign({}, s.subDraft, { name: e.target.value }) }),
