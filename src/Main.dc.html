@@ -750,13 +750,16 @@ Upraviť widgety
 </div>
 </sc-if>
 <sc-if value="{{d.noChoose}}" hint-placeholder-val="{{ true }}">
-<div role="toolbar" aria-label="Úpravy bločku" style="height: 60px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: space-around; padding: 0 8px">
+<div style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column">
+<div role="toolbar" aria-label="Úpravy bločku" style="height: 60px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px">
 <sc-for list="{{d.bar}}" as="b" hint-placeholder-count="5">
 <button onClick="{{b.tap}}" aria-label="{{b.label}}" aria-pressed="{{b.pressed}}" style="{{b.style}}">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{b.stroke}}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.d}}"></path></svg>
 <span style="position: absolute; top: 10px; right: 10px; width: 5px; height: 5px; border-radius: 3px; background: {{b.dot}}"></span>
 </button>
 </sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; margin: 0 18px; padding: 12px 0 14px; border-top: 1px solid rgba(255,255,255,0.07)"><span style="font-size: 12px; color: #A39C96">Opis</span><input aria-label="Opis" value="{{d.note}}" onInput="{{d.onNote}}" placeholder="Pridaj opis" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; width: 100%"></label>
 </div>
 </sc-if>
 <sc-if value="{{d.sheetOpen}}" hint-placeholder-val="{{ false }}">
@@ -1753,9 +1756,10 @@ class Component extends DCLogic {
     if (!t.src || t.src.indexOf('t:') !== 0) return;
     const tid = t.src.slice(2), id = 'u' + Date.now().toString(36);
     this.setState({
-      userRcpts: [{ id: id, shop: t.title, day: t.day, time: '', cat: 'other', code: '', ekasa: false, items: [[t.title, '1 ks', Math.abs(t.amt)]], draft: true, bankTid: tid, bankAmt: t.amt }].concat(s.userRcpts || []),
+      userRcpts: [{ id: id, shop: t.raw || t.title, day: t.day, time: '', cat: 'other', code: '', ekasa: false, items: [[t.title, '1 ks', Math.abs(t.amt)]], draft: true, bankTid: tid, bankAmt: t.amt }].concat(s.userRcpts || []),
       pay: Object.assign({}, s.pay, { [id]: t.acc }),
       rcptType: t.amt > 0 ? Object.assign({}, s.rcptType, { [id]: 'in' }) : s.rcptType,
+      rcptNote: Object.assign({}, s.rcptNote, { [id]: [t.raw || t.title, t.rawNote].filter((x) => x && String(x).trim()).filter((x, i, arr) => arr.indexOf(x) === i).join(' · ') }),
       bankRid: Object.assign({}, s.bankRid, { [tid]: id }),
       tab: 'detail', sel: id, backTo: back, addChoose: false, pendCat: null, dSheet: null, shopEdit: false, catTarget: 'rcpt', shopQ: '', openItem: null
     });
@@ -1763,7 +1767,7 @@ class Component extends DCLogic {
   bankTxs() {
     if (LIVE) {
       const out = [], bt = this.state.bankTx || {};
-      Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, amt: t.amt, bank: true })));
+      Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, note: t.note || '', amt: t.amt, bank: true })));
       return out;
     }
     return [
@@ -2109,7 +2113,7 @@ class Component extends DCLogic {
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
-      txList.push({ acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
+      txList.push({ raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
     });
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     const inMap = {}; (s.userRcpts || []).forEach((u) => { if (u.bankAmt > 0) inMap[u.id] = true; }); // prevod, ktorý na účet prišiel (+)
@@ -2975,7 +2979,6 @@ class Component extends DCLogic {
       closeSheet: () => this.setState({ dSheet: null, pickOpen: null }),
       isNote: s.dSheet === 'note', isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
       bar: [
-        ['note', 'Opis', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', !!(s.rcptNote[sel.id] || '').trim()],
         ['photo', 'Fotka', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', !!s.rcptPhoto[sel.id]],
         ['cat', 'Kategória', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', false]
       ].map((b) => {
