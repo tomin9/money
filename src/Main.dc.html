@@ -1861,7 +1861,7 @@ class Component extends DCLogic {
     const max = this.nice(Math.max.apply(null, series.map((x) => x.v)));
     const avg = series.reduce((a, x) => a + x.v, 0) / series.length;
     const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({
-      pos: f * 100 + '%', labelPos: 'calc(' + f * 100 + '% - 7px)', label: this.short(max * f)
+      pos: f * 100 + '%', labelPos: 'calc(' + f * 100 + '% - 7px)', label: avg > 0.004 && Math.abs(f - avg / max) * 182 < 14 ? '' : this.short(max * f)
     }));
     const bars = series.map((x) => {
       const h = Math.max(2, x.v / max * 100);
