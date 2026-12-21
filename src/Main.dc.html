@@ -440,13 +440,13 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="height: 30px"></div>
 </sc-if>
 <div class="noscroll" ref="{{carRef}}" onScroll="{{carScroll}}" style="transform: {{carShift}}; transition: transform 0.25s ease; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
-<div style="width: 139px; flex: none"></div>
+<div style="width: calc(50% - 56px); flex: none"></div>
 <sc-for list="{{carousel}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.tap}}" style="{{c.style}}">
 <span style="width: 8px; height: 8px; flex: none; border-radius: 4px; background: {{c.color}}"></span>{{c.name}}
 </button>
 </sc-for>
-<div style="width: 139px; flex: none"></div>
+<div style="width: calc(50% - 56px); flex: none"></div>
 </div>
 <sc-if value="{{hasSubChips}}" hint-placeholder-val="{{ false }}">
 <div class="noscroll" ref="{{subRef}}" onScroll="{{subScroll}}" style="position: absolute; left: 0; right: 0; top: calc(100% - 47px); z-index: 2; animation: subIn 0.25s ease; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 130px, #000 calc(100% - 130px), transparent calc(100% - 60px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 60px, #000 130px, #000 calc(100% - 130px), transparent calc(100% - 60px), transparent 100%)"><div style="width: calc(50% - 49px); flex: none"></div><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for><div style="width: calc(50% - 49px); flex: none"></div></div>
@@ -1250,13 +1250,13 @@ Upraviť widgety
 </sc-if>
 <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
 <div class="noscroll" ref="{{d.payRef}}" onScroll="{{d.payScroll}}" aria-label="Zaplatené z" style="position: absolute; top: 48px; left: 0; right: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
-<div style="width: 139px; flex: none"></div>
+<div style="width: calc(50% - 56px); flex: none"></div>
 <sc-for list="{{d.payCar}}" as="c" hint-placeholder-count="3">
 <button onClick="{{c.tap}}" style="{{c.style}}">
 <span style="width: 8px; height: 8px; flex: none; border-radius: 4px; background: {{c.color}}"></span>{{c.name}}
 </button>
 </sc-for>
-<div style="width: 139px; flex: none"></div>
+<div style="width: calc(50% - 56px); flex: none"></div>
 </div>
 </sc-if>
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
