@@ -2066,7 +2066,7 @@ class Component extends DCLogic {
     const fWho = !fCat && s.spendWho ? s.spendWho : null;
     const fCatDef = fCat ? cats.find((c) => c.id === fCat) : fWho ? { id: null, name: fWho, color: whoColor(fWho) } : null;
     const spendC = fCat ? spend.filter((x) => x.cat === fCat) : fWho ? spend.filter((x) => (x.who || 'Nezaradené') === fWho) : spend;
-    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho ? (() => { const all2 = spend.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
+    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho && !LIVE ? (fWho === 'Nezaradené' ? 1 : 0) : fWho ? (() => { const all2 = spend.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
     const totalC = fCat || fWho ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
     // Graf
     const off = s.chartOff || 0;
@@ -2083,11 +2083,11 @@ class Component extends DCLogic {
     const months = [-5, -4, -3, -2, -1, 0].map((k) => {
       const m = off * 6 + k; const dt = new Date(Date.UTC(2026, 11 + m, 1));
       if (LIVE) { const cm = CUR_OFF + m, dt2 = new Date(Date.UTC(2026, 11 + cm, 1)); return { label: monCap[dt2.getUTCMonth()], sub: String(dt2.getUTCFullYear()), v: spendC.filter((x) => monthOffOf(x.day) === cm).reduce((a, x) => a + x.amt, 0) }; }
-      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share * fShare) };
+      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share * fShare), base: m === 0 ? total : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share) };
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare, base: (ySample[y] || 5300) * share }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
@@ -2109,10 +2109,10 @@ class Component extends DCLogic {
     const series = s.period === 'week' ? week : s.period === 'month' ? months : years;
     const entriesFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return spend.filter((x) => x.day === dd); }
-      if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spend.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spend : synth(series[i].v); }
+      if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spend.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spend : synth(series[i].base || 0); }
       const yy = series[i].y; if (LIVE) return spend.filter((x) => dayDate(x.day).getUTCFullYear() === yy);
-      if (yy === 2026) { const rs = spend.reduce((a, x) => a + x.amt, 0); return spend.concat(synth(Math.max(0, series[i].v - rs))); }
-      return synth(series[i].v);
+      if (yy === 2026) { const rs = spend.reduce((a, x) => a + x.amt, 0); return spend.concat(synth(Math.max(0, (series[i].base || 0) - rs))); }
+      return synth(series[i].base || 0);
     };
     const bSel = s.chartSel == null || s.chartSel >= series.length ? null : s.chartSel;
     const entries = bSel == null ? series.reduce((acc, x, i) => acc.concat(entriesFor(i)), []) : entriesFor(bSel);
