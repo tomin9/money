@@ -285,7 +285,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 20px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 20px); flex: none"></div></div>
 <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 96px">
 <section style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden">
-<div class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 19px 20px">
+<div class="noscroll" onScroll="{{sv.listScroll}}" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 19px 20px">
 <div style="display: flex; flex-direction: column; gap: 16px; {{sv.anim}}">
 <sc-if value="{{sv.drill}}" hint-placeholder-val="{{ false }}"><button onClick="{{sv.drillBack}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0 4px; font: inherit; font-size: 15px; font-weight: 600; color: #F3EFEB; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span style="width: 8px; height: 8px; border-radius: 4px; background: {{sv.drillColor}}"></span><span style="flex: 1">{{sv.drillName}}</span><span style="font-weight: 500">{{sv.drillAmt}}</span></button></sc-if>
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
@@ -1314,7 +1314,7 @@ Upraviť widgety
 <button onClick="{{fabScan}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); {{fab.b1}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 13v4"></path></svg>Naskenovať QR kód</button>
 <button onClick="{{fabManual}}" style="height: 52px; padding: 0 20px 0 16px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.6); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); color: #F3EFEB; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); {{fab.b2}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg>Zapísať ručne</button>
 </div>
-<button onClick="{{openAdd}}" aria-label="Pridať platbu alebo naskenovať bloček" aria-expanded="{{fabMenu}}" style="position: absolute; left: 50%; margin-left: -31px; bottom: 3px; z-index: 9; width: 62px; height: 62px; border-radius: 31px; border: 1px solid rgba(255,220,200,0.28); background: linear-gradient(135deg, rgba(239,164,127,0.82), rgba(224,104,62,0.82)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 1; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 3px 12px rgba(224, 104, 62, 0.3); display: flex; align-items: center; justify-content: center">
+<button data-fab="1" onClick="{{openAdd}}" aria-label="Pridať platbu alebo naskenovať bloček" aria-expanded="{{fabMenu}}" style="position: absolute; left: 50%; margin-left: -31px; bottom: 3px; z-index: 9; width: 62px; height: 62px; border-radius: 31px; border: 1px solid rgba(255,220,200,0.28); background: linear-gradient(135deg, rgba(239,164,127,0.82), rgba(224,104,62,0.82)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 1; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 3px 12px rgba(224, 104, 62, 0.3); display: flex; align-items: center; justify-content: center">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.3" style="{{fab.icon}}" stroke-linecap="round" aria-hidden="true"><path d="{{fabIcon}}"/></svg>
 </button>
 </sc-if>
@@ -1583,6 +1583,11 @@ class Component extends DCLogic {
   componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(); }
   componentDidUpdate(prevProps, prevState) {
     const st = this.state;
+    if (prevState && (prevState.tab !== st.tab || prevState.calOn !== st.calOn)) { this.navLast = {}; this.navSet(false); }
+    if (prevState && prevState.tab !== 'home' && st.tab === 'home') {
+      if (st.calOn && this.calSaveTop != null && this.calList) { const v = this.calSaveTop, L = this.calList; this.calSaveTop = null; requestAnimationFrame(() => requestAnimationFrame(() => { L.scrollTop = v; })); }
+      if (!st.calOn && this.mainSaveTop != null && this.mainEl) { const v = this.mainSaveTop, M = this.mainEl; this.mainSaveTop = null; requestAnimationFrame(() => { M.scrollTop = v; }); }
+    }
     this.paintHomeSoon();
     if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
     if (LIVE && prevState && PERSIST_KEYS.some((k) => prevState[k] !== st[k])) this.queueSave();
@@ -1848,8 +1853,27 @@ class Component extends DCLogic {
       this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankSub: j.subs ? Object.assign({}, this.state.bankSub, { [acc]: j.subs }) : this.state.bankSub, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
     }
   }
+  // spodné menu sa pri posúvaní nadol schová, pri posúvaní nahor vráti
+  navTrack(y, key) {
+    this.navLast = this.navLast || {};
+    const last = this.navLast[key] == null ? y : this.navLast[key], d = y - last;
+    this.navLast[key] = y;
+    let hide = this.navHidden || false;
+    if (y < 30) hide = false; else if (d > 6) hide = true; else if (d < -6) hide = false; else return;
+    if (this.state.fabMenu) hide = false;
+    this.navSet(hide);
+  }
+  navSet(hide) {
+    if (this.navHidden === hide) return;
+    this.navHidden = hide;
+    document.querySelectorAll('[data-tabbar], [data-fab]').forEach((el) => { el.style.transition = (el.style.transition ? el.style.transition + ', ' : '') .replace(/translate[^,]*,?\s*/g, '') + 'translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)'; el.style.translate = hide ? '0 110px' : '0 0'; });
+  }
   openTx(t, back) {
     const s = this.state;
+    if (this.state.tab === 'home') { // po návrate sa zoznam vráti tam, kde si skončil
+      if (s.calOn && this.calList) this.calSaveTop = this.calList.scrollTop;
+      else if (this.mainEl) this.mainSaveTop = this.mainEl.scrollTop;
+    }
     if (t.rid) { this.setState({ backTo: back, tab: 'detail', sel: t.rid, openItem: null, dSheet: null, addChoose: false, shopEdit: false }); return; }
     if (!t.src || t.src.indexOf('t:') !== 0) return;
     const tid = t.src.slice(2), id = 'u' + Date.now().toString(36);
@@ -2667,6 +2691,7 @@ class Component extends DCLogic {
         const on = i === svI;
         return { name: v[1], style: 'height: 30px; flex: none; scroll-snap-align: center; padding: 0 14px; border-radius: 15px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (on ? '#FFFFFF' : '#CFC8C2') + '; transform: scale(' + (on ? 1 : 0.85) + '); opacity: ' + (on ? 1 : 0.75) + '; transition: transform 0.2s, opacity 0.2s, border-color 0.2s, background 0.2s; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.1)') + '; background: ' + (on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)'), tap: (e) => { const el = this.svEl, b = e && e.currentTarget; if (el && b) el.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' }); } };
       }),
+      listScroll: (e) => this.navTrack(e.target.scrollTop, 'sv'),
       ref: (el) => { this.svEl = el; if (el && !el.dataset.init) { el.dataset.init = '1'; requestAnimationFrame(() => { const b = el.querySelectorAll('button')[svI]; if (b) el.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - el.clientWidth / 2; }); } },
       scroll: (e) => { const el = e.target, c = el.scrollLeft + el.clientWidth / 2; let i = 0, bd = 1e9; Array.prototype.forEach.call(el.querySelectorAll('button'), (b, k) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c); if (d < bd) { bd = d; i = k; } }); if (SV[i][0] !== (s.spendView || 'cats')) this.setState({ spendView: SV[i][0], spendWho: null, spendCat: null, spendCatOpen: null, chartSel: null }); }
     };
@@ -2938,12 +2963,13 @@ class Component extends DCLogic {
       wrapRef: (el) => { this.calWrap = el; },
       clipRef: (el) => { this.calClip = el; },
       gridRef: (el) => { this.calGrid = el; if (el) this.applyCalScroll(this.calList ? this.calList.scrollTop : 0); },
-      listRef: (el) => { this.calList = el; },
+      listRef: (el) => { this.calList = el; if (el && this.calSaveTop != null) { const v = this.calSaveTop; this.calSaveTop = null; requestAnimationFrame(() => requestAnimationFrame(() => { el.scrollTop = v; })); } },
       labelRef: (el) => { this.calLabel = el; },
       spacerRef: (el) => { this.calSpacer = el; if (el) this.applyCalScroll(this.calList ? this.calList.scrollTop : 0); },
       listScroll: (e) => {
         if (e.target !== e.currentTarget) return;
         const y = e.target.scrollTop;
+        this.navTrack(y, 'cal');
         this.calDir = y > (this.calLastY || 0) ? 1 : y < (this.calLastY || 0) ? -1 : this.calDir;
         this.calLastY = y;
         this.applyCalScroll(y);
@@ -3690,6 +3716,7 @@ class Component extends DCLogic {
       mainRef: (el) => { this.mainEl = el; },
       mainScroll: (e) => {
         if (e.target !== e.currentTarget) return;
+        this.navTrack(e.target.scrollTop, 'main:' + this.state.tab);
         this.paintHomeSoon();
         const y = Math.max(0, Math.round(e.target.scrollTop));
         const cur = this.state.sy || 0;
