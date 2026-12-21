@@ -835,6 +835,22 @@ Upraviť widgety
 </sc-if>
 </sc-if>
 
+<sc-if value="{{sbx.on}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; height: 48px; display: flex; align-items: center; justify-content: center; margin: -16px 0 4px">
+<button onClick="{{sbx.close}}" aria-label="Zrušiť" style="position: absolute; left: 0; top: 0; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); color: #F3EFEB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<span style="font-size: 17px; font-weight: 600">Podúčet</span>
+<button onClick="{{sbx.save}}" aria-label="Uložiť" style="position: absolute; right: 0; top: 0; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); color: #1B1715"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 0 18px; display: flex; flex-direction: column">
+<label style="display: flex; align-items: center; min-height: 60px; border-bottom: 1px solid rgba(255,255,255,0.06)"><input aria-label="Názov podúčtu" value="{{sbx.name}}" onInput="{{sbx.onName}}" placeholder="{{sbx.bankName}}" style="flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 18px; font-weight: 500; padding: 0; outline: none"></label>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">Zostatok</span><span style="font-size: 15px; font-weight: 500">{{sbx.balFmt}}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">Banka</span><span style="font-size: 15px">{{sbx.accName}}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">Mena</span><span style="font-size: 15px">{{sbx.currency}}</span></div>
+<sc-if value="{{sbx.hasIban}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 15px; color: #A39C96">IBAN</span><span style="font-size: 14px; user-select: text; -webkit-user-select: text; text-align: right">{{sbx.iban}}</span></div></sc-if>
+<button onClick="{{sbx.toggle}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border: 0; background: transparent; padding: 0; color: #F3EFEB; font: inherit; font-size: 15px; text-align: left"><span>{{sbx.eyeLabel}}</span><sc-if value="{{sbx.shown}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if><sc-if value="{{sbx.off}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM4 4l16 16"/></svg></sc-if></button>
+</section>
+</sc-if>
+
 <sc-if value="{{acx.on}}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; height: 48px; display: flex; align-items: center; justify-content: center; margin: -16px 0 4px">
 <button onClick="{{acx.close}}" aria-label="Zrušiť" style="position: absolute; left: 0; top: 0; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); color: #F3EFEB; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -932,12 +948,15 @@ Upraviť widgety
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
-</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div style="{{u.rowStyle}}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 26px; height: 26px; flex: none; border-radius: 13px; background: {{u.tint}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{u.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></div></sc-for></div>
+</button><sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><button onClick="{{u.pick}}" style="{{u.rowStyle}}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 26px; height: 26px; flex: none; border-radius: 13px; background: {{u.tint}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{u.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span></span><span style="font-size: 14px; color: #E4DED8; white-space: nowrap">{{u.balFmt}}</span></button></sc-if></sc-for></div>
 </sc-if>
 <sc-if value="{{accEditing}}" hint-placeholder-val="{{ false }}">
-<div style="{{g.rowStyle}}">
+<div data-accblk="{{g.id}}" style="{{g.blkStyle}}">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 64px">
 <button onClick="{{g.pick}}" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 14px; text-align: left"><span style="width: 52px; height: 52px; flex: none; border-radius: 26px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{g.color}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</span><span style="font-size: 17px; font-weight: 600; color: {{g.balColor}}">{{g.balanceFmt}}</span></span></button>
 <span onPointerDown="{{g.dragDown}}" aria-label="Presunúť" style="flex: none; width: 44px; height: 52px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 12h14M5 15h14"/></svg></span>
+</div>
+<sc-for list="{{g.subs}}" as="u" hint-placeholder-count="2"><div style="{{u.editStyle}}"><button onClick="{{u.pick}}" style="flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 0; color: #F3EFEB; font: inherit; text-align: left"><span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span><span style="font-size: 14px; color: #A39C96; white-space: nowrap">{{u.balFmt}}</span></button><button onClick="{{u.toggle}}" aria-label="{{u.eyeLabel}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; padding: 0; color: #D8D2CC; display: flex; align-items: center; justify-content: center"><sc-if value="{{u.shown}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if><sc-if value="{{u.off}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM4 4l16 16"/></svg></sc-if></button></div></sc-for>
 </div>
 </sc-if>
 </sc-for>
@@ -1338,7 +1357,7 @@ const monthOffOf = (d) => dayMeta(d).mo;
 const yearOf = (d) => dayMeta(d).y;
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
+const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'subHid', 'subNames', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2435,8 +2454,10 @@ class Component extends DCLogic {
     const balOf = (a) => (!a.manual ? a.base : a.id in balC ? balC[a.id] : (balC[a.id] = txList.filter((t) => t.acc === a.id).reduce((x, t) => x + t.amt, a.base)));
     const accTotal = accDefs.reduce((x, a) => x + balOf(a), 0);
     const selAcc = accById[s.acc] ? s.acc : 'all';
-    const subsAll = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
-    const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l : []; };
+    const subsRaw = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
+    // kľúč podúčtu prežije nové prihlásenie do banky (uid sa vtedy mení)
+    const subsAll = (a) => subsRaw(a).map((x) => { const key = a.id + ':' + String(x.iban || '').replace(/\s+/g, '') + '|' + (x.currency || 'EUR') + '|' + (x.name || ''), own = (s.subNames || {})[key]; return Object.assign({}, x, { key: key, name: own || x.name, off: !!(s.subHid || {})[key] }); });
+    const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l.filter((x) => !x.off) : []; };
     const groups = accDefs.map((a) => {
       const on = a.id === selAcc;
       return {
@@ -2446,19 +2467,34 @@ class Component extends DCLogic {
         iban: ((s.accIban || {})[a.id] || '').trim(), hasIban: !!((s.accIban || {})[a.id] || '').trim(),
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
         hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
-        subs: subsOf(a).map((x, i, arr) => ({ color: a.color, tint: a.tint, rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px', name: (x.name || '').trim() || ('Účet ' + (i + 1)) + (x.currency && x.currency !== 'EUR' ? ' · ' + x.currency : ''), iban: (x.iban || '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban, balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)) })),
+        id: a.id,
+        subs: (() => { const l = subsAll(a); return l.length > 1 ? l : []; })().map((x, i) => {
+          const label = (x.name || '').trim() || ('Účet ' + (i + 1)) + (x.currency && x.currency !== 'EUR' ? ' · ' + x.currency : '');
+          return {
+            off: x.off, shown: !x.off, color: a.color, tint: a.tint, name: label,
+            rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px; color: #F3EFEB; font: inherit; text-align: left',
+            balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
+            editStyle: 'display: flex; align-items: center; gap: 10px; margin: 4px 0 0 26px; opacity: ' + (x.off ? '0.45' : '1'),
+            eyeLabel: (x.off ? 'Zobraziť ' : 'Skryť ') + label,
+            pick: () => this.setState({ tab: 'subEdit', subDraft: { acc: a.id, key: x.key, name: (s.subNames || {})[x.key] || '', off: x.off } }),
+            toggle: () => this.setState({ subHid: Object.assign({}, s.subHid, { [x.key]: !x.off }), subOpen: null, homeSub: null })
+          };
+        }),
         
-        rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 64px; position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
+        blkStyle: 'position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
         dragDown: (e) => {
           e.preventDefault(); e.stopPropagation();
-          const ROW = 74; let startY = e.clientY;
+          // výška bloku účtu závisí od počtu podúčtov
+          const H = {}; let startY = e.clientY;
+          const blk = e.currentTarget.closest('[data-accblk]');
+          if (blk) Array.prototype.forEach.call(blk.parentElement.querySelectorAll('[data-accblk]'), (el) => { H[el.getAttribute('data-accblk')] = el.offsetHeight + 10; });
           const ids0 = accDefs.map((x) => x.id);
           let order = ids0.slice();
           this.setState({ accDrag: { id: a.id, dy: 0 } });
           const mv = (ev) => {
             let dy = ev.clientY - startY; let idx = order.indexOf(a.id);
-            while (dy > ROW / 2 && idx < order.length - 1) { order.splice(idx, 1); order.splice(idx + 1, 0, a.id); idx++; startY += ROW; dy -= ROW; }
-            while (dy < -ROW / 2 && idx > 0) { order.splice(idx, 1); order.splice(idx - 1, 0, a.id); idx--; startY -= ROW; dy += ROW; }
+            while (idx < order.length - 1 && dy > (H[order[idx + 1]] || 74) / 2) { const h = H[order[idx + 1]] || 74; order.splice(idx, 1); order.splice(idx + 1, 0, a.id); idx++; startY += h; dy -= h; }
+            while (idx > 0 && dy < -(H[order[idx - 1]] || 74) / 2) { const h = H[order[idx - 1]] || 74; order.splice(idx, 1); order.splice(idx - 1, 0, a.id); idx--; startY -= h; dy += h; }
             this.setState({ accOrder: order.slice(), accDrag: { id: a.id, dy: dy } });
           };
           const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.setState({ accDrag: null }); };
@@ -3648,6 +3684,7 @@ class Component extends DCLogic {
       profile: ['', ''],
       more: ['Viac', 'Ďalšie pohľady'],
       accEdit: ['', ''],
+      subEdit: ['', ''],
       settings: ['Nastavenia', 'eMoney' + (LIVE && window.BLOCKY.version ? ' · verzia ' + window.BLOCKY.version : '')],
       agentEdit: [ea.name || 'Nový agent', 'Úprava agenta'],
       home: ['Prehľad', ''],
@@ -3693,7 +3730,7 @@ class Component extends DCLogic {
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
           go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, spendCatOpen: null, spendList: null, spendLim: 0, fabMenu: false, calOn: false, calMore: 0 } : { tab: b.k, fabMenu: false }) };
       }),
-      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail' && tab !== 'scan' && tab !== 'accEdit', showNav: tab === 'home' || tab === 'spend' || tab === 'more', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget' || tab === 'settings' || tab === 'planned' || tab === 'warr' || tab === 'goals',
+      showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail' && tab !== 'scan' && tab !== 'accEdit' && tab !== 'subEdit', showNav: tab === 'home' || tab === 'spend' || tab === 'more', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget' || tab === 'settings' || tab === 'planned' || tab === 'warr' || tab === 'goals',
       goBack: () => this.setState({ scanTarget: null, userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'settings' ? 'profile' : tab === 'agents' || tab === 'accs' || tab === 'budget' || tab === 'planned' || tab === 'warr' || tab === 'goals' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
@@ -3701,6 +3738,22 @@ class Component extends DCLogic {
       budgetPct: Math.min(100, Math.round(total / budget * 100)) + '%',
       periods: periods, chart: chart,
       catStats: catStats, all: all, d: d,
+      sbx: (() => {
+        const dr = s.subDraft || {}, a = accById[dr.acc];
+        const x = tab === 'subEdit' && a ? subsAll(a).find((y) => y.key === dr.key) : null;
+        if (!x) return { on: false };
+        const bankName = (subsRaw(a)[subsAll(a).findIndex((y) => y.key === dr.key)] || {}).name || '';
+        return {
+          on: true, name: dr.name, bankName: bankName || 'Podúčet', accName: a.name,
+          balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)),
+          currency: x.currency || 'EUR', iban: String(x.iban || '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban,
+          shown: !dr.off, off: !!dr.off, eyeLabel: dr.off ? 'Nezobrazuje sa' : 'Zobrazuje sa',
+          onName: (e) => this.setState({ subDraft: Object.assign({}, s.subDraft, { name: e.target.value }) }),
+          toggle: () => this.setState({ subDraft: Object.assign({}, s.subDraft, { off: !dr.off }) }),
+          close: () => this.setState({ tab: 'accs', subDraft: null }),
+          save: () => this.setState({ tab: 'accs', subDraft: null, subOpen: null, homeSub: null, subNames: Object.assign({}, s.subNames, { [dr.key]: String(dr.name || '').trim() }), subHid: Object.assign({}, s.subHid, { [dr.key]: !!dr.off }) })
+        };
+      })(),
       acx: (() => {
         const dr = s.accDraft || {}, a = accById[dr.id];
         if (tab !== 'accEdit' || !a) return { on: false };
