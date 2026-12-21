@@ -1839,6 +1839,7 @@ class Component extends DCLogic {
     this.bankApi('sync', { acc: acc }).then((j) => this.bankApply(acc, j)).catch((e) => { this.setState({ bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) }); window.alert(e.message); });
   }
   bankApply(acc, j) {
+    if (j && j.fx && Object.keys(j.fx).length) this.setState({ fx: j.fx });
     if (j && j.history) { // po znovupripojení: koľko histórie banka dala
       const o = j.history.oldest ? j.history.oldest.split('-') : null;
       setTimeout(() => window.alert(o ? 'Banka poslala pohyby od ' + (+o[2]) + '. ' + (+o[1]) + '. ' + o[0] + '.' + (j.history.error ? '\n\nStaršiu históriu banka odmietla: ' + j.history.error : '') : 'Banka neposlala žiadne pohyby.' + (j.history.error ? '\n\n' + j.history.error : '')), 300);
@@ -1889,7 +1890,11 @@ class Component extends DCLogic {
   bankTxs() {
     if (LIVE) {
       const out = [], bt = this.state.bankTx || {};
-      Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, note: t.note || '', amt: t.amt, bank: true })));
+      const fx = this.state.fx || (window.BLOCKY && window.BLOCKY.fx) || {};
+      Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => {
+        const cur = String(t.cur || 'EUR').toUpperCase(), rate = cur === 'EUR' ? 1 : fx[cur]; // cudzia mena sa prepočíta na eurá kurzom ECB
+        out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, note: t.note || '', amt: rate ? Math.round(t.amt / rate * 100) / 100 : 0, oamt: t.amt, cur: cur, bank: true });
+      }));
       return out;
     }
     return [
@@ -2320,7 +2325,7 @@ class Component extends DCLogic {
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
-      txList.push({ raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
+      txList.push({ cur: t.cur || 'EUR', oamt: t.oamt, raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
     });
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     const inMap = {}; (s.userRcpts || []).forEach((u) => { if (u.bankAmt > 0) inMap[u.id] = true; }); // prevod, ktorý na účet prišiel (+)
@@ -2822,7 +2827,7 @@ class Component extends DCLogic {
         isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
         catTxt: catTxt, hasCat: !!catTxt, catColor: trTxt ? '#A9C1F5' : cdef ? cdef.color : '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: noAgent ? 'rgba(240,138,90,0.18)' : a.tint, color: noAgent ? '#F0925F' : a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
-        amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
+        amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + (t.cur && t.cur !== 'EUR' && t.oamt != null ? this.fmt(Math.abs(t.oamt)).replace('€', t.cur) : this.fmt(Math.abs(t.amt))), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
         ...swRow(t.src || ('x:' + t.day + t.title), () => this.openTx(t, 'home'))
       };

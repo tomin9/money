@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.9
+ * Version:           1.6.10
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.9' );
+define( 'EMONEY_VERSION', '1.6.10' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -311,6 +311,7 @@ function emoney_output_app() {
 		'logout'  => emoney_logout_url(),
 		'addAccount' => emoney_logout_url(), // po odhlásení vlastné prihlasovacie okno eMoney
 		'bank'    => emoney_bank_public( $user_id ),
+		'fx'      => emoney_fx_rates(),
 	);
 	$slug     = emoney_slug();
 	$icon     = EMONEY_URL . 'assets/icon-180.png';
@@ -770,6 +771,30 @@ function emoney_eb_jwt() {
 	return $header . '.' . $payload . '.' . emoney_b64url( $sig );
 }
 
+/* Kurzy ECB (koľko jednotiek meny za 1 €), raz za pár hodín */
+function emoney_fx_rates() {
+	$r = get_transient( 'emoney_fx' );
+	if ( is_array( $r ) && $r ) {
+		return $r;
+	}
+	$res = wp_remote_get( 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml', array( 'timeout' => 8 ) );
+	$out = array();
+	if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+		if ( preg_match_all( "/currency='([A-Z]{3})'\\s+rate='([0-9.]+)'/", wp_remote_retrieve_body( $res ), $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $x ) {
+				$out[ $x[1] ] = (float) $x[2];
+			}
+		}
+	}
+	if ( $out ) {
+		set_transient( 'emoney_fx', $out, 6 * HOUR_IN_SECONDS );
+		update_option( 'emoney_fx_last', $out, false );
+		return $out;
+	}
+	$last = get_option( 'emoney_fx_last' );
+	return is_array( $last ) ? $last : array();
+}
+
 function emoney_eb_request( $method, $path, $body = null ) {
 	$jwt = emoney_eb_jwt();
 	if ( is_wp_error( $jwt ) ) {
@@ -1034,6 +1059,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 					continue;
 				}
 				$amt  = (float) ( $x['transaction_amount']['amount'] ?? 0 );
+				$tcur = strtoupper( (string) ( $x['transaction_amount']['currency'] ?? $cur ) );
 				$out  = ( $x['credit_debit_indicator'] ?? '' ) === 'DBIT';
 				$amt  = $out ? -abs( $amt ) : abs( $amt );
 				$who  = $out ? ( $x['creditor']['name'] ?? '' ) : ( $x['debtor']['name'] ?? '' );
@@ -1050,6 +1076,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 					'title' => trim( $who ) !== '' ? trim( $who ) : ( trim( $info ) !== '' ? trim( $info ) : ( $out ? 'Platba' : 'Príjem' ) ),
 					'note'  => $pend ? trim( 'Čaká na zaúčtovanie · ' . trim( $info ), ' ·' ) : trim( $info ),
 					'pend'  => $pend ? 1 : 0,
+					'cur'   => '' !== $tcur ? $tcur : 'EUR',
 				);
 			}
 			$cont = (string) ( $t['continuation_key'] ?? '' );
@@ -1068,7 +1095,7 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 			$oldest = $x['date'];
 		}
 	}
-	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from, 'history' => $tried ? array( 'oldest' => $oldest, 'error' => $lerr ) : null ) );
+	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from, 'history' => $tried ? array( 'oldest' => $oldest, 'error' => $lerr ) : null, 'fx' => emoney_fx_rates() ) );
 }
 
 /* Revolut a pod. dávajú ako názov podúčtu meno majiteľa – vtedy sa použije typ účtu, popis alebo mena */
