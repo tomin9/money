@@ -281,11 +281,10 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-for>
 </div>
 </section>
-<div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -16px -6px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 58px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 58px); flex: none"></div></div>
+<div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 65px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 65px); flex: none"></div></div>
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px 18px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px">
-<span style="font-size: 17px; font-weight: 500">{{sv.title}}</span>
-<span style="font-size: 13px; color: #A39C96; text-align: right">{{sv.scope}}</span>
+<span style="margin-left: auto; font-size: 13px; color: #A39C96; text-align: right">{{sv.scope}}</span>
 </div>
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
@@ -2480,9 +2479,9 @@ class Component extends DCLogic {
       name: g[0], label: this.fmt(g[1]) + ' z ' + this.fmt(g[2]), pct: Math.round(g[1] / g[2] * 100) + '%', sub: Math.round(g[1] / g[2] * 100) + ' % · ' + g[3]
     })));
     // Výdavky: posuvné pohľady pod grafom
-    const SV = [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy a výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
+    const SV = [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy/výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
     const svI = Math.max(0, SV.findIndex((v) => v[0] === (s.spendView || 'cats')));
-    const svK = SV[svI][0], VCARD = 116;
+    const svK = SV[svI][0], VCARD = 130;
     const incFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return incTx.filter((t) => t.day === dd).reduce((a2, t) => a2 + t.amt, 0); }
       if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return incTx.filter((t) => monthOffOf(t.day) === CUR_OFF + m).reduce((a2, t) => a2 + t.amt, 0); return m === 0 ? incTx.reduce((a2, t) => a2 + t.amt, 0) : incBase; }
@@ -2520,7 +2519,7 @@ class Component extends DCLogic {
       hasAction: !!svAction, actionLabel: svAction ? svAction.label : '', action: svAction ? svAction.go : null,
       chips: SV.map((v, i) => {
         const on = i === svI;
-        return { name: v[1], style: 'width: 110px; height: 30px; flex: none; scroll-snap-align: center; padding: 0 6px; border-radius: 15px; font-size: 12px; font-weight: ' + (on ? 600 : 300) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (on ? '#F3EFEB' : '#A39C96') + '; border: 0; background: transparent', tap: () => { if (this.svEl) this.svEl.scrollTo({ left: i * VCARD, behavior: 'smooth' }); } };
+        return { name: v[1], style: 'width: 124px; height: 36px; flex: none; scroll-snap-align: center; padding: 0 10px; border-radius: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (on ? '#FFFFFF' : '#CFC8C2') + '; transform: scale(' + (on ? 1 : 0.85) + '); opacity: ' + (on ? 1 : 0.75) + '; transition: transform 0.2s, opacity 0.2s, border-color 0.2s, background 0.2s; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.1)') + '; background: ' + (on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)'), tap: () => { if (this.svEl) this.svEl.scrollTo({ left: i * VCARD, behavior: 'smooth' }); } };
       }),
       ref: (el) => { this.svEl = el; if (el && !el.dataset.init) { el.dataset.init = '1'; el.scrollLeft = svI * VCARD; } },
       scroll: (e) => { const i = Math.max(0, Math.min(SV.length - 1, Math.round(e.target.scrollLeft / VCARD))); if (SV[i][0] !== (s.spendView || 'cats')) this.setState({ spendView: SV[i][0] }); }
