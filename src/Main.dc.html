@@ -2566,7 +2566,7 @@ class Component extends DCLogic {
             const g2 = this.calGeom, L2 = this.calList; if (!g2 || !L2) return;
             const ws = g2.first + g2.k * 7 - g2.lead, lt2 = L2.getBoundingClientRect().top;
             const hs = Array.from(L2.querySelectorAll('[data-dayhdr]'));
-            const h = hs.find((e) => +e.getAttribute('data-dayhdr') >= ws);
+            const h = hs.find((e) => +e.getAttribute('data-dayhdr') <= ws + 6); // dni idú od najnovšieho
             const want = h ? L2.scrollTop + h.getBoundingClientRect().top - (lt2 + g2.hdrTop + 4) : L2.scrollHeight;
             L2.scrollTop = Math.max(g2.total, want);
             calAnimX(-sign * W * 0.6, 0, 230);
@@ -2597,9 +2597,9 @@ class Component extends DCLogic {
     for (let wi = 0; wi < weeks; wi++) calRowsAll.push(mkRow(wi));
     const calTotal = (weeks - 1) * RH;
     this.calGeom = calModeM ? null : { W: weeks, k: weekK, first: firstIdx, lead: lead, dim: dim, headH: headH, hdrTop: headH + RH + 24, total: calTotal };
-    // Skupiny po dňoch (vzostupne), hlavička dňa sa lepí pod kalendár
+    // Skupiny po dňoch (od najnovšieho), hlavička dňa sa lepí pod kalendár
     const allRows = dayPlan.concat(dayTx);
-    const gDays = Array.from(new Set(allRows.map((r) => r.day))).sort((a2, b2) => a2 - b2);
+    const gDays = Array.from(new Set(allRows.map((r) => r.day))).sort((a2, b2) => b2 - a2); // najnovšie hore
     this.calDayInfo = {};
     const dayGroups = gDays.map((d) => {
       const rs = allRows.filter((r) => r.day === d);
