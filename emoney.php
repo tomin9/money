@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.84
+ * Version:           1.4.85
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.84' );
+define( 'EMONEY_VERSION', '1.4.85' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -35,7 +35,7 @@ function emoney_capability() {
 	return (string) apply_filters( 'emoney_capability', 'manage_options' );
 }
 
-/* správca + používatelia, ktorým správca povolil prístup v Nastavenia → eMoney – banka */
+/* správca + používatelia, ktorým správca povolil prístup v eMoney → Banka a prístupy */
 function emoney_user_allowed( $user_id ) {
 	$user_id = (int) $user_id;
 	if ( $user_id <= 0 ) {
@@ -688,7 +688,7 @@ add_filter(
 
 /* ---------------------------------------------------------------------------
  * Napojenie na banku cez Enable Banking (PSD2) – v bezplatnom režime len na
- * vlastné účty. Kľúče sa zadávajú v Nastavenia → eMoney – banka.
+ * vlastné účty. Kľúče sa zadávajú v eMoney → Banka a prístupy.
  * ------------------------------------------------------------------------ */
 
 define( 'EMONEY_EB_API', 'https://api.enablebanking.com' );
@@ -712,7 +712,7 @@ function emoney_b64url( $data ) {
 function emoney_eb_jwt() {
 	$cfg = emoney_eb_settings();
 	if ( '' === $cfg['app_id'] || '' === $cfg['key'] ) {
-		return new WP_Error( 'emoney_bank_cfg', 'Napojenie na banku ešte nie je nastavené (Nastavenia → eMoney – banka).' );
+		return new WP_Error( 'emoney_bank_cfg', 'Napojenie na banku ešte nie je nastavené (eMoney → Banka a prístupy).' );
 	}
 	$now     = time();
 	$header  = emoney_b64url( wp_json_encode( array( 'typ' => 'JWT', 'alg' => 'RS256', 'kid' => $cfg['app_id'] ) ) );
@@ -1126,7 +1126,17 @@ function emoney_rest_bank_fio( WP_REST_Request $req ) {
 
 /* nastavenia kľúčov */
 add_action( 'admin_menu', function () {
-	add_options_page( 'eMoney – banka', 'eMoney – banka', 'manage_options', 'emoney-bank', 'emoney_bank_settings_page' );
+	add_menu_page( 'eMoney', 'eMoney', 'manage_options', 'emoney-bank', 'emoney_bank_settings_page', 'dashicons-money-alt', 30 );
+	add_submenu_page( 'emoney-bank', 'eMoney – banka a prístupy', 'Banka a prístupy', 'manage_options', 'emoney-bank', 'emoney_bank_settings_page' );
+	add_submenu_page( 'emoney-bank', 'Otvoriť eMoney', 'Otvoriť appku', 'read', 'emoney-open', '__return_null' );
+} );
+
+/* položka „Otvoriť appku“ vedie priamo na /emoney/ */
+add_action( 'admin_init', function () {
+	if ( isset( $_GET['page'] ) && 'emoney-open' === $_GET['page'] ) {
+		wp_safe_redirect( home_url( '/' . emoney_slug() . '/' ) );
+		exit;
+	}
 } );
 
 function emoney_bank_settings_page() {
