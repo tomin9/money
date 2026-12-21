@@ -2103,6 +2103,7 @@ class Component extends DCLogic {
     });
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     const inMap = {}; (s.userRcpts || []).forEach((u) => { if (u.bankAmt > 0) inMap[u.id] = true; }); // prevod, ktorý na účet prišiel (+)
+    { const br = s.bankRid || {}; this.bankTxs().forEach((t) => { const rk = br[t.id] || br[String(t.id).replace(/^b/, '')]; if (rk && t.amt > 0) inMap[rk] = true; }); }
     all.forEach((r) => {
       const p = payOf(r.id), cameIn = r.isTransfer && inMap[r.id];
       if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.shop, amt: r.isIncome || cameIn ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id, src: 'r:' + r.id });
@@ -2918,7 +2919,7 @@ class Component extends DCLogic {
       totalColor: sel.isIncome ? '#8FD9B4' : sel.isTransfer ? '#8DA9F0' : '#F3EFEB',
       isTransfer: !!sel.isTransfer,
       fromName: accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '',
-      trLabel: ((s.userRcpts || []).find((u) => u.id === sel.id) || {}).bankAmt > 0 ? 'Na ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' z' : 'Z ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' na',
+      trLabel: inMap[sel.id] ? 'Na ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' z' : 'Z ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' na',
       toOptions: accDefs.filter((a) => a.id !== payOf(sel.id)).map((a) => ({
         name: a.name, color: a.color, style: this.pill((s.rcptTo || {})[sel.id] === a.id) + '; display: flex; align-items: center; gap: 8px',
         pick: () => this.setState({ rcptTo: Object.assign({}, s.rcptTo, { [sel.id]: a.id }) })
