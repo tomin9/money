@@ -647,7 +647,7 @@ Upraviť widgety
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <button onClick="{{d.toggleShop}}" aria-label="Zmeniť obchodníka {{d.shop}}" aria-expanded="{{d.isAgent}}" style="border: 0; background: transparent; color: {{d.shopColor}}; padding: 0; text-align: left; font-size: 22px; font-weight: 500; display: flex; align-items: center; gap: 6px">{{d.shop}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-<div style="font-size: 13px; color: #A39C96">{{d.date}}, {{d.time}}</div>
+<div style="font-size: 13px; color: #A39C96">{{d.dateTime}}</div>
 </div>
 <span style="font-size: 12px; font-weight: 600; {{d.badgeStyle}}; padding: 6px 12px; border-radius: 999px; white-space: nowrap">{{d.badge}}</span>
 </div>
@@ -1185,7 +1185,7 @@ const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
-const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub'];
+const PERSIST_KEYS = ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1651,7 +1651,7 @@ class Component extends DCLogic {
   }
   bankApply(acc, j) {
     {
-      const cur = (this.state.bankTx || {})[acc] || [], byId = {};
+      const cur = ((this.state.bankTx || {})[acc] || []).filter((t) => !j.from || t.date < j.from), byId = {};
       cur.forEach((t) => { byId[t.id] = t; });
       (j.txs || []).forEach((t) => { byId[t.id] = t; });
       const list = Object.keys(byId).map((k) => byId[k]).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -1659,6 +1659,19 @@ class Component extends DCLogic {
       if (j.link) links[acc] = j.link; else if (links[acc]) links[acc] = Object.assign({}, links[acc], { synced: j.synced });
       this.setState({ bankTx: Object.assign({}, this.state.bankTx, { [acc]: list }), bankBal: j.balance !== null && j.balance !== undefined ? Object.assign({}, this.state.bankBal, { [acc]: j.balance }) : this.state.bankBal, bankSub: j.subs ? Object.assign({}, this.state.bankSub, { [acc]: j.subs }) : this.state.bankSub, bankLinks: links, bankBusy: Object.assign({}, this.state.bankBusy, { [acc]: false }) });
     }
+  }
+  openTx(t, back) {
+    const s = this.state;
+    if (t.rid) { this.setState({ backTo: back, tab: 'detail', sel: t.rid, openItem: null }); return; }
+    if (!t.src || t.src.indexOf('t:') !== 0) return;
+    const tid = t.src.slice(2), id = 'u' + Date.now().toString(36);
+    this.setState({
+      userRcpts: [{ id: id, shop: t.title, day: t.day, time: '', cat: 'other', code: '', ekasa: false, items: [[t.title, '1 ks', Math.abs(t.amt)]], draft: true, bankTid: tid }].concat(s.userRcpts || []),
+      pay: Object.assign({}, s.pay, { [id]: t.acc }),
+      rcptType: t.amt > 0 ? Object.assign({}, s.rcptType, { [id]: 'in' }) : s.rcptType,
+      bankRid: Object.assign({}, s.bankRid, { [tid]: id }),
+      tab: 'detail', sel: id, backTo: back, addChoose: false, pendCat: null, dSheet: 'catpick', catTarget: 'rcpt', shopQ: '', openItem: null
+    });
   }
   bankTxs() {
     if (LIVE) {
@@ -1817,7 +1830,7 @@ class Component extends DCLogic {
       const n = items.length;
       const c = catById[rCat];
       return {
-        id: r.id, shop: rShop(r), rawShop: r.shop, day: r.day, date: r.day + '. 12.', time: r.time, code: r.code, catId: rCat,
+        id: r.id, shop: rShop(r), rawShop: r.shop, day: r.day, date: r.day + '. 12.', time: r.time, dateTime: r.day + '. 12.' + (r.time ? ', ' + r.time : ''), code: r.code, catId: rCat,
         catName: c.name, tint: c.tint, color: c.color, initial: rShop(r).charAt(0).toUpperCase(), logo: logoOf(rShop(r)), hasLogo: !!logoOf(rShop(r)),
         vat: typeof r.vat === 'number' ? r.vat : undefined,
         isUser: r.ekasa === false && !!(s.userRcpts || []).find((u) => u.id === r.id), noShop: !r.shop && !s.rcptAgent[r.id],
@@ -1992,6 +2005,7 @@ class Component extends DCLogic {
     const usedR = {};
     this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
       let r = t.rid ? rById[t.rid] : null;
+      if (!r && (s.bankRid || {})[t.id.replace(/^b/, '')]) r = rById[s.bankRid[t.id.replace(/^b/, '')]] || null;
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
@@ -2066,7 +2080,7 @@ class Component extends DCLogic {
         initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
         amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
-        open: () => { if (t.rid) this.setState({ backTo: s.tab, tab: 'detail', sel: t.rid, openItem: null }); }
+        open: () => this.openTx(t, s.tab)
       };
     });
     // Dnes
@@ -2075,7 +2089,7 @@ class Component extends DCLogic {
       return {
         title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
         amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
-        open: () => { if (t.rid) this.setState({ backTo: s.tab, tab: 'detail', sel: t.rid, openItem: null }); else this.setState({ tab: 'accs', acc: t.acc }); }
+        open: () => { if (t.rid || (t.src || '').indexOf('t:') === 0) this.openTx(t, s.tab); else this.setState({ tab: 'accs', acc: t.acc }); }
       };
     });
     const chips = accDefs.map((a) => ({ name: a.name, color: a.color, balanceFmt: this.fmt(balOf(a)), open: () => this.setState({ tab: 'accs', acc: a.id }) }));
@@ -2421,7 +2435,7 @@ class Component extends DCLogic {
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
-        ...swRow(t.src || ('x:' + t.day + t.title), () => { if (t.rid) this.setState({ backTo: 'home', tab: 'detail', sel: t.rid, openItem: null }); })
+        ...swRow(t.src || ('x:' + t.day + t.title), () => this.openTx(t, 'home'))
       };
     });
     const dayPlan = s.planned.filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {

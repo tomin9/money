@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.79
+ * Version:           1.4.80
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.79' );
+define( 'EMONEY_VERSION', '1.4.80' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -833,9 +833,11 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		}
 		$links[ $acc ]['synced'] = time();
 		update_user_meta( $user_id, 'emoney_bank', $links );
-		return rest_ensure_response( array( 'txs' => $r['txs'], 'balance' => $r['balance'], 'subs' => array( $r['sub'] ), 'synced' => time() ) );
+		return rest_ensure_response( array( 'txs' => $r['txs'], 'balance' => $r['balance'], 'subs' => array( $r['sub'] ), 'synced' => time(), 'from' => $r['from'] ) );
 	}
-	$from    = gmdate( 'Y-m-d', $link['synced'] ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
+	$full    = empty( $link['v'] ) || (int) $link['v'] < 2; // prvé stiahnutie po zmene identifikátorov – celé obdobie, appka nahradí staré
+	$from    = gmdate( 'Y-m-d', $link['synced'] && ! $full ? $link['synced'] - 10 * DAY_IN_SECONDS : time() - 90 * DAY_IN_SECONDS );
+	$seen    = array();
 	$txs     = array();
 	$balance = null;
 	$subs    = array();
@@ -897,10 +899,12 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 				$who  = $out ? ( $x['creditor']['name'] ?? '' ) : ( $x['debtor']['name'] ?? '' );
 				$info = is_array( $x['remittance_information'] ?? null ) ? implode( ' ', $x['remittance_information'] ) : '';
 				$date = (string) ( $x['booking_date'] ?? ( $x['value_date'] ?? '' ) );
-				$id   = (string) ( $x['entry_reference'] ?? ( $x['transaction_id'] ?? md5( $uid . $date . $amt . $who . $info ) ) );
+				$key  = $uid . '|' . $date . '|' . round( $amt, 2 ) . '|' . trim( $who ) . '|' . trim( $info );
+				$seen[ $key ] = isset( $seen[ $key ] ) ? $seen[ $key ] + 1 : 1; // rovnaké pohyby v ten istý deň sa rozlíšia poradím
+				$id   = $key . '|' . $seen[ $key ];
 				$txs[] = array(
 					'uid'   => $uid,
-					'id'    => substr( md5( $uid . '|' . $id ), 0, 16 ),
+					'id'    => substr( md5( $id ), 0, 16 ),
 					'date'  => $date,
 					'amt'   => round( $amt, 2 ),
 					'title' => trim( $who ) !== '' ? trim( $who ) : ( trim( $info ) !== '' ? trim( $info ) : ( $out ? 'Platba' : 'Príjem' ) ),
@@ -912,9 +916,10 @@ function emoney_rest_bank_sync( WP_REST_Request $req ) {
 		} while ( $cont && $pages < 20 );
 	}
 	$links[ $acc ]['synced']   = time();
+	$links[ $acc ]['v']        = 2;
 	$links[ $acc ]['accounts'] = array_values( $meta );
 	update_user_meta( $user_id, 'emoney_bank', $links );
-	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time() ) );
+	return rest_ensure_response( array( 'txs' => $txs, 'balance' => $balance, 'subs' => $subs, 'synced' => time(), 'from' => $from ) );
 }
 
 /* ---------- Fio banka cez vlastné API (token iba na čítanie) ---------- */
@@ -996,6 +1001,7 @@ function emoney_fio_fetch( $token, $since ) {
 		'txs'     => $txs,
 		'balance' => 'EUR' === $cur ? $bal : null,
 		'iban'    => $iban,
+		'from'    => $from,
 		'sub'     => array( 'uid' => $uid, 'name' => 'Fio účet', 'iban' => $iban, 'currency' => $cur, 'balance' => $bal ),
 	);
 }
@@ -1032,6 +1038,7 @@ function emoney_rest_bank_fio( WP_REST_Request $req ) {
 			'balance' => $r['balance'],
 			'subs'    => array( $r['sub'] ),
 			'synced'  => time(),
+			'from'    => $r['from'],
 			'link'    => $pub['links'][ $acc ],
 		)
 	);
