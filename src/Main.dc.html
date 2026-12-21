@@ -1889,6 +1889,16 @@ class Component extends DCLogic {
   }
   bankTxs() {
     if (LIVE) {
+      const st0 = this.state, c0 = this._btCache;
+      if (c0 && c0.a === st0.bankTx && c0.b === st0.accHid && c0.c === st0.fx) return c0.v; // rovnaké dáta – bez prepočtu
+      const v0 = this.bankTxsRaw();
+      this._btCache = { a: st0.bankTx, b: st0.accHid, c: st0.fx, v: v0 };
+      return v0;
+    }
+    return this.bankTxsRaw();
+  }
+  bankTxsRaw() {
+    if (LIVE) {
       const out = [], bt = this.state.bankTx || {};
       const fx = this.state.fx || (window.BLOCKY && window.BLOCKY.fx) || {};
       Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => {
@@ -2083,6 +2093,11 @@ class Component extends DCLogic {
     const fa = (acc) => !hAcc || acc === hAcc;
 
     // Výdavky po kategóriách: položky bločkov + ručné výdavky
+    let rIdx0 = null;
+    const rMatch = (acc, amt, day, used) => { // bloček na tom istom účte s rovnakou sumou (±3 dni)
+      if (!rIdx0) { rIdx0 = {}; all.forEach((x) => { if (x.isIncome) return; const k = payOf(x.id) + '|' + Math.round((x.total || 0) * 100); (rIdx0[k] = rIdx0[k] || []).push(x); }); }
+      return (rIdx0[acc + '|' + Math.round(-amt * 100)] || []).find((x) => Math.abs(x.day - day) <= 3 && !used[x.id]) || null;
+    };
     const spendAll = [];
     all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
@@ -2093,7 +2108,7 @@ class Component extends DCLogic {
       this.bankTxs().forEach((t) => {
         if (hid['t:' + t.id] || !(t.amt < 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
         if (br1[t.id] || br1[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ráta sa cez záznam
-        const r1 = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !used1[x.id]);
+        const r1 = rMatch(t.acc, t.amt, t.day, used1);
         if (r1) { used1[r1.id] = true; return; } // zodpovedá bločku
         spendAll.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
       });
@@ -2322,7 +2337,7 @@ class Component extends DCLogic {
     this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
       let r = t.rid ? rById[t.rid] : null;
       { const br = s.bankRid || {}, rk = br[t.id] || br[t.id.replace(/^b/, '')]; if (rk && rById[rk]) r = rById[rk]; } // pohyb z banky už prevzatý do záznamu
-      if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
+      if (!r && t.bank && t.amt < 0) r = rMatch(t.acc, t.amt, t.day, usedR);
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
       txList.push({ cur: t.cur || 'EUR', oamt: t.oamt, raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
@@ -2777,7 +2792,7 @@ class Component extends DCLogic {
     }
     const allMonth = s.calSel == null;
     const lastIdx = firstIdx + dim - 1;
-    const inRange = (d) => (allMonth ? d >= firstIdx - 366 && d <= lastIdx : d === s.calSel); // zobrazený mesiac a pod ním všetko staršie (rok dozadu)
+    const inRange = (d) => (allMonth ? d >= firstIdx - (s.calMore || 45) && d <= lastIdx : d === s.calSel); // zobrazený mesiac a pod ním staršie – ďalšie sa dočítajú pri posúvaní
     const dLabel = (d) => { const x = new Date(Date.UTC(2026, 11, d)); return x.getUTCDate() + '. ' + (x.getUTCMonth() + 1) + '. · '; };
     const selDt = new Date(Date.UTC(2026, 11, allMonth ? TODAY : s.calSel));
     // vymazanie položky (potiahnutím doľava v zozname)
@@ -2981,6 +2996,7 @@ class Component extends DCLogic {
       listScroll: (e) => {
         if (e.target !== e.currentTarget) return;
         const y = e.target.scrollTop;
+        if (y + e.target.clientHeight > e.target.scrollHeight - 900 && (this.state.calMore || 45) < 730 && !this.calMoreBusy) { this.calMoreBusy = true; this.setState({ calMore: (this.state.calMore || 45) + 60 }, () => { this.calMoreBusy = false; }); }
         this.navTrack(y, 'cal');
         this.calDir = y > (this.calLastY || 0) ? 1 : y < (this.calLastY || 0) ? -1 : this.calDir;
         this.calLastY = y;
