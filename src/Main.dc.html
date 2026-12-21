@@ -248,7 +248,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 
 <section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px">
-<span style="flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="max-width: 100%; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="display: flex; align-items: center; gap: 6px; border: 0; background: rgba(255,255,255,0.07); color: #F3EFEB; font: inherit; font-size: 13px; padding: 4px 8px 4px 10px; border-radius: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if></div>
 <div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
 <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
@@ -291,7 +291,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
 </sc-if>
 <sc-for list="{{sv.rows}}" as="c" hint-placeholder-count="4">
-<div style="display: flex; flex-direction: column; gap: 7px; padding: 0 4px">
+<div onClick="{{c.tap}}" style="display: flex; flex-direction: column; gap: 7px; padding: 0 4px; opacity: {{c.op}}; transition: opacity 0.2s">
 <div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
 <span style="width: 8px; height: 8px; border-radius: 4px; flex: none; background: {{c.color}}"></span>
 <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span>
@@ -2049,6 +2049,12 @@ class Component extends DCLogic {
       };
     }).filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount);
 
+    // Graf (po ťuknutí na kategóriu len výdavky tej kategórie)
+    const fCat = s.spendCat && cats.find((c) => c.id === s.spendCat) ? s.spendCat : null;
+    const fCatDef = fCat ? cats.find((c) => c.id === fCat) : null;
+    const spendC = fCat ? spend.filter((x) => x.cat === fCat) : spend;
+    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : 1;
+    const totalC = fCat ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
     // Graf
     const off = s.chartOff || 0;
     const wdShort = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
@@ -2058,24 +2064,25 @@ class Component extends DCLogic {
     const firstDay = wk0 + off * 7;
     const week = [0, 1, 2, 3, 4, 5, 6].map((k) => {
       const dd = firstDay + k; const dt = new Date(Date.UTC(2026, 11, dd));
-      return { label: wdShort[dt.getUTCDay()], sub: dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1), v: spend.filter((x) => x.day === dd).reduce((a, x) => a + x.amt, 0) };
+      return { label: wdShort[dt.getUTCDay()], sub: dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1), v: spendC.filter((x) => x.day === dd).reduce((a, x) => a + x.amt, 0) };
     });
     const mSample = [559.9, 634.8, 471.25, 588.1, 512.4, 498.3, 603.7, 545.2, 520.9, 610.4, 577.6, 489.0];
     const months = [-5, -4, -3, -2, -1, 0].map((k) => {
       const m = off * 6 + k; const dt = new Date(Date.UTC(2026, 11 + m, 1));
-      if (LIVE) { const cm = CUR_OFF + m, dt2 = new Date(Date.UTC(2026, 11 + cm, 1)); return { label: monCap[dt2.getUTCMonth()], sub: String(dt2.getUTCFullYear()), v: spend.filter((x) => monthOffOf(x.day) === cm).reduce((a, x) => a + x.amt, 0) }; }
-      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? total : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share) };
+      if (LIVE) { const cm = CUR_OFF + m, dt2 = new Date(Date.UTC(2026, 11 + cm, 1)); return { label: monCap[dt2.getUTCMonth()], sub: String(dt2.getUTCFullYear()), v: spendC.filter((x) => monthOffOf(x.day) === cm).reduce((a, x) => a + x.amt, 0) }; }
+      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share * fShare) };
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 3 + k; return { label: String(y), sub: '', v: LIVE ? spend.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share }; });
+    const years = [-2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 3 + k; return { label: String(y), sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
       : s.period === 'month' ? months[0].label + (months[0].sub !== months[5].sub ? ' ' + months[0].sub : '') + ' – ' + months[5].label + ' ' + months[5].sub
       : years[0].label + ' – ' + years[2].label;
-    const chart = s.period === 'week' ? this.buildChart(week, 'deň', accent)
-      : s.period === 'month' ? this.buildChart(months, 'mesiac', accent) : this.buildChart(years, 'rok', accent);
+    const cAccent = fCatDef ? fCatDef.color : accent;
+    const chart = s.period === 'week' ? this.buildChart(week, 'deň', cAccent)
+      : s.period === 'month' ? this.buildChart(months, 'mesiac', cAccent) : this.buildChart(years, 'rok', cAccent);
     const chartGo = (d) => { const n = Math.min(0, off + d); if (n !== off) this.setState({ chartSel: null, chartOff: n, chartDir: d > 0 ? 'L' : 'R', chartN: (s.chartN || 0) + 1 }); };
     const chartSwipe = (x, y) => {
       const st = this.chs; this.chs = null; if (!st) return;
@@ -2098,7 +2105,7 @@ class Component extends DCLogic {
     const chartCats = cats.map((c) => {
       const amt = entries.filter((x) => x.cat === c.id).reduce((a, x) => a + x.amt, 0);
       const pc = cTot ? Math.round(amt / cTot * 100) : 0;
-      return { name: c.name, color: c.color, amount: amt, amountFmt: this.fmt(amt), pct: pc + '%', share: pc + ' %' };
+      return { id: c.id, name: c.name, color: c.color, amount: amt, amountFmt: this.fmt(amt), pct: pc + '%', share: pc + ' %' };
     }).filter((c) => c.amount > 0.004).sort((a, b) => b.amount - a.amount);
     chart.bars = chart.bars.map((b, i) => {
       const on = bSel === i, dim = bSel != null && !on;
@@ -2112,6 +2119,7 @@ class Component extends DCLogic {
     const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : series[bSel].label;
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
+      catOn: !!fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, chartSel: null }),
       catScope: this.fmt(cTot),
       range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
       anim: s.chartDir ? 'animation: cal' + s.chartDir + (s.chartN % 2) + ' 0.25s ease-out;' : '',
@@ -2477,9 +2485,9 @@ class Component extends DCLogic {
       const y = Number(series[i].label); if (LIVE) return incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
-    const svRow = (name, amt, max, color, extra) => Object.assign({ name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
+    const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
-    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: c.share, pct: c.pct }));
+    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: c.share, pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
