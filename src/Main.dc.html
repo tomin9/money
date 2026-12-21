@@ -1871,7 +1871,7 @@ class Component extends DCLogic {
         style: 'width: 22px; height: ' + h + '%; border-radius: 11px 11px 3px 3px; background: linear-gradient(0deg, ' + accent + ' 0%, #F5D3BC 100%);' + glow
       };
     });
-    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(avg), hasAvg: avg > 0.004 };
+    return { ticks: ticks, bars: bars, avgPos: (avg / max * 100) + '%', avgLabel: 'Ø ' + this.fmt(Math.round(avg)).replace(/,00(?=\s)/, ''), hasAvg: avg > 0.004 };
   }
   renderVals() {
     const s = this.state;
