@@ -2035,7 +2035,7 @@ class Component extends DCLogic {
         catName: c.name, tint: c.tint, color: c.color, initial: logoSOf(rShop(r)).indexOf('padding') === 0 ? '' : rShop(r).charAt(0).toUpperCase(), logo: logoOf(rShop(r)), logoS: logoSOf(rShop(r)), hasLogo: !!logoOf(rShop(r)),
         vat: typeof r.vat === 'number' ? r.vat : undefined,
         isUser: r.ekasa === false && !!(s.userRcpts || []).find((u) => u.id === r.id), noShop: !r.shop && !s.rcptAgent[r.id],
-        isEkasa: r.ekasa !== false, badge: r.ekasa === false ? 'Ručne' : 'eKasa ✓', badgeStyle: r.ekasa === false ? 'color: #D8D2CC; background: rgba(255,255,255,0.08)' : 'color: #8FD9B4; background: rgba(108,197,154,0.14)', codeLabel: r.code ? 'Doklad ' + r.code : 'Zadané ručne',
+        isEkasa: r.ekasa !== false, badge: r.ekasa === false ? (((s.userRcpts || []).find((u) => u.id === r.id) || {}).bankTid ? 'Z banky' : 'Ručne') : 'eKasa ✓', badgeStyle: r.ekasa === false ? (((s.userRcpts || []).find((u) => u.id === r.id) || {}).bankTid ? 'color: #A9C1F5; background: rgba(141,169,240,0.14)' : 'color: #D8D2CC; background: rgba(255,255,255,0.08)') : 'color: #8FD9B4; background: rgba(108,197,154,0.14)', codeLabel: r.code ? 'Doklad ' + r.code : 'Zadané ručne',
         isIncome: s.rcptType[r.id] === 'in', isTransfer: s.rcptType[r.id] === 'tr', total: total, totalFmt: this.fmt(total), items: items,
         count: n + (n < 5 ? ' položky' : ' položiek'),
         open: () => this.setState({ backTo: s.tab, tab: 'detail', sel: r.id, openItem: null, shopEdit: false, dSheet: null, addChoose: false })
