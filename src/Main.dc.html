@@ -283,8 +283,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 </section>
 <div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 20px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 20px); flex: none"></div></div>
-<div class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 0 16px 110px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px); mask-image: linear-gradient(180deg, transparent 0, #000 10px)">
-<section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px 18px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+<div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 96px">
+<section style="flex: 1 1 auto; min-height: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; overflow: hidden">
+<div class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 20px 18px">
 <div style="display: flex; flex-direction: column; gap: 16px; {{sv.anim}}">
 <sc-if value="{{sv.drill}}" hint-placeholder-val="{{ false }}"><button onClick="{{sv.drillBack}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0 4px; font: inherit; font-size: 15px; font-weight: 600; color: #F3EFEB; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span style="width: 8px; height: 8px; border-radius: 4px; background: {{sv.drillColor}}"></span><span style="flex: 1">{{sv.drillName}}</span><span style="font-weight: 500">{{sv.drillAmt}}</span></button></sc-if>
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
@@ -308,6 +309,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{sv.hasAction}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{sv.action}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.06); color: #F5D3BC; font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 18px">{{sv.actionLabel}}</button>
 </sc-if>
+</div>
 </div>
 </section>
 </div>
