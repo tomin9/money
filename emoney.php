@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.80
+ * Version:           1.4.81
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.80' );
+define( 'EMONEY_VERSION', '1.4.81' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -35,8 +35,20 @@ function emoney_capability() {
 	return (string) apply_filters( 'emoney_capability', 'manage_options' );
 }
 
+/* správca + používatelia, ktorým správca povolil prístup v Nastavenia → eMoney – banka */
+function emoney_user_allowed( $user_id ) {
+	$user_id = (int) $user_id;
+	if ( $user_id <= 0 ) {
+		return false;
+	}
+	if ( user_can( $user_id, emoney_capability() ) ) {
+		return true;
+	}
+	return in_array( $user_id, array_map( 'intval', (array) get_option( 'emoney_users', array() ) ), true );
+}
+
 function emoney_can_use() {
-	return is_user_logged_in() && current_user_can( emoney_capability() );
+	return is_user_logged_in() && emoney_user_allowed( get_current_user_id() );
 }
 
 /* ---------------------------------------------------------------------------
@@ -104,7 +116,7 @@ function emoney_template_redirect() {
 		emoney_login_page();
 		exit;
 	}
-	if ( ! current_user_can( emoney_capability() ) ) {
+	if ( ! emoney_can_use() ) {
 		status_header( 403 );
 		emoney_login_page( 'Tento účet nemá prístup k appke eMoney.', true );
 		exit;
@@ -255,10 +267,12 @@ function emoney_output_app() {
 		'data'    => emoney_get_data( $user_id ),
 		'version' => EMONEY_VERSION,
 		'user'    => array(
+			'id'    => $user_id,
 			'name'  => wp_get_current_user()->display_name,
 			'email' => wp_get_current_user()->user_email,
 		),
 		'logout'  => wp_logout_url( home_url( '/' . emoney_slug() . '/' ) ),
+		'addAccount' => wp_logout_url( wp_login_url( home_url( '/' . emoney_slug() . '/' ) ) ),
 		'bank'    => emoney_bank_public( $user_id ),
 	);
 	$slug     = emoney_slug();
@@ -390,6 +404,72 @@ function emoney_register_bank_routes() {
 	}
 }
 add_action( 'rest_api_init', 'emoney_register_bank_routes' );
+
+/* ---------- prepínanie medzi účtmi na tomto zariadení ----------
+ * Každé prihlásenie si v prehliadači uloží tajný kľúč zariadenia (v databáze len jeho hash).
+ * Prepnutie na iný účet overí kľúč a nastaví prihlásenie bez hesla. */
+function emoney_register_switch_routes() {
+	register_rest_route( 'emoney/v1', '/switch/remember', array( 'methods' => 'POST', 'callback' => 'emoney_rest_switch_remember', 'permission_callback' => 'emoney_can_use' ) );
+	register_rest_route( 'emoney/v1', '/switch/forget', array( 'methods' => 'POST', 'callback' => 'emoney_rest_switch_forget', 'permission_callback' => '__return_true' ) );
+	register_rest_route( 'emoney/v1', '/switch/to', array( 'methods' => 'POST', 'callback' => 'emoney_rest_switch_to', 'permission_callback' => '__return_true' ) );
+}
+add_action( 'rest_api_init', 'emoney_register_switch_routes' );
+
+function emoney_switch_tokens( $user_id ) {
+	$t = get_user_meta( $user_id, 'emoney_devices', true );
+	return is_array( $t ) ? $t : array();
+}
+
+function emoney_rest_switch_remember() {
+	$user_id = get_current_user_id();
+	$tokens  = emoney_switch_tokens( $user_id );
+	if ( count( $tokens ) >= 10 ) {
+		asort( $tokens );
+		$tokens = array_slice( $tokens, -9, null, true );
+	}
+	$token                          = wp_generate_password( 48, false, false );
+	$tokens[ hash( 'sha256', $token ) ] = time();
+	update_user_meta( $user_id, 'emoney_devices', $tokens );
+	$u = wp_get_current_user();
+	return rest_ensure_response( array( 'id' => $user_id, 'token' => $token, 'name' => $u->display_name, 'email' => $u->user_email ) );
+}
+
+function emoney_switch_check( WP_REST_Request $req ) {
+	$id    = (int) $req->get_param( 'id' );
+	$token = (string) $req->get_param( 'token' );
+	if ( $id <= 0 || strlen( $token ) < 20 || ! get_userdata( $id ) ) {
+		return 0;
+	}
+	$tokens = emoney_switch_tokens( $id );
+	return isset( $tokens[ hash( 'sha256', $token ) ] ) ? $id : 0;
+}
+
+function emoney_rest_switch_to( WP_REST_Request $req ) {
+	$id = emoney_switch_check( $req );
+	if ( ! $id ) {
+		return new WP_Error( 'emoney_switch', 'Tento účet treba prihlásiť znova.', array( 'status' => 403 ) );
+	}
+	if ( ! emoney_user_allowed( $id ) ) {
+		return new WP_Error( 'emoney_switch', 'Tento účet nemá prístup k appke eMoney.', array( 'status' => 403 ) );
+	}
+	$tokens = emoney_switch_tokens( $id );
+	$tokens[ hash( 'sha256', (string) $req->get_param( 'token' ) ) ] = time();
+	update_user_meta( $id, 'emoney_devices', $tokens );
+	wp_clear_auth_cookie();
+	wp_set_current_user( $id );
+	wp_set_auth_cookie( $id, true, is_ssl() );
+	return rest_ensure_response( array( 'ok' => true ) );
+}
+
+function emoney_rest_switch_forget( WP_REST_Request $req ) {
+	$id = emoney_switch_check( $req );
+	if ( $id ) {
+		$tokens = emoney_switch_tokens( $id );
+		unset( $tokens[ hash( 'sha256', (string) $req->get_param( 'token' ) ) ] );
+		update_user_meta( $id, 'emoney_devices', $tokens );
+	}
+	return rest_ensure_response( array( 'ok' => true ) );
+}
 
 function emoney_rest_get_state() {
 	return rest_ensure_response( array( 'data' => emoney_get_data( get_current_user_id() ) ) );
@@ -1066,7 +1146,12 @@ function emoney_bank_settings_page() {
 		);
 		echo '<div class="updated"><p>Uložené.</p></div>';
 	}
+	if ( isset( $_POST['emoney_users_save'] ) && check_admin_referer( 'emoney_users' ) ) {
+		update_option( 'emoney_users', array_values( array_filter( array_map( 'intval', (array) wp_unslash( $_POST['emoney_users'] ?? array() ) ) ) ), false );
+		echo '<div class="updated"><p>Prístupy uložené.</p></div>';
+	}
 	$cfg = emoney_eb_settings();
+	$allowed = array_map( 'intval', (array) get_option( 'emoney_users', array() ) );
 	?>
 	<div class="wrap">
 		<h1>eMoney – napojenie na banku</h1>
@@ -1085,6 +1170,18 @@ function emoney_bank_settings_page() {
 				<tr><th><label for="emoney_eb_key">Súkromný kľúč (PEM)</label></th><td><textarea id="emoney_eb_key" name="emoney_eb_key" rows="8" class="large-text code" placeholder="<?php echo $cfg['key'] ? esc_attr( 'Kľúč je uložený – nechaj prázdne, ak ho nemeníš' ) : '-----BEGIN PRIVATE KEY-----'; ?>"></textarea></td></tr>
 			</table>
 			<p><button type="submit" name="emoney_eb_save" class="button button-primary">Uložiť</button></p>
+		</form>
+		<h2>Kto môže používať eMoney</h2>
+		<p>Správcovia webu majú prístup vždy. Ďalším používateľom ho tu povolíš – každý má v appke vlastné údaje. V appke sa medzi účtami prepína podržaním profilovej ikonky vľavo hore.</p>
+		<form method="post">
+			<?php wp_nonce_field( 'emoney_users' ); ?>
+			<table class="form-table"><tr><th>Používatelia</th><td>
+			<?php foreach ( get_users( array( 'orderby' => 'display_name', 'number' => 200 ) ) as $u ) : ?>
+				<?php $admin = user_can( $u, emoney_capability() ); ?>
+				<label style="display:block;margin:4px 0"><input type="checkbox" name="emoney_users[]" value="<?php echo (int) $u->ID; ?>" <?php checked( $admin || in_array( (int) $u->ID, $allowed, true ) ); ?> <?php disabled( $admin ); ?>> <?php echo esc_html( $u->display_name . ' (' . $u->user_email . ')' ); ?><?php echo $admin ? ' – správca' : ''; ?></label>
+			<?php endforeach; ?>
+			</td></tr></table>
+			<p><button type="submit" name="emoney_users_save" class="button button-primary">Uložiť prístupy</button></p>
 		</form>
 	</div>
 	<?php

@@ -1146,13 +1146,26 @@ Odfotiť alebo vybrať fotku
 </sc-if>
 <sc-if value="{{homeLike}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; top: 40px; left: 16px; right: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; pointer-events: none">
-<button onClick="{{openProfile}}" aria-label="Profil" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #F3EFEB; font-size: 16px; font-weight: 600; letter-spacing: 0.3px; overflow: hidden; padding: 0"><sc-if value="{{hasAvatar}}" hint-placeholder-val="{{ false }}"><img src="{{avatar}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{noAvatar}}" hint-placeholder-val="{{ true }}">{{profInitials}}</sc-if></button>
+<button onClick="{{openProfile}}" onPointerDown="{{profDown}}" onPointerUp="{{profUp}}" onPointerLeave="{{profUp}}" onPointerCancel="{{profUp}}" onContextMenu="{{noMenu}}" aria-label="Profil" style="-webkit-touch-callout: none; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #F3EFEB; font-size: 16px; font-weight: 600; letter-spacing: 0.3px; overflow: hidden; padding: 0"><sc-if value="{{hasAvatar}}" hint-placeholder-val="{{ false }}"><img src="{{avatar}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{noAvatar}}" hint-placeholder-val="{{ true }}">{{profInitials}}</sc-if></button>
 <button onClick="{{openSearch}}" aria-label="Hľadať" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); pointer-events: auto; display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
 </button>
 </div>
 </sc-if>
 
+<sc-if value="{{am.on}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{am.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: subIn 0.2s ease"></div>
+<div style="position: fixed; z-index: 71; left: 16px; top: calc(env(safe-area-inset-top) + 100px); width: min(320px, calc(100vw - 32px)); border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(40,35,32,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 18px 50px rgba(0,0,0,0.5); padding: 8px; animation: subIn 0.2s ease">
+<div style="padding: 10px 12px 6px; font-size: 12px; letter-spacing: 0.6px; color: #8D8781">ÚČTY NA TOMTO ZARIADENÍ</div>
+<sc-for list="{{am.rows}}" as="a" hint-placeholder-count="2"><div style="display: flex; align-items: center"><button onClick="{{a.pick}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; background: transparent; color: #F3EFEB; text-align: left; border-radius: 18px">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 14px; font-weight: 600"><sc-if value="{{a.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{a.img}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{a.noImg}}" hint-placeholder-val="{{ true }}">{{a.ini}}</sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span><span style="font-size: 12px; color: #A39C96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.sub}}</span></span>
+<sc-if value="{{a.me}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D3BC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
+</button><sc-if value="{{a.notMe}}" hint-placeholder-val="{{ false }}"><button onClick="{{a.forget}}" aria-label="Odobrať účet" style="width: 36px; height: 36px; flex: none; border: 0; background: transparent; color: #8D8781; font-size: 18px">×</button></sc-if></div></sc-for>
+<div style="height: 1px; background: rgba(255,255,255,0.08); margin: 6px 10px"></div>
+<button onClick="{{am.add}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; background: transparent; color: #F3EFEB; text-align: left; font-size: 15px; border-radius: 18px"><span style="width: 40px; height: 40px; flex: none; border-radius: 20px; border: 1px dashed rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #CFC8C2">+</span>Pridať účet</button>
+</div>
+</sc-if>
 <sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
 <nav data-tabbar="1" aria-label="Hlavné menu" style="position: absolute; left: 14px; right: 14px; bottom: 6px; z-index: 8; height: 56px; padding: 0 5px; box-sizing: border-box; border-radius: 28px; border: 1px solid rgba(255,255,255,0.12); background: rgba(52,45,41,0.45); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; align-items: center">
 <sc-for list="{{tabBar}}" as="b" hint-placeholder-count="5">
@@ -1206,7 +1219,26 @@ class Component extends DCLogic {
   }
   // Rozloženie Prehľadu (widgety a poradie) sa pamätá v prehliadači, aby prežilo aktualizácie
   layoutKey() { return 'blocky-layout-v1'; }
+  acctList() { try { const l = JSON.parse(window.localStorage.getItem('emoney_accounts') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  acctSave(l) { try { window.localStorage.setItem('emoney_accounts', JSON.stringify(l)); } catch (e) {} this.setState({ acctTick: Date.now() }); }
+  acctPost(path, body) {
+    const B = window.BLOCKY || {};
+    return fetch(B.rest + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, path.indexOf('remember') >= 0 ? { 'X-WP-Nonce': B.nonce } : {}), body: JSON.stringify(body || {}) })
+      .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j && j.message || 'Chyba ' + r.status); return j; }));
+  }
+  acctRemember() {
+    const B = window.BLOCKY || {}, me = B.user || {};
+    if (!B.live || !me.id) return;
+    const l = this.acctList(), cur = l.find((a) => a.id === me.id);
+    if (cur && cur.token) { if (cur.name !== me.name || cur.email !== me.email || cur.avatar !== (this.state.avatar || '')) { cur.name = me.name; cur.email = me.email; cur.avatar = this.state.avatar || ''; this.acctSave(l); } return; }
+    this.acctPost('switch/remember').then((j) => {
+      const l2 = this.acctList().filter((a) => a.id !== j.id);
+      l2.push({ id: j.id, token: j.token, name: j.name, email: j.email, avatar: this.state.avatar || '' });
+      this.acctSave(l2);
+    }).catch(() => {});
+  }
   componentDidMount() {
+    setTimeout(() => this.acctRemember(), 1500);
     if (LIVE && BLOCKY_CFG.data && typeof BLOCKY_CFG.data === 'object') {
       const pd = {};
       PERSIST_KEYS.forEach((k) => { if (BLOCKY_CFG.data[k] !== undefined && BLOCKY_CFG.data[k] !== null) pd[k] = BLOCKY_CFG.data[k]; });
@@ -3179,7 +3211,45 @@ class Component extends DCLogic {
       })(),
       groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
       cal: cal, isCal: tab === 'home' && !!s.calOn,
-      openCal: openCal, openProfile: () => this.setState({ tab: 'profile' }), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
+      openCal: openCal, openProfile: () => { if (this.lpFired) { this.lpFired = false; return; } this.setState({ tab: 'profile' }); },
+      profDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpFired = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {} this.acctRemember(); this.setState({ acctMenu: true }); }, 450); },
+      profUp: () => clearTimeout(this.lpT),
+      noMenu: (e) => e.preventDefault(),
+      am: (() => {
+        const B = window.BLOCKY || {}, meId = LIVE ? (B.user || {}).id : 'demo';
+        let l = LIVE ? this.acctList() : [{ id: 'demo', name: profName, email: profEmail, avatar: s.avatar || '' }];
+        if (!l.find((a) => a.id === meId)) l = [{ id: meId, name: profName, email: profEmail, avatar: s.avatar || '' }].concat(l);
+        l = l.slice().sort((a, b) => (b.id === meId) - (a.id === meId));
+        return {
+          on: !!s.acctMenu,
+          close: () => this.setState({ acctMenu: false }),
+          rows: l.map((a) => {
+            const me = a.id === meId, ini = String(a.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+            return {
+              name: a.name || a.email, email: a.email || '', me: me, ini: ini, img: me ? (s.avatar || '') : (a.avatar || ''), hasImg: !!(me ? s.avatar : a.avatar), noImg: !(me ? s.avatar : a.avatar),
+              busy: s.acctBusy === a.id, sub: s.acctBusy === a.id ? 'Prepínam…' : (a.email || ''),
+              pick: () => {
+                if (me) { this.setState({ acctMenu: false }); return; }
+                this.setState({ acctBusy: a.id });
+                this.acctPost('switch/to', { id: a.id, token: a.token }).then(() => { window.location.reload(); })
+                  .catch((e) => { this.setState({ acctBusy: null }); this.acctSave(this.acctList().filter((x) => x.id !== a.id)); window.alert(e.message + ' Pridaj ho cez „Pridať účet“.'); });
+              },
+              forget: () => {
+                if (me) return;
+                if (!window.confirm('Odobrať účet ' + (a.name || a.email) + ' z tohto zariadenia?')) return;
+                this.acctPost('switch/forget', { id: a.id, token: a.token }).catch(() => {});
+                this.acctSave(this.acctList().filter((x) => x.id !== a.id));
+              },
+              notMe: !me
+            };
+          }),
+          add: () => {
+            if (!LIVE) { window.alert('V náhľade sa ďalší účet pridať nedá – funguje to v appke na webe.'); return; }
+            if (!window.confirm('Prihlásiš sa ďalším účtom. Tento účet ostane uložený a prepneš sa naň podržaním profilovej ikonky.')) return;
+            window.location.href = B.addAccount || B.logout;
+          }
+        };
+      })(), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
       openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
       calPressed: s.calOn ? 'true' : 'false', calIconColor: s.calOn ? '#1B1715' : '#F3EFEB',
       calBtnFx: s.calOn ? 'background: linear-gradient(135deg, #F5D3BC, ' + accent + '); border-color: transparent; box-shadow: 0 6px 20px rgba(224,104,62,0.45)' : '',
