@@ -247,9 +247,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{isSpend}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 18px">
 
-<section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="flex: none; touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 16px 18px 18px; display: flex; flex-direction: column; gap: 18px">
+<section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="flex: none; touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 16px 6px 18px; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px">
-<div style="flex: 1 1 auto; min-width: 0; position: relative"><span style="display: block; max-width: 100%; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="position: absolute; left: 0; top: 100%; margin-top: 2px; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; white-space: nowrap; color: {{chart.catColor}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{chart.catColor}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div>
+<div style="flex: 1 1 auto; min-width: 0; position: relative"><div style="display: flex; align-items: center; gap: 2px; margin-left: -6px"><button onClick="{{chart.prev}}" aria-label="Predchádzajúce obdobie" style="flex: none; width: 20px; height: 32px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span style="min-width: 0; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span><button onClick="{{chart.next}}" aria-label="Ďalšie obdobie" style="flex: none; width: 20px; height: 32px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; opacity: {{chart.nextOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="position: absolute; left: 16px; top: 100%; margin-top: 2px; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; white-space: nowrap; color: {{chart.catColor}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{chart.catColor}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div>
 <div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
 <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.pick}}" aria-label="{{p.full}}" style="{{p.style}}">{{p.name}}</button>
@@ -281,6 +281,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </div>
 </sc-for>
 </div>
+<div style="display: flex; justify-content: center; gap: 6px; margin-top: 2px"><button onClick="{{chart.toOut}}" aria-label="Výdavky" style="border: 0; background: transparent; padding: 6px 2px; display: flex"><span style="{{chart.dotOut}}"></span></button><button onClick="{{chart.toIn}}" aria-label="Príjmy" style="border: 0; background: transparent; padding: 6px 2px; display: flex"><span style="{{chart.dotIn}}"></span></button></div>
 </section>
 <div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 20px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 20px); flex: none"></div></div>
 <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 96px">
@@ -2059,15 +2060,34 @@ class Component extends DCLogic {
       };
     }).filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount);
 
+    // Výdavky / Príjmy: potiahnutím grafu sa prepína smer
+    const inMode = s.spendMode === 'in';
+    const incAll = [];
+    {
+      const br0 = s.bankRid || {};
+      all.forEach((r) => { if (r.isIncome && !r.isTransfer) incAll.push({ cat: (r.items[0] && r.items[0].catId) || 'inc', amt: r.total || 0, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) }); });
+      s.manual.forEach((m) => { if (m.type !== 'out') incAll.push({ cat: 'inc', amt: m.total, day: m.day, acc: m.acc, who: m.merchant }); });
+      this.bankTxs().forEach((t) => {
+        if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid) return;
+        if (br0[t.id] || br0[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ten sa ráta vyššie
+        incAll.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+      });
+    }
+    const incX = incAll.filter((x) => fa(x.acc));
+    const spendX = inMode ? incX : spend;
+    const totalX = inMode ? incX.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
+    const shareX = inMode ? 1 : share;
+    const synthWho = inMode ? 'Zamestnávateľ' : 'Nezaradené';
+    const incDemo = (!hAcc || hAcc === 'vub') ? 1450 : 0;
     // Graf (po ťuknutí na kategóriu len výdavky tej kategórie)
     const fCat = s.spendCat && cats.find((c) => c.id === s.spendCat) ? s.spendCat : null;
     const whoPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const whoColor = (n) => { let h2 = 0; String(n).split('').forEach((ch) => { h2 = (h2 * 31 + ch.charCodeAt(0)) % 9973; }); return whoPal[h2 % whoPal.length]; };
     const fWho = !fCat && s.spendWho ? s.spendWho : null;
     const fCatDef = fCat ? cats.find((c) => c.id === fCat) : fWho ? { id: null, name: fWho, color: whoColor(fWho) } : null;
-    const spendC = fCat ? spend.filter((x) => x.cat === fCat) : fWho ? spend.filter((x) => (x.who || 'Nezaradené') === fWho) : spend;
-    const fShare = fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho && !LIVE ? (fWho === 'Nezaradené' ? 1 : 0) : fWho ? (() => { const all2 = spend.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
-    const totalC = fCat || fWho ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : total;
+    const spendC = fCat ? spendX.filter((x) => x.cat === fCat) : fWho ? spendX.filter((x) => (x.who || 'Nezaradené') === fWho) : spendX;
+    const fShare = inMode && fCat ? 0 : fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho && !LIVE ? (fWho === synthWho ? 1 : 0) : fWho ? (() => { const all2 = spendX.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
+    const totalC = fCat || fWho ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : totalX;
     // Graf
     const off = s.chartOff || 0;
     const wdShort = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
@@ -2083,17 +2103,17 @@ class Component extends DCLogic {
     const months = [-5, -4, -3, -2, -1, 0].map((k) => {
       const m = off * 6 + k; const dt = new Date(Date.UTC(2026, 11 + m, 1));
       if (LIVE) { const cm = CUR_OFF + m, dt2 = new Date(Date.UTC(2026, 11 + cm, 1)); return { label: monCap[dt2.getUTCMonth()], sub: String(dt2.getUTCFullYear()), v: spendC.filter((x) => monthOffOf(x.day) === cm).reduce((a, x) => a + x.amt, 0) }; }
-      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share * fShare), base: m === 0 ? total : (m > 0 ? 0 : mSample[(-m - 1) % 12] * share) };
+      return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : (inMode ? incDemo : mSample[(-m - 1) % 12] * shareX) * fShare), base: m === 0 ? totalX : (m > 0 ? 0 : (inMode ? incDemo : mSample[(-m - 1) % 12] * shareX)) };
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (fWho ? (y === 2026 ? spendC.reduce((a, x) => a + x.amt, 0) : 0) + (fWho === 'Nezaradené' ? Math.max(0, (ySample[y] || 5300) * share - (y === 2026 ? spend.reduce((a, x) => a + x.amt, 0) : 0)) : 0) : (ySample[y] || 5300) * share * fShare), base: (ySample[y] || 5300) * share }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (fWho ? (y === 2026 ? spendC.reduce((a, x) => a + x.amt, 0) : 0) + (fWho === synthWho ? Math.max(0, (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) - (y === 2026 ? spendX.reduce((a, x) => a + x.amt, 0) : 0)) : 0) : (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) * fShare), base: (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
       : s.period === 'month' ? months[0].label + (months[0].sub !== months[5].sub ? ' ' + months[0].sub : '') + ' – ' + months[5].label + ' ' + months[5].sub
       : years[0].y + ' – ' + years[5].y;
-    const cAccent = fCatDef ? fCatDef.color : accent;
+    const cAccent = fCatDef ? fCatDef.color : inMode ? '#4FB386' : accent;
     const chart = s.period === 'week' ? this.buildChart(week, 'deň', cAccent)
       : s.period === 'month' ? this.buildChart(months, 'mesiac', cAccent) : this.buildChart(years, 'rok', cAccent);
     const chartGo = (d) => { const n = Math.min(0, off + d); if (n !== off) this.setState({ chartSel: null, chartOff: n, chartDir: d > 0 ? 'L' : 'R', chartN: (s.chartN || 0) + 1 }); };
@@ -2101,17 +2121,18 @@ class Component extends DCLogic {
       const st = this.chs; this.chs = null; if (!st) return;
       const dx = x - st.x, dy = y - st.y;
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      chartGo(dx < 0 ? 1 : -1);
+      const nm = dx < 0 ? 'in' : 'out';
+      if (nm !== (s.spendMode || 'out')) this.setState({ spendMode: nm, spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: dx < 0 ? 'L' : 'R', chartN: (s.chartN || 0) + 1, svDir: dx < 0 ? 'L' : 'R', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; });
     };
     // Kategórie pod grafom: za celé zobrazené obdobie alebo za ťuknutý stĺpec
     const mix = [['food', 0.42], ['fuel', 0.2], ['home', 0.13], ['eat', 0.11], ['drug', 0.08], ['other', 0.06]];
-    const synth = (tot) => mix.map((m) => ({ cat: m[0], amt: tot * m[1] }));
+    const synth = (tot) => (inMode ? [{ cat: 'inc', amt: tot, who: 'Zamestnávateľ' }] : mix.map((m) => ({ cat: m[0], amt: tot * m[1] })));
     const series = s.period === 'week' ? week : s.period === 'month' ? months : years;
     const entriesFor = (i) => {
-      if (s.period === 'week') { const dd = firstDay + i; return spend.filter((x) => x.day === dd); }
-      if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spend.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spend : synth(series[i].base || 0); }
-      const yy = series[i].y; if (LIVE) return spend.filter((x) => dayDate(x.day).getUTCFullYear() === yy);
-      if (yy === 2026) { const rs = spend.reduce((a, x) => a + x.amt, 0); return spend.concat(synth(Math.max(0, (series[i].base || 0) - rs))); }
+      if (s.period === 'week') { const dd = firstDay + i; return spendX.filter((x) => x.day === dd); }
+      if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spendX.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spendX : synth(series[i].base || 0); }
+      const yy = series[i].y; if (LIVE) return spendX.filter((x) => dayDate(x.day).getUTCFullYear() === yy);
+      if (yy === 2026) { const rs = spendX.reduce((a, x) => a + x.amt, 0); return spendX.concat(synth(Math.max(0, (series[i].base || 0) - rs))); }
       return synth(series[i].base || 0);
     };
     const bSel = s.chartSel == null || s.chartSel >= series.length ? null : s.chartSel;
@@ -2120,7 +2141,7 @@ class Component extends DCLogic {
     const chartCats = cats.map((c) => {
       const amt = entries.filter((x) => x.cat === c.id).reduce((a, x) => a + x.amt, 0);
       const pc = cTot ? Math.round(amt / cTot * 100) : 0;
-      return { id: c.id, name: c.name, color: c.color, amount: amt, amountFmt: this.fmt(amt), pct: pc + '%', share: pc + ' %' };
+      return { id: c.id, name: c.name, color: c.color, amount: amt, amountFmt: this.fmt(amt), pct: pc + '%', shareX: pc + ' %' };
     }).filter((c) => c.amount > 0.004).sort((a, b) => b.amount - a.amount);
     chart.bars = chart.bars.map((b, i) => {
       const on = bSel === i, dim = bSel != null && !on;
@@ -2134,9 +2155,14 @@ class Component extends DCLogic {
     const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : String(series[bSel].y);
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
-      avgColor: fCatDef ? fCatDef.color : '#F0A27A',
+      avgColor: fCatDef ? fCatDef.color : inMode ? '#8FD9B4' : '#F0A27A',
       catOn: !!fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, spendWho: null, chartSel: null }),
       catScope: this.fmt(cTot),
+      modeOut: !inMode, modeIn: inMode,
+      dotOut: 'width: ' + (inMode ? 6 : 16) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s, background 0.2s; background: ' + (inMode ? 'rgba(255,255,255,0.2)' : '#F5D3BC'),
+      dotIn: 'width: ' + (inMode ? 16 : 6) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s, background 0.2s; background: ' + (inMode ? '#8FD9B4' : 'rgba(255,255,255,0.2)'),
+      toOut: () => inMode && this.setState({ spendMode: 'out', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: 'R', chartN: (s.chartN || 0) + 1, svDir: 'R', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
+      toIn: () => !inMode && this.setState({ spendMode: 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: 'L', chartN: (s.chartN || 0) + 1, svDir: 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
       range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
       anim: s.chartDir ? 'animation: cal' + s.chartDir + (s.chartN % 2) + ' 0.25s ease-out;' : '',
       ts: (e) => { const t = e.touches && e.touches[0]; if (t) this.chs = { x: t.clientX, y: t.clientY }; },
@@ -2492,7 +2518,7 @@ class Component extends DCLogic {
       name: g[0], label: this.fmt(g[1]) + ' z ' + this.fmt(g[2]), pct: Math.round(g[1] / g[2] * 100) + '%', sub: Math.round(g[1] / g[2] * 100) + ' % · ' + g[3]
     })));
     // Výdavky: posuvné pohľady pod grafom
-    const SV = [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy/výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
+    const SV = inMode ? [['cats', 'Kategórie'], ['agents', 'Agenti']] : [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy/výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
     const svI = Math.max(0, SV.findIndex((v) => v[0] === (s.spendView || 'cats')));
     const svK = SV[svI][0], VCARD = 130;
     const incFor = (i) => {
@@ -2502,7 +2528,7 @@ class Component extends DCLogic {
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
-    let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
+    let svRows = [], svScope = this.fmt(cTot), svEmpty = inMode ? 'Žiadne príjmy' : 'Žiadne výdavky', svAction = null;
     const drillCat = svK === 'cats' && s.spendCatOpen ? chartCats.find((c) => c.id === s.spendCatOpen) || null : null;
     if (drillCat) {
       const cd = cats.find((x) => x.id === drillCat.id) || { subs: [] };
@@ -2510,7 +2536,10 @@ class Component extends DCLogic {
       cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0)]).concat([['Bez podkategórie', rest]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
         .forEach((x) => svRows.push(svRow(x[0], x[1], drillCat.amount, drillCat.color)));
     }
-    if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    if (svK === 'cats' && inMode) {
+      const by = {}; entries.forEach((x) => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
+      Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = cats.find((c) => c.id === k); svRows.push(svRow(cd ? cd.name : 'Príjem', by[k], cTot, cd ? cd.color : '#6CC59A')); });
+    } else if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
