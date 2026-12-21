@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.24
+ * Version:           1.6.25
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.24' );
+define( 'EMONEY_VERSION', '1.6.25' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -519,19 +519,32 @@ function emoney_rest_get_state() {
 }
 
 function emoney_rest_save_state( WP_REST_Request $request ) {
-	$params = $request->get_json_params();
-	if ( ! is_array( $params ) || ! isset( $params['data'] ) || ! is_array( $params['data'] ) ) {
+	$params  = $request->get_json_params();
+	$user_id = get_current_user_id();
+	$old     = get_user_meta( $user_id, EMONEY_META, true );
+	if ( is_array( $params ) && isset( $params['patch'] ) && is_array( $params['patch'] ) ) {
+		// appka posiela len zmenené časti – doplnia sa do uložených dát
+		$data = is_string( $old ) && '' !== $old ? json_decode( $old, true ) : array();
+		if ( ! is_array( $data ) ) {
+			$data = array();
+		}
+		foreach ( $params['patch'] as $key => $value ) {
+			if ( is_string( $key ) && preg_match( '/^[A-Za-z][A-Za-z0-9_]{0,40}$/', $key ) ) {
+				$data[ $key ] = $value;
+			}
+		}
+	} elseif ( is_array( $params ) && isset( $params['data'] ) && is_array( $params['data'] ) ) {
+		$data = $params['data']; // staršia verzia appky posiela všetko naraz
+	} else {
 		return new WP_Error( 'emoney_bad_data', 'Chýbajú dáta na uloženie.', array( 'status' => 400 ) );
 	}
-	$json = wp_json_encode( $params['data'], JSON_UNESCAPED_UNICODE );
+	$json = wp_json_encode( $data, JSON_UNESCAPED_UNICODE );
 	if ( false === $json ) {
 		return new WP_Error( 'emoney_bad_data', 'Dáta sa nedajú uložiť.', array( 'status' => 400 ) );
 	}
 	if ( strlen( $json ) > 5 * 1024 * 1024 ) {
 		return new WP_Error( 'emoney_too_big', 'Dáta sú príliš veľké.', array( 'status' => 413 ) );
 	}
-	$user_id = get_current_user_id();
-	$old     = get_user_meta( $user_id, EMONEY_META, true );
 	if ( is_string( $old ) && '' !== $old && $old !== $json ) {
 		// jedna záloha predošlej verzie pre prípad nechcenej zmeny
 		update_user_meta( $user_id, EMONEY_META . '_prev', wp_slash( $old ) );

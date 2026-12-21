@@ -233,7 +233,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 <sc-for list="{{search.rows}}" as="t" hint-placeholder-count="3">
 <button onClick="{{t.open}}" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); text-align: left; padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 15px; font-weight: 500">{{t.title}}</span>
 <span style="font-size: 12px; color: #A39C96">{{t.sub}}</span>
@@ -401,16 +401,16 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{cal.groups}}" as="g" hint-placeholder-count="2">
 <div style="display: flex; flex-direction: column; gap: 8px">
-<div data-dayhdr="{{g.day}}" style="position: relative; will-change: filter, opacity; transform: translateZ(0); margin: 0 -16px; height: 40px; box-sizing: border-box; padding: 12px 22px 6px; display: flex; justify-content: space-between; align-items: baseline; background: transparent">
+<div data-dayhdr="{{g.day}}" style="position: relative; margin: 0 -16px; height: 40px; box-sizing: border-box; padding: 12px 22px 6px; display: flex; justify-content: space-between; align-items: baseline; background: transparent">
 <span style="font-size: 16px; font-weight: 500">{{g.label}}</span>
 <span style="font-size: 13px; color: #A39C96">{{g.sum}}</span>
 </div>
 <div data-daycard="1" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; margin-right: {{g.cardMR}}; transition: margin-right 0.22s ease-out">
 <sc-for list="{{g.rows}}" as="t" hint-placeholder-count="2">
-<div data-rowswipe="1" style="position: relative; overflow: hidden; border-radius: {{t.rad}}; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
+<div data-rowswipe="1" style="position: relative; overflow: hidden; border-radius: {{t.rad}}; border-top: {{t.sep}}; isolation: isolate">
 <button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
 <button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; transform: translateX({{t.rowX}}); transition: transform 0.22s ease-out; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
-<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span><sc-if value="{{t.showMeta}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px"><sc-if value="{{t.hasCat}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; color: {{t.catColor}}"><span style="width: 7px; height: 7px; flex: none; border-radius: 4px; background: {{t.catColor}}"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.catTxt}}</span></span></sc-if><sc-if value="{{t.noAgent}}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 16px; color: #F0925F; background: rgba(240,138,90,0.16)">bez agenta</span></sc-if></span></sc-if></span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
 </button>
@@ -430,7 +430,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-if value="{{w.balance}}" hint-placeholder-val="{{ true }}">
 <div data-band="1" style="pointer-events: none; isolation: isolate; order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; padding: 46px 0 {{bandPadB}}; transition: padding 0.25s ease; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
 <sc-if value="{{noCal}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{goAccsSel}}" aria-label="Zobraziť pohyby" style="{{sumFx}} align-self: center; border: 0; background: transparent; color: #F3EFEB; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<button onClick="{{goAccsSel}}" aria-label="Zobraziť pohyby" data-sum="1" style="align-self: center; border: 0; background: transparent; color: #F3EFEB; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px">
 <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #A39C96">{{hName}}
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
 </span>
@@ -626,7 +626,7 @@ Upraviť widgety
 <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{all}}" as="r" hint-placeholder-count="6">
 <button onClick="{{r.open}}" style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); text-align: left; padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.initial}}<sc-if value="{{r.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{r.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{r.logoS}}"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.initial}}<sc-if value="{{r.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{r.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{r.logoS}}"></sc-if></span>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 15px; font-weight: 500">{{r.shop}}</span>
 <span style="font-size: 13px; color: #A39C96">{{r.date}} · {{r.count}}</span>
@@ -926,7 +926,7 @@ Upraviť widgety
 <sc-if value="{{accNoEdit}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column"><button onClick="{{g.pick}}" style="{{g.style}}">
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
-<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{g.logoS}}"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{g.tint}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{g.color}}">{{g.initial}}<sc-if value="{{g.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{g.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{g.logoS}}"></sc-if></span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{g.name}}</span><sc-if value="{{g.hasIban}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A39C96; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.iban}}</span></sc-if></span>
 </span>
 <span style="font-size: 15px; font-weight: 500; white-space: nowrap">{{g.balanceFmt}}</span>
@@ -1174,7 +1174,7 @@ Upraviť widgety
 <div data-rowswipe="1" style="position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <button data-trash="1" onClick="{{a.del}}" aria-label="Vymazať {{a.name}}" style="position: absolute; top: 50%; right: 4px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{a.trashOp}}; pointer-events: {{a.trashPe}}; transform: translateY(-50%) scale({{a.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
 <button onClick="{{a.open}}" onTouchStart="{{a.sws}}" onTouchMove="{{a.swm}}" onTouchEnd="{{a.swe}}" onTouchCancel="{{a.swe}}" style="position: relative; width: 100%; min-height: 64px; border: 0; background: transparent; color: #F3EFEB; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left; touch-action: pan-y; transform: translateX({{a.rowX}}); transition: transform 0.22s ease-out">
-<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{a.tint}}; color: {{a.color}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{a.initial}}<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{a.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{a.logoS}}"></sc-if></span>
+<span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{a.tint}}; color: {{a.color}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{a.initial}}<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{a.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{a.logoS}}"></sc-if></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{a.name}}</span><span style="font-size: 12px; color: #A39C96; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{a.sub}}</span></span>
 <span style="font-size: 14px; color: #D8D2CC; white-space: nowrap">{{a.totalFmt}}</span>
 </button>
@@ -1329,7 +1329,11 @@ const EPOCH = Date.UTC(2026, 11, 1);
 const RH = 46; // výška riadku týždňa v kalendári
 const TODAY = LIVE ? (() => { const n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - EPOCH) / 86400000) + 1; })() : 16;
 const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
-const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
+// mesiac a rok dňa sa počítajú raz a pamätajú (volá sa to tisíckrát pri každom prekreslení)
+const _dayMeta = new Map();
+const dayMeta = (d) => { let v = _dayMeta.get(d); if (!v) { const x = dayDate(d); v = { mo: (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11, y: x.getUTCFullYear() }; _dayMeta.set(d, v); } return v; };
+const monthOffOf = (d) => dayMeta(d).mo;
+const yearOf = (d) => dayMeta(d).y;
 const CUR_OFF = monthOffOf(TODAY);
 const isoOf = (d) => dayDate(d).toISOString().slice(0, 10);
 const PERSIST_KEYS = ['catTree', 'incTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay', 'manual', 'planned', 'accBase', 'extra', 'widgets', 'wOrder', 'hidden', 'avatar', 'accNames', 'accNotes', 'accIban', 'accHid', 'accOrder', 'accWeb', 'bankTx', 'bankBal', 'bankSub', 'bankRid', 'logoZoom', 'rcptWarranty'];
@@ -1340,7 +1344,7 @@ class Component extends DCLogic {
       tab: 'home', prevTab: 'home', sel: null, scanned: false, cat: {}, itemCat: {}, subCat: {}, itemEdit: {}, userRcpts: [], fabMenu: false, rcptAgent: {}, shopEdit: false, shopQ: '', dSheet: null, rcptType: {}, rcptTo: {}, rcptNote: {}, rcptPhoto: {}, openItem: null, catTree: null, agents: null, pickOpen: null, editCat: null, editAgent: null, agentQ: '', newSub: '',
       period: 'week', acc: 'all', pay: {}, manual: [], extra: 0,
       addType: 'out', addAcc: 'cash', addMerchant: '', addLines: [{ cat: 'food', amt: '' }], addOpen: -1,
-      addDate: isoOf(TODAY), addNote: '', addError: false, addRepeat: 'never', addExpand: null, calMonth: LIVE ? CUR_OFF : 0, calSel: LIVE ? null : 16, accBase: {}, hidden: {}, swOpen: null, scanCode: '', scanMsg: '', q: '', sy: 0, wOrder: ['budget', 'incexp', 'assets', 'goals', 'planned'],
+      addDate: isoOf(TODAY), addNote: '', addError: false, addRepeat: 'never', addExpand: null, calMonth: LIVE ? CUR_OFF : 0, calSel: LIVE ? null : 16, accBase: {}, hidden: {}, swOpen: null, scanCode: '', scanMsg: '', q: '', wOrder: ['budget', 'incexp', 'assets', 'goals', 'planned'],
       widgets: { balance: true, today: false, planned: true, budget: true, spending: true, cats: false, incexp: false, assets: false, goals: false },
       planned: LIVE ? [] : [
         { id: 'p1', title: 'Poistenie auta', acc: 'vub', amt: -86.4, day: 14, repeat: 'year', cat: 'fuel' },
@@ -1372,22 +1376,13 @@ class Component extends DCLogic {
     }).catch(() => {});
   }
   // priblíženie/oddialenie log firiem (podľa domény webu), nastavené v detaile firmy
-  applyLogoZoom() {
-    if (typeof document === 'undefined') return;
-    const lz = this.state.logoZoom || {};
-    document.querySelectorAll('img[src*="s2/favicons?domain="]').forEach((img) => {
-      if (img.hasAttribute('data-lzprev')) return;
-      const m = img.getAttribute('src').match(/domain=([^&]+)/), z = m ? lz[decodeURIComponent(m[1])] : 0;
-      const t = z && z !== 1 ? 'scale(' + z + ')' : '';
-      if (img.style.transform !== t) img.style.transform = t;
-    });
-  }
   componentDidMount() {
     if (LIVE) { const d0 = window.BLOCKY && window.BLOCKY.data; const bl0 = (window.BLOCKY.bank || {}).links || {}; if (!d0 || (!d0.accHid && !(d0.userRcpts || []).length && !d0.accBase && !d0.accNames && !Object.keys(bl0).length)) this.setState({ accHid: { vub: true, rev: true } }); } // nový používateľ začína len s Hotovosťou
     setTimeout(() => this.acctRemember(), 1500);
     if (LIVE && BLOCKY_CFG.data && typeof BLOCKY_CFG.data === 'object') {
       const pd = {};
       PERSIST_KEYS.forEach((k) => { if (BLOCKY_CFG.data[k] !== undefined && BLOCKY_CFG.data[k] !== null) pd[k] = BLOCKY_CFG.data[k]; });
+      this.savedRef = Object.assign({}, pd); // čo už server má – znova sa neposiela
       this.setState(pd);
     }
     if (LIVE) {
@@ -1399,7 +1394,7 @@ class Component extends DCLogic {
         Object.keys(bk.links || {}).forEach((acc) => { if (!(bk.msg && bk.msg === 'ok:' + acc) && Date.now() / 1000 - (bk.links[acc].synced || 0) > 4 * 3600) this.bankSync(acc); });
       }, 400);
     }
-    if (LIVE) { this.onVis = () => { if (document.visibilityState === 'hidden') this.flushSave(); }; document.addEventListener('visibilitychange', this.onVis); }
+    if (LIVE) { this.onVis = () => { if (document.visibilityState === 'hidden') this.flushSave(true); }; document.addEventListener('visibilitychange', this.onVis); }
     try {
       const rawD = LIVE ? null : window.localStorage.getItem('blocky-data-v1');
       if (rawD) {
@@ -1437,6 +1432,13 @@ class Component extends DCLogic {
   }
   paintHome() {
     const main = this.mainEl; if (!main) return;
+    // zostatok hore pri posúvaní bledne a rozmazáva sa (mení sa priamo štýl, appka sa kvôli tomu neprekresľuje)
+    const sum = main.querySelector('[data-sum]');
+    if (sum) {
+      const sy = Math.min(240, Math.max(0, main.scrollTop)), f = sy > 0.5 ? 'blur(' + Math.min(sy / 12, 10).toFixed(1) + 'px)' : 'none', o = Math.max(0, 1 - sy / 140).toFixed(2);
+      if (sum.__f !== f) { sum.style.filter = f; sum.__f = f; }
+      if (sum.__o !== o) { sum.style.opacity = o; sum.__o = o; }
+    }
     const band = main.querySelector('[data-band]');
     const on = band && ((this.state.tab === 'home' && !this.state.calOn) || this.state.tab === 'spend');
     const cut = on ? band.getBoundingClientRect().bottom - 18 : 0;
@@ -1483,19 +1485,32 @@ class Component extends DCLogic {
     clearTimeout(this.saveT);
     this.saveT = setTimeout(() => this.flushSave(), 700);
   }
-  flushSave() {
+  // na server idú len časti, ktoré sa od posledného uloženia zmenili (napr. jedna kategória, nie všetky pohyby z banky)
+  flushSave(now) {
     if (!LIVE) return;
     clearTimeout(this.saveT);
-    const data = {};
-    PERSIST_KEYS.forEach((k) => { data[k] = this.state[k]; });
-    const body = JSON.stringify({ data: data });
-    if (body === this.lastSaved) return;
-    this.lastSaved = body;
+    if (this.saving && !now) { this.saveAgain = true; return; } // ukladá sa po jednom; pri odchode z appky (now) sa nečaká
+    const base = this.savedRef || (this.savedRef = {}), str = this.savedStr || (this.savedStr = {}), parts = [], sent = {}, sentStr = {};
+    PERSIST_KEYS.forEach((k) => {
+      const v = this.state[k];
+      if (v === base[k] || v === undefined) return;
+      const js = JSON.stringify(v);
+      if (k in base && js === (k in str ? str[k] : (str[k] = JSON.stringify(base[k])))) { base[k] = v; return; } // nový objekt s rovnakým obsahom – netreba posielať
+      parts.push(JSON.stringify(k) + ':' + js); sent[k] = v; sentStr[k] = js;
+    });
+    if (!parts.length) return;
+    const body = '{"patch":{' + parts.join(',') + '}}';
+    const done = (ok) => {
+      this.saving = false;
+      if (ok) { Object.assign(base, sent); Object.assign(str, sentStr); }
+      if (!ok !== !!this.state.saveErr) this.setState({ saveErr: !ok });
+      if (this.saveAgain) { this.saveAgain = false; this.queueSave(); }
+    };
+    this.saving = true;
     try {
       fetch(BLOCKY_CFG.rest + 'state', { method: 'POST', credentials: 'same-origin', keepalive: body.length < 60000, headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': BLOCKY_CFG.nonce }, body: body })
-        .then((r) => { if (!r.ok) { this.lastSaved = null; this.setState({ saveErr: true }); } else if (this.state.saveErr) this.setState({ saveErr: false }); })
-        .catch(() => { this.lastSaved = null; this.setState({ saveErr: true }); });
-    } catch (e) {}
+        .then((r) => done(r.ok)).catch(() => done(false));
+    } catch (e) { this.saving = false; }
   }
   // skutočný sken QR kódu kamerou (jsQR) a načítanie dokladu z eKasy cez server
   startScan() {
@@ -1581,7 +1596,7 @@ class Component extends DCLogic {
       })
       .catch(() => this.setState({ scanBusy: false, scanMsg: 'Chyba spojenia so serverom.' }));
   }
-  componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(); }
+  componentWillUnmount() { this.stopScan(); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); this.flushSave(true); }
   componentDidUpdate(prevProps, prevState) {
     const st = this.state;
     if (prevState && (prevState.tab !== st.tab || prevState.calOn !== st.calOn)) { this.navLast = {}; this.navSet(false); }
@@ -1589,13 +1604,14 @@ class Component extends DCLogic {
       if (st.calOn && this.calSaveTop != null && this.calList) { const v = this.calSaveTop, L = this.calList; this.calSaveTop = null; requestAnimationFrame(() => requestAnimationFrame(() => { L.scrollTop = v; })); }
       if (!st.calOn && this.mainSaveTop != null && this.mainEl) { const v = this.mainSaveTop, M = this.mainEl; this.mainSaveTop = null; requestAnimationFrame(() => { M.scrollTop = v; }); }
     }
+    this.domV = (this.domV || 0) + 1;
     this.paintHomeSoon();
-    if (st.calOn && st.tab === 'home') this.applyCalScroll(this.calList ? this.calList.scrollTop : 0);
+    if (st.calOn && st.tab === 'home') this.applyCalScroll(null); // poloha sa prečíta až pri kreslení snímky
     if (LIVE && prevState && PERSIST_KEYS.some((k) => prevState[k] !== st[k])) this.queueSave();
     if (LIVE && prevState && prevState.tab !== st.tab && prevState.tab === 'scan') this.stopScan();
     if (LIVE && prevState && prevState.tab !== st.tab && st.tab === 'scan') setTimeout(() => { if (this.state.tab === 'scan') this.startScan(); }, 60);
     // kategórie, agenti a priradenia sa pamätajú v prehliadači
-    if (prevState && ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay'].some((k) => prevState[k] !== st[k])) {
+    if (!LIVE && prevState && ['catTree', 'agents', 'subCat', 'cat', 'itemCat', 'rcptAgent', 'rcptNote', 'rcptType', 'rcptTo', 'itemEdit', 'userRcpts', 'pay'].some((k) => prevState[k] !== st[k])) {
       try { window.localStorage.setItem('blocky-data-v1', JSON.stringify({ catTree: st.catTree, agents: st.agents, subCat: st.subCat, cat: st.cat, itemCat: st.itemCat, rcptAgent: st.rcptAgent, rcptNote: st.rcptNote, rcptType: st.rcptType, rcptTo: st.rcptTo, itemEdit: st.itemEdit, userRcpts: st.userRcpts, pay: st.pay })); } catch (e) {}
     }
     if (prevState && prevState.widgets === st.widgets && prevState.wOrder === st.wOrder && prevState.ieP === st.ieP && prevState.period === st.period) return;
@@ -1618,36 +1634,65 @@ class Component extends DCLogic {
     this.calY = y;
     if (this.calRaf) return;
     const raf = window.requestAnimationFrame || ((f) => setTimeout(f, 16));
-    this.calRaf = raf(() => { this.calRaf = null; this.paintCal(this.calY); });
+    this.calRaf = raf(() => { this.calRaf = null; this.paintCal(this.calY == null ? (this.calList ? this.calList.scrollTop : 0) : this.calY); });
+  }
+  // polohy dní a riadkov v Záznamoch sa zmerajú raz po prekreslení – pri posúvaní sa už len počíta, bez merania v každom snímku
+  calLayout(list) {
+    const c = this._calLay, sh = list.scrollHeight, cw = list.clientWidth, v = this.domV || 0;
+    if (c && c.list === list && c.v === v && c.sh === sh && c.cw === cw) return c;
+    const st = list.scrollTop, lt = list.getBoundingClientRect().top, days = [];
+    list.querySelectorAll('[data-dayhdr]').forEach((el) => {
+      const r = el.getBoundingClientRect(), card = el.nextElementSibling;
+      const d = { el: el, day: +el.getAttribute('data-dayhdr'), top: r.top - lt + st, h: r.height, card: null, ctop: 0, ch: 0, rows: [], blur: true };
+      if (card && card.hasAttribute('data-daycard')) {
+        const cr = card.getBoundingClientRect();
+        d.card = card; d.ctop = cr.top - lt + st; d.ch = cr.height;
+        for (const k of card.children) { const rr = k.getBoundingClientRect(); d.rows.push({ el: k, top: rr.top - lt + st, h: rr.height }); }
+      }
+      days.push(d);
+    });
+    return (this._calLay = { list: list, v: v, sh: sh, cw: cw, days: days });
+  }
+  // štýl sa zapíše len keď sa zmenil; čo je celé nad hranou, sa skryje úplne (žiadna maska ani rozmazanie mimo obrazovky)
+  calPut(el, m, f, hide) {
+    const c = el.__cs || (el.__cs = { m: 'none', f: 'none', h: false });
+    if (c.m !== m) { el.style.webkitMaskImage = m; el.style.maskImage = m; c.m = m; }
+    if (c.f !== f) { el.style.filter = f; c.f = f; }
+    if (c.h !== hide) { el.style.visibility = hide ? 'hidden' : ''; c.h = hide; }
+  }
+  // dátumy a položky miznú a rozmazávajú sa pod hranou: line = pokojová poloha dátumu, cut = hrana pre položky (súradnice okna)
+  calFade(L, off, line, cut) {
+    for (const d of L.days) {
+      const pv = line - (d.top + off);
+      if (pv >= d.h + 20) this.calPut(d.el, 'none', 'none', true);
+      else if (pv > 0) { const c = Math.min(1, pv / 34); this.calPut(d.el, 'linear-gradient(180deg, transparent ' + (pv - 10).toFixed(1) + 'px, #000 ' + (pv + 12).toFixed(1) + 'px)', c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none', false); }
+      else this.calPut(d.el, 'none', 'none', false);
+      if (!d.card) continue;
+      const dd = cut - (d.ctop + off), gone = dd >= d.ch + 2;
+      if (gone) this.calPut(d.card, 'none', 'none', true);
+      else this.calPut(d.card, dd > -22 ? 'linear-gradient(180deg, transparent ' + dd.toFixed(1) + 'px, #000 ' + (dd + 22).toFixed(1) + 'px)' : 'none', 'none', false);
+      if (gone || dd <= -55) { // celý deň je nad hranou alebo ďaleko pod ňou – riadky sú bez rozmazania
+        if (d.blur) { for (const r of d.rows) this.calPut(r.el, 'none', 'none', false); d.blur = false; }
+        continue;
+      }
+      let any = false;
+      for (const r of d.rows) {
+        const cy = r.top + off + r.h / 2;
+        const c = cy + r.h / 2 <= cut ? 0 : Math.min(1, Math.max(0, (cut + 55 - cy) / 85)); // riadok celý nad hranou nie je vidno, netreba ho rozmazávať
+        if (c > 0.01) any = true;
+        this.calPut(r.el, 'none', c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none', false);
+      }
+      d.blur = any;
+    }
   }
   paintCal(y) {
     const g = this.calGeom, list = this.calList;
     if (list && !g) {
-      // výber mesiacov: zoznam bez rozmazávania a orezania z režimu dní
-      // rovnaké miznutie a rozmazávanie ako pod kalendárom dní, len pod rámikom s mesiacmi
+      // výber mesiacov: rovnaké miznutie a rozmazávanie ako pod kalendárom dní, len pod rámikom s mesiacmi
       const mc = list.querySelector('[data-calmonthsbox]');
       if (!mc) return;
-      const line = mc.getBoundingClientRect().bottom + 10, cut = line + 8;
-      const edge = line - 10; // spodná hrana rámika
-      list.querySelectorAll('[data-dayhdr]').forEach((el) => {
-        // dátum mizne zhora – od hrany rámika, nie celý naraz
-        const r = el.getBoundingClientRect(), pv = line - r.top;
-        const m = pv > 0 ? 'linear-gradient(180deg, transparent ' + (pv - 10).toFixed(1) + 'px, #000 ' + (pv + 12).toFixed(1) + 'px)' : 'none';
-        el.style.webkitMaskImage = m; el.style.maskImage = m;
-        el.style.opacity = '';
-        const c = Math.min(1, Math.max(0, pv / 34));
-        el.style.filter = c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none';
-      });
-      list.querySelectorAll('[data-daycard]').forEach((el) => {
-        const d = cut - el.getBoundingClientRect().top;
-        const m = d > -22 ? 'linear-gradient(180deg, transparent ' + d.toFixed(1) + 'px, #000 ' + (d + 22).toFixed(1) + 'px)' : 'none';
-        el.style.webkitMaskImage = m; el.style.maskImage = m;
-        for (const r of el.children) {
-          const rr = r.getBoundingClientRect(), cy = rr.top + rr.height / 2;
-          const c = Math.min(1, Math.max(0, (cut + 55 - cy) / 85));
-          r.style.filter = c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none';
-        }
-      });
+      const line = mc.getBoundingClientRect().bottom + 10;
+      this.calFade(this.calLayout(list), list.getBoundingClientRect().top - list.scrollTop, line, line + 8);
       return;
     }
     if (!g || !list) return;
@@ -1683,32 +1728,15 @@ class Component extends DCLogic {
     const ncap = list.querySelector('[data-ncap]');
     if (ncap) ncap.style.transform = 'translateY(' + (g.W * RH - t - cbot - 14) + 'px)';
     // položky miznú pod riadkom s dátumom (zoznam je priehľadný)
-    const cut = lt + g.hdrTop + 8;
-    const dEdge = lt + g.hdrTop - 10; // spodná hrana kalendára
-    list.querySelectorAll('[data-dayhdr]').forEach((el) => {
-      // dátum mizne zhora – od hrany kalendára
-      // rovnaké miznutie a rozmazanie ako položky
-      const r = el.getBoundingClientRect(), pv = lt + g.hdrTop - r.top; // o koľko je dátum vyššie než jeho pokojová poloha
-      const m = pv > 0 ? 'linear-gradient(180deg, transparent ' + (pv - 10).toFixed(1) + 'px, #000 ' + (pv + 12).toFixed(1) + 'px)' : 'none';
-      el.style.webkitMaskImage = m; el.style.maskImage = m;
-      el.style.opacity = '';
-      const c = Math.min(1, Math.max(0, pv / 34));
-      el.style.filter = c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none';
-    });
-    list.querySelectorAll('[data-daycard]').forEach((el) => {
-      const top = el.getBoundingClientRect().top, d = cut - top;
-      const m = d > -22 ? 'linear-gradient(180deg, transparent ' + d + 'px, #000 ' + (d + 22) + 'px)' : 'none';
-      el.style.webkitMaskImage = m; el.style.maskImage = m;
-      for (const r of el.children) {
-        const rr = r.getBoundingClientRect(), cy = rr.top + rr.height / 2;
-        const c = Math.min(1, Math.max(0, (cut + 55 - cy) / 85));
-        r.style.filter = c > 0.01 ? 'blur(' + (c * 5).toFixed(2) + 'px)' : 'none';
-      }
-    });
+    const L = this.calLayout(list), off = lt - list.scrollTop;
+    this.calFade(L, off, lt + g.hdrTop, lt + g.hdrTop + 8);
     list.querySelectorAll('[data-week]').forEach((el) => {
       const i = +el.getAttribute('data-week');
       let cov = i > g.k ? Math.min(1, Math.max(0, (i * RH + RH - eRel) / RH)) : i < g.k ? Math.min(1, Math.max(0, (t - i * RH) / RH)) : 0;
       const op = String(1 - cov), fl = cov > 0.01 ? 'blur(' + (cov * 6).toFixed(1) + 'px)' : 'none';
+      const ck = op + fl + '|' + (this.domV || 0);
+      if (el.__cov === ck) return;
+      el.__cov = ck;
       for (const bt of el.children) { bt.style.opacity = op; bt.style.filter = fl; }
     });
     // po zbalení drží cieľový týždeň vrstva nad zoznamom, aby ho zoznam pri ďalšom posúvaní neprekryl
@@ -1718,15 +1746,13 @@ class Component extends DCLogic {
       slot.style.opacity = on ? '1' : '0';
       slot.style.pointerEvents = on ? 'auto' : 'none';
     }
-    const cap = list.querySelector('[data-cap]');
     let spy = null;
     // označený deň = prvý deň, ktorého posledná položka ešte nie je z polovice schovaná
     const blurLine = lt + g.hdrTop + 8 + 11;
-    for (const el of list.querySelectorAll('[data-dayhdr]')) {
-      const card = el.nextElementSibling, last = card && card.lastElementChild;
-      const lr = last ? last.getBoundingClientRect() : el.getBoundingClientRect();
-      spy = +el.getAttribute('data-dayhdr');
-      if (lr.top + lr.height / 2 > blurLine) break;
+    for (const d of L.days) {
+      const last = d.rows.length ? d.rows[d.rows.length - 1] : d;
+      spy = d.day;
+      if (last.top + off + last.h / 2 > blurLine) break;
     }
     if (y <= 0) spy = null;
     if (spy !== this.calSpyDay) {
@@ -1899,15 +1925,21 @@ class Component extends DCLogic {
       tab: 'detail', sel: id, backTo: back, addChoose: false, pendCat: null, dSheet: null, shopEdit: false, catTarget: 'rcpt', shopQ: '', openItem: null
     });
   }
+  // Výsledok sa prepočíta len vtedy, keď sa zmení niektorý zo vstupov (porovnáva sa odkazom)
+  memo(name, deps, fn) {
+    const c = this._memo || (this._memo = {}), e = c[name];
+    if (e && e.d.length === deps.length && e.d.every((x, i) => x === deps[i])) return e.v;
+    const v = fn();
+    c[name] = { d: deps, v: v };
+    return v;
+  }
   bankTxs() {
-    if (LIVE) {
-      const st0 = this.state, c0 = this._btCache;
-      if (c0 && c0.a === st0.bankTx && c0.b === st0.accHid && c0.c === st0.fx) return c0.v; // rovnaké dáta – bez prepočtu
-      const v0 = this.bankTxsRaw();
-      this._btCache = { a: st0.bankTx, b: st0.accHid, c: st0.fx, v: v0 };
-      return v0;
-    }
-    return this.bankTxsRaw();
+    if (!LIVE) return this._demoTx || (this._demoTx = this.bankTxsRaw());
+    const st0 = this.state, c0 = this._btCache;
+    if (c0 && c0.a === st0.bankTx && c0.b === st0.accHid && c0.c === st0.fx) return c0.v; // rovnaké dáta – bez prepočtu
+    const v0 = this.bankTxsRaw();
+    this._btCache = { a: st0.bankTx, b: st0.accHid, c: st0.fx, v: v0 };
+    return v0;
   }
   bankTxsRaw() {
     if (LIVE) {
@@ -1955,13 +1987,6 @@ class Component extends DCLogic {
   short(n) {
     return (n >= 1000 ? String(+(n / 1000).toFixed(1)).replace('.', ',') + ' tis.' : String(+n.toFixed(n < 10 ? 1 : 0)).replace('.', ',')) + ' €';
   }
-  nice(max) {
-    if (max <= 0) return 10;
-    const p = Math.pow(10, Math.floor(Math.log10(max)));
-    const n = max / p;
-    const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
-    return m * p;
-  }
   // suma vždy na 2 desatinné miesta (3 → 3,00; 3,5 → 3,50)
   money2(v) { const t = String(v == null ? '' : v).replace(/[\s\u00a0€]/g, ''); if (!t) return ''; const n = this.num(t); return isFinite(n) ? n.toFixed(2).replace('.', ',') : t; }
   pill(on) {
@@ -2003,18 +2028,22 @@ class Component extends DCLogic {
 
     // Agenti = obchodníci a ľudia, ktorým platíš (databáza s predvolenou kategóriou a účtom)
     const slug = (n) => 'a-' + String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
-    let agentsList = s.agents;
-    if (!agentsList) {
-      const seen = {}, dpp = this.defaultPay();
-      agentsList = [];
-      const push = (name, cat, acc) => { const k = String(name).toLowerCase(); if (seen[k]) return; seen[k] = 1; agentsList.push({ id: slug(name), name: name, aliases: [name], cat: cat || null, sub: null, acc: acc || null, note: '' }); };
+    const btAll = this.bankTxs();
+    // kým si agentov neupravíš, zoznam sa odvodí z platieb – len keď sa platby zmenia
+    const agentsList = s.agents || this.memo('agentsDef', [s.planned, btAll], () => {
+      const seen = {}, dpp = this.defaultPay(), list = [];
+      const push = (name, cat, acc) => { const k = String(name).toLowerCase(); if (seen[k]) return; seen[k] = 1; list.push({ id: slug(name), name: name, aliases: [name], cat: cat || null, sub: null, acc: acc || null, note: '' }); };
       (LIVE ? [] : this.base().concat([this.scannedReceipt()])).forEach((r) => push(r.shop, r.cat, dpp[r.id]));
       s.planned.forEach((p) => { if (p.amt < 0) push(p.title, p.cat, p.acc); });
-      this.bankTxs().forEach((t) => { if (t.amt < 0 && !t.kind) push(t.title, null, t.acc); });
+      btAll.forEach((t) => { if (t.amt < 0 && !t.kind) push(t.title, null, t.acc); });
       if (!LIVE) ['Trh', 'Kaderníctvo', 'Pekáreň'].forEach((n) => push(n, n === 'Kaderníctvo' ? 'personal' : 'food', 'cash'));
-    }
-    const agentByKey = {};
-    agentsList.forEach((a) => { (a.aliases || []).concat([a.name]).forEach((n) => { agentByKey[String(n).toLowerCase()] = a; }); });
+      return list;
+    });
+    const agentByKey = this.memo('agentByKey', [agentsList], () => {
+      const o = {};
+      agentsList.forEach((a) => { (a.aliases || []).concat([a.name]).forEach((n) => { o[String(n).toLowerCase()] = a; }); });
+      return o;
+    });
     const agentOf = (n) => agentByKey[String(n || '').toLowerCase()] || null;
     // všeobecné popisy z banky (dobitie, prevod, výmena…) sa nepriraďujú k firme pre všetky pohyby
     const genericTitle = (n) => /(top-?up|^platba\b|^platby\b|^prevod|^transfer|^to [a-z]{3}\b|exchang|^from |\$|\*\s*\d|^payment|^refund|^poplat|^fee\b|^úrok|^interest|^výber|^vklad|bankomat|\batm\b|^card |^cashback|^vratka)/i.test(String(n || '').trim());
@@ -2035,7 +2064,8 @@ class Component extends DCLogic {
     // Logo firmy: z webu agenta (uhádnutého z názvu alebo zadaného ručne) cez službu na ikony stránok; bez webu ostanú iniciály
     const knownWeb = { lidl: 'lidl.sk', billa: 'billa.sk', kaufland: 'kaufland.sk', shell: 'shell.sk', 'dm drogerie': 'dm.sk', dm: 'dm.sk', obi: 'obi.sk', alza: 'alza.sk', 'alza.sk': 'alza.sk', spotify: 'spotify.com', tesco: 'tesco.sk', ikea: 'ikea.sk', netflix: 'netflix.com', 'lerni.sk': 'lerni.sk' };
     const guessWeb = (n) => { const k = String(n || '').trim().toLowerCase(); return knownWeb[k] || (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(k) ? k : ''); };
-    const webOf = (n) => { const a = agentOf(n); return a && typeof a.web === 'string' ? a.web.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') : guessWeb(n); };
+    const webC = new Map();
+    const webOf = (n) => { let w = webC.get(n); if (w === undefined) { const a = agentOf(n); w = a && typeof a.web === 'string' ? a.web.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') : guessWeb(n); webC.set(n, w); } return w; };
     const logoOf = (n) => { const w = webOf(n); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; };
     const logoSOf = (n) => { const w = webOf(n), z = w ? (s.logoZoom || {})[w] : 0; if (!z || z === 1) return ''; return z < 1 ? 'padding: ' + ((1 - z) * 50).toFixed(1) + '%; border-radius: 0' : 'transform: scale(' + z + ')'; }; // veľkosť loga v kruhu
     const setAgents = (list) => this.setState({ agents: list });
@@ -2075,11 +2105,7 @@ class Component extends DCLogic {
           onPrice: (e) => setOv({ price: e.target.value }),
           onPriceBlur: (e) => setOv({ price: this.money2(e.target.value) }),
           catId: ic, subId: isub, catName: catLabel(ic, isub), catColor: c.color, open: open,
-          toggle: () => { this.setState({ dSheet: 'catpick', catTarget: key, shopQ: '', openItem: null }); setTimeout(() => { try { this.shopInput && this.shopInput.focus({ preventScroll: true }); } catch (e) {} }, 330); },
-          options: cats.map((o) => ({
-            name: o.name, style: this.pill(o.id === ic),
-            pick: () => this.setState({ itemCat: Object.assign({}, s.itemCat, { [key]: o.id }), openItem: null })
-          }))
+          toggle: () => { this.setState({ dSheet: 'catpick', catTarget: key, shopQ: '', openItem: null }); setTimeout(() => { try { this.shopInput && this.shopInput.focus({ preventScroll: true }); } catch (e) {} }, 330); }
         };
       });
       const total = items.reduce((a, it) => a + it.price, 0);
@@ -2115,16 +2141,19 @@ class Component extends DCLogic {
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
     // pohyby z banky bez bločku: tiež výdavky (bez kategórie), okrem prevodov medzi vlastnými účtami
     const ownMove = (n) => /(exchang|^to [a-z]{3}\b|top-?up|^prevod|^transfer|^výber|bankomat|\batm\b|^vklad)/i.test(String(n || '').trim());
-    {
-      const br1 = s.bankRid || {}, used1 = {};
-      this.bankTxs().forEach((t) => {
+    // podpis bločkov: čo z nich ovplyvňuje párovanie s bankou (aby sa prechod cez všetky pohyby robil len pri zmene)
+    const allSig = all.map((x) => x.id + '|' + payOf(x.id) + '|' + Math.round((x.total || 0) * 100) + '|' + x.day + '|' + (x.isIncome ? 1 : 0) + (x.isTransfer ? 1 : 0) + '|' + x.shop).join('\n');
+    this.memo('spendBank', [btAll, s.hidden, s.bankRid, allSig, agentByKey], () => {
+      const out = [], br1 = s.bankRid || {}, used1 = {};
+      btAll.forEach((t) => {
         if (hid['t:' + t.id] || !(t.amt < 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
         if (br1[t.id] || br1[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ráta sa cez záznam
         const r1 = rMatch(t.acc, t.amt, t.day, used1);
         if (r1) { used1[r1.id] = true; return; } // zodpovedá bločku
-        spendAll.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+        out.push({ cat: 'none', amt: -t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
       });
-    }
+      return out;
+    }).forEach((x) => spendAll.push(x));
     // Výber kategórie (ako v MoneyPro): kruhy s ikonou a krúžkom čerpania rozpočtu, pod riadkom sa rozbalia podkategórie
     const spendByCat = {};
     spendAll.forEach((x) => { if (LIVE ? monthOffOf(x.day) === CUR_OFF : x.day <= 31) spendByCat[x.cat] = (spendByCat[x.cat] || 0) + x.amt; });
@@ -2158,11 +2187,6 @@ class Component extends DCLogic {
       }
       return { rows: rows, manage: () => this.setState({ tab: 'catMgr', mgrBack: s.tab, openItem: null, pickOpen: null }) };
     };
-    all.forEach((r) => r.items.forEach((it) => {
-      it.pick = it.open ? catPicker('it:' + it.key, it.catId, it.subId,
-        (m) => this.setState({ itemCat: Object.assign({}, s.itemCat, { [it.key]: m }), subCat: Object.assign({}, s.subCat, { [it.key]: null }) }),
-        (m, sb) => this.setState({ itemCat: Object.assign({}, s.itemCat, { [it.key]: m }), subCat: Object.assign({}, s.subCat, { [it.key]: sb }), openItem: null })) : null;
-    }));
     const spend = spendAll.filter((x) => fa(x.acc));
     const totalAll = spendAll.reduce((a, x) => a + x.amt, 0);
     const spendM = LIVE ? spend.filter((x) => monthOffOf(x.day) === CUR_OFF) : spend;
@@ -2186,11 +2210,15 @@ class Component extends DCLogic {
       const br0 = s.bankRid || {};
       all.forEach((r) => { if (r.isIncome && !r.isTransfer) incAll.push({ cat: (r.items[0] && r.items[0].catId) || 'inc', amt: r.total || 0, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) }); });
       s.manual.forEach((m) => { if (m.type !== 'out') incAll.push({ cat: (m.lines && m.lines[0] && m.lines[0].cat) || 'inc', amt: m.total, day: m.day, acc: m.acc, who: m.merchant }); });
-      this.bankTxs().forEach((t) => {
-        if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
-        if (br0[t.id] || br0[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ten sa ráta vyššie
-        incAll.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
-      });
+      this.memo('incBank', [btAll, s.hidden, s.bankRid, agentByKey], () => {
+        const out = [];
+        btAll.forEach((t) => {
+          if (hid['t:' + t.id] || !(t.amt > 0) || t.kind === 'transfer' || t.rid || ownMove(t.title)) return;
+          if (br0[t.id] || br0[String(t.id).replace(/^b/, '')]) return; // prevzaté do záznamu – ten sa ráta vyššie
+          out.push({ cat: 'inc', amt: t.amt, day: t.day, acc: t.acc, who: genericTitle(t.title) ? t.title : agentName(t.title) });
+        });
+        return out;
+      }).forEach((x) => incAll.push(x));
     }
     const incX = incAll.filter((x) => fa(x.acc));
     const spendX = inMode ? incX : spend;
@@ -2215,19 +2243,19 @@ class Component extends DCLogic {
     const monCap = ['Jan', 'Feb', 'Mar', 'Apr', 'Máj', 'Jún', 'Júl', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
     const wk0 = LIVE ? TODAY - ((dayDate(TODAY).getUTCDay() + 6) % 7) : 14;
     const firstDay = wk0 + off * 7;
-    const week = [0, 1, 2, 3, 4, 5, 6].map((k) => {
+    const week = s.period !== 'week' ? [] : [0, 1, 2, 3, 4, 5, 6].map((k) => { // počíta sa len rad pre zvolené obdobie
       const dd = firstDay + k; const dt = new Date(Date.UTC(2026, 11, dd));
       return { label: wdShort[dt.getUTCDay()], sub: dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1), v: spendC.filter((x) => x.day === dd).reduce((a, x) => a + x.amt, 0) };
     });
     const mSample = [559.9, 634.8, 471.25, 588.1, 512.4, 498.3, 603.7, 545.2, 520.9, 610.4, 577.6, 489.0];
-    const months = [-5, -4, -3, -2, -1, 0].map((k) => {
+    const months = s.period !== 'month' ? [] : [-5, -4, -3, -2, -1, 0].map((k) => {
       const m = off * 6 + k; const dt = new Date(Date.UTC(2026, 11 + m, 1));
       if (LIVE) { const cm = CUR_OFF + m, dt2 = new Date(Date.UTC(2026, 11 + cm, 1)); return { label: monCap[dt2.getUTCMonth()], sub: String(dt2.getUTCFullYear()), v: spendC.filter((x) => monthOffOf(x.day) === cm).reduce((a, x) => a + x.amt, 0) }; }
       return { label: monCap[dt.getUTCMonth()], sub: String(dt.getUTCFullYear()), v: m === 0 ? totalC : (m > 0 ? 0 : (inMode ? incDemo : mSample[(-m - 1) % 12] * shareX) * fShare), base: m === 0 ? totalX : (m > 0 ? 0 : (inMode ? incDemo : mSample[(-m - 1) % 12] * shareX)) };
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (fWho ? (y === 2026 ? spendC.reduce((a, x) => a + x.amt, 0) : 0) + (fWho === synthWho ? Math.max(0, (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) - (y === 2026 ? spendX.reduce((a, x) => a + x.amt, 0) : 0)) : 0) : (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) * fShare), base: (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) }; });
+    const years = s.period === 'week' || s.period === 'month' ? [] : [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => yearOf(x.day) === y).reduce((a, x) => a + x.amt, 0) : (fWho ? (y === 2026 ? spendC.reduce((a, x) => a + x.amt, 0) : 0) + (fWho === synthWho ? Math.max(0, (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) - (y === 2026 ? spendX.reduce((a, x) => a + x.amt, 0) : 0)) : 0) : (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) * fShare), base: (inMode ? incDemo * 12 : (ySample[y] || 5300) * shareX) }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
@@ -2241,12 +2269,18 @@ class Component extends DCLogic {
     const chEls = () => (this.chEls || []).filter((e) => e && e.isConnected);
     // stĺpce a popisy sa pri okrajoch grafu rozmažú a stratia (podľa skutočnej polohy, aj počas dobiehania)
     const chEdge = () => chEls().forEach((e) => {
-      const box = e.parentElement.getBoundingClientRect(), all0 = (1 - parseFloat(getComputedStyle(e).opacity || '1')) * 4; // jemné rozmazanie všetkých podľa toho, ako ďaleko je graf potiahnutý
-      Array.prototype.forEach.call(e.children, (k) => {
-        const r = k.getBoundingClientRect(), c = r.left + r.width / 2;
+      const box = e.parentElement.getBoundingClientRect(), er = e.getBoundingClientRect(), all0 = (1 - parseFloat(getComputedStyle(e).opacity || '1')) * 4; // jemné rozmazanie všetkých podľa toho, ako ďaleko je graf potiahnutý
+      // stredy stĺpcov voči radu sa merajú len po prekreslení; pri ťahaní sa hýbe celý rad
+      if (e.__cxV !== this.domV || e.__cx.length !== e.children.length || e.__cxW !== er.width) {
+        e.__cx = Array.prototype.map.call(e.children, (k) => { const r = k.getBoundingClientRect(); return r.left + r.width / 2 - er.left; });
+        e.__cxV = this.domV; e.__cxW = er.width;
+      }
+      Array.prototype.forEach.call(e.children, (k, i) => {
+        const c = er.left + e.__cx[i];
         const t = Math.min(1, Math.max(0, (14 - Math.min(c - 8 - box.left, box.right - c - 8)) / 28));
-        { const bl = Math.max(t * 6, all0); k.style.filter = bl > 0.05 ? 'blur(' + bl.toFixed(1) + 'px)' : ''; }
-        k.style.opacity = t > 0.01 ? String(1 - t) : '';
+        const bl = Math.max(t * 6, all0), f = bl > 0.05 ? 'blur(' + bl.toFixed(1) + 'px)' : '', o = t > 0.01 ? String(1 - t) : '';
+        if (k.__f !== f) { k.style.filter = f; k.__f = f; }
+        if (k.__o !== o) { k.style.opacity = o; k.__o = o; }
       });
     });
     const chLoop = () => {
@@ -2256,7 +2290,7 @@ class Component extends DCLogic {
       this.chRaf = requestAnimationFrame(step);
     };
     const chSet = (tx, op, tr) => { chEls().forEach((e) => { e.style.transition = tr || 'none'; e.style.transform = 'translateX(' + tx + 'px)'; e.style.opacity = String(op); }); chEdge(); if (tr) chLoop(); };
-    const chClear = () => chEls().forEach((e) => { e.style.transition = ''; e.style.transform = ''; e.style.opacity = ''; Array.prototype.forEach.call(e.children, (k) => { k.style.filter = ''; k.style.opacity = ''; }); });
+    const chClear = () => chEls().forEach((e) => { e.style.transition = ''; e.style.transform = ''; e.style.opacity = ''; Array.prototype.forEach.call(e.children, (k) => { k.style.filter = ''; k.style.opacity = ''; k.__f = ''; k.__o = ''; }); });
     const chartMove = (x, y) => {
       const st = this.chs; if (!st || this.chBusy) return;
       const dx = x - st.x, dy = y - st.y;
@@ -2293,12 +2327,13 @@ class Component extends DCLogic {
     const entriesFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return spendX.filter((x) => x.day === dd); }
       if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return spendX.filter((x) => monthOffOf(x.day) === CUR_OFF + m); return m === 0 ? spendX : synth(series[i].base || 0); }
-      const yy = series[i].y; if (LIVE) return spendX.filter((x) => dayDate(x.day).getUTCFullYear() === yy);
+      const yy = series[i].y; if (LIVE) return spendX.filter((x) => yearOf(x.day) === yy);
       if (yy === 2026) { const rs = spendX.reduce((a, x) => a + x.amt, 0); return spendX.concat(synth(Math.max(0, (series[i].base || 0) - rs))); }
       return synth(series[i].base || 0);
     };
     const bSel = s.chartSel == null || s.chartSel >= series.length ? null : s.chartSel;
-    const entries = bSel == null ? series.reduce((acc, x, i) => acc.concat(entriesFor(i)), []) : entriesFor(bSel);
+    const onSpend = s.tab === 'spend'; // rozpis pod grafom sa počíta len na záložke Analýzy
+    const entries = !onSpend ? [] : bSel == null ? series.reduce((acc, x, i) => acc.concat(entriesFor(i)), []) : entriesFor(bSel);
     const cTot = entries.reduce((a, x) => a + x.amt, 0);
     const chartCats = cats.map((c) => {
       const amt = entries.filter((x) => x.cat === c.id).reduce((a, x) => a + x.amt, 0);
@@ -2314,19 +2349,18 @@ class Component extends DCLogic {
         pick: () => this.setState({ chartSel: on ? null : i })
       });
     });
-    const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : String(series[bSel].y);
     Object.assign(chart, {
-      cats: chartCats, catEmpty: chartCats.length === 0,
+      cats: chartCats, 
       avgColor: fCatDef ? fCatDef.color : inMode ? '#8FD9B4' : '#F0A27A',
       catOn: !!fCatDef, catOff: !fCatDef, catName: fCatDef ? fCatDef.name : '', catColor: fCatDef ? fCatDef.color : 'transparent', catClear: () => this.setState({ spendCat: null, spendWho: null, chartSel: null }),
-      catScope: this.fmt(cTot),
+      
       sumFmt: this.fmt(bSel == null ? series.reduce((a2, x) => a2 + x.v, 0) : series[bSel].v),
-      modeOut: !inMode, modeIn: inMode, modeTitle: inMode ? 'Príjmy' : 'Výdavky', modeToggle: () => this.setState({ spendMode: inMode ? 'out' : 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: inMode ? 'R' : 'L', chartN: (s.chartN || 0) + 1, svDir: inMode ? 'R' : 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
-      dotOut: 'width: ' + (inMode ? 6 : 16) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s, background 0.2s; background: ' + (inMode ? 'rgba(255,255,255,0.2)' : '#F5D3BC'),
-      dotIn: 'width: ' + (inMode ? 16 : 6) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s, background 0.2s; background: ' + (inMode ? '#8FD9B4' : 'rgba(255,255,255,0.2)'),
-      toOut: () => inMode && this.setState({ spendMode: 'out', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: 'R', chartN: (s.chartN || 0) + 1, svDir: 'R', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
-      toIn: () => !inMode && this.setState({ spendMode: 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: 'L', chartN: (s.chartN || 0) + 1, svDir: 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
-      range: rangeLabel, canNext: off < 0, prev: () => chartGo(-1), next: () => chartGo(1), nextOp: off < 0 ? '1' : '0.35',
+      modeTitle: inMode ? 'Príjmy' : 'Výdavky', modeToggle: () => this.setState({ spendMode: inMode ? 'out' : 'in', spendCat: null, spendWho: null, spendCatOpen: null, spendView: 'cats', chartSel: null, chartDir: inMode ? 'R' : 'L', chartN: (s.chartN || 0) + 1, svDir: inMode ? 'R' : 'L', svN: (s.svN || 0) + 1 }, () => { if (this.svEl) this.svEl.scrollLeft = 0; }),
+      
+      
+      
+      
+      range: rangeLabel, prev: () => chartGo(-1), next: () => chartGo(1), 
       anim: s.chartDir ? 'animation: cal' + s.chartDir + (s.chartN % 2) + ' 0.25s ease-out;' : '',
       ts: (e) => { const t = e.touches && e.touches[0]; if (t) this.chs = { x: t.clientX, y: t.clientY, axis: null, dx: 0 }; },
       tm: (e) => { const t = e.touches && e.touches[0]; if (t) chartMove(t.clientX, t.clientY); },
@@ -2361,19 +2395,22 @@ class Component extends DCLogic {
     if (s.accOrder && s.accOrder.length) { const ix = (id) => { const k = s.accOrder.indexOf(id); return k < 0 ? 999 : k; }; accDefs.sort((x, y) => ix(x.id) - ix(y.id)); }
     const rById = {};
     all.forEach((r) => { rById[r.id] = r; });
-    const txList = [];
-    const usedR = {};
-    this.bankTxs().filter((t) => !hid['t:' + t.id]).forEach((t) => {
-      let r = t.rid ? rById[t.rid] : null;
-      { const br = s.bankRid || {}, rk = br[t.id] || br[t.id.replace(/^b/, '')]; if (rk && rById[rk]) r = rById[rk]; } // pohyb z banky už prevzatý do záznamu
-      if (!r && t.bank && t.amt < 0) r = rMatch(t.acc, t.amt, t.day, usedR);
-      if (r) usedR[r.id] = true;
-      const matched = r && payOf(r.id) === t.acc;
-      txList.push({ cur: t.cur || 'EUR', oamt: t.oamt, raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
-    });
+    const txList = this.memo('txBank', [btAll, s.hidden, s.bankRid, allSig, agentByKey], () => {
+      const out = [], usedR = {}, br = s.bankRid || {};
+      btAll.forEach((t) => {
+        if (hid['t:' + t.id]) return;
+        let r = t.rid ? rById[t.rid] : null;
+        const rk = br[t.id] || br[t.id.replace(/^b/, '')]; if (rk && rById[rk]) r = rById[rk]; // pohyb z banky už prevzatý do záznamu
+        if (!r && t.bank && t.amt < 0) r = rMatch(t.acc, t.amt, t.day, usedR);
+        if (r) usedR[r.id] = true;
+        const matched = r && payOf(r.id) === t.acc;
+        out.push({ cur: t.cur || 'EUR', oamt: t.oamt, raw: t.title, rawNote: t.note || '', acc: t.acc, day: t.day, title: matched && r.isTransfer ? 'Prevod' : matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
+      });
+      return out;
+    }).slice();
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     const inMap = {}; (s.userRcpts || []).forEach((u) => { if (u.bankAmt > 0) inMap[u.id] = true; }); // prevod, ktorý na účet prišiel (+)
-    { const br = s.bankRid || {}; this.bankTxs().forEach((t) => { const rk = br[t.id] || br[String(t.id).replace(/^b/, '')]; if (rk && t.amt > 0) inMap[rk] = true; }); }
+    this.memo('inMapBank', [btAll, s.bankRid], () => { const br = s.bankRid || {}, ids = []; btAll.forEach((t) => { const rk = br[t.id] || br[String(t.id).replace(/^b/, '')]; if (rk && t.amt > 0) ids.push(rk); }); return ids; }).forEach((rk) => { inMap[rk] = true; });
     all.forEach((r) => {
       const p = payOf(r.id), cameIn = r.isTransfer && inMap[r.id];
       if (accById[p] && accById[p].manual) txList.push({ acc: p, day: r.day, title: r.isTransfer ? 'Prevod' : r.shop, amt: r.isIncome || cameIn ? r.total : -r.total, kind: r.isTransfer ? 'transfer' : 'matched', rid: r.id, src: 'r:' + r.id });
@@ -2385,11 +2422,12 @@ class Component extends DCLogic {
       kind: m.type === 'out' ? 'manual' : 'income', top: true,
       sub: m.lines.map((l) => catById[l.cat].name).join(', ')
     }));
-    const balOf = (a) => (a.manual ? txList.filter((t) => t.acc === a.id).reduce((x, t) => x + t.amt, a.base) : a.base);
+    const balC = {};
+    const balOf = (a) => (!a.manual ? a.base : a.id in balC ? balC[a.id] : (balC[a.id] = txList.filter((t) => t.acc === a.id).reduce((x, t) => x + t.amt, a.base)));
     const accTotal = accDefs.reduce((x, a) => x + balOf(a), 0);
     const selAcc = accById[s.acc] ? s.acc : 'all';
-    const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l : []; };
     const subsAll = (a) => (LIVE ? (((s.bankLinks || {})[a.id] && (s.bankSub || {})[a.id]) || []) : (a.id === 'rev' ? [{ name: 'Osobné', iban: 'LT12 3250 0123 4567 8901', currency: 'EUR', balance: 287.45 }, { name: 'Matúško', iban: '', currency: 'EUR', balance: 25 }] : []));
+    const subsOf = (a) => { const l = subsAll(a); return l.length > 1 ? l : []; };
     const groups = accDefs.map((a) => {
       const on = a.id === selAcc;
       return {
@@ -2400,7 +2438,7 @@ class Component extends DCLogic {
         logo: (() => { const w = String((s.accWeb || {})[a.id] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; })(),
         hasLogo: !!String((s.accWeb || {})[a.id] || '').trim(),
         subs: subsOf(a).map((x, i, arr) => ({ color: a.color, tint: a.tint, rowStyle: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 4px 18px 4px 14px; box-sizing: border-box; margin: 6px 0 0; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); border-radius: 18px', name: (x.name || '').trim() || ('Účet ' + (i + 1)) + (x.currency && x.currency !== 'EUR' ? ' · ' + x.currency : ''), iban: (x.iban || '').replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 '), hasIban: !!x.iban, balFmt: x.balance === null || x.balance === undefined ? '–' : (x.currency && x.currency !== 'EUR' ? (Math.round(x.balance * 100) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + x.currency : this.fmt(x.balance)) })),
-        hasSubs: subsOf(a).length > 0,
+        
         rowStyle: 'display: flex; align-items: center; gap: 14px; min-height: 64px; position: relative; z-index: ' + ((s.accDrag && s.accDrag.id === a.id) ? 3 : 1) + '; transform: translateY(' + ((s.accDrag && s.accDrag.id === a.id) ? s.accDrag.dy : 0) + 'px); transition: ' + ((s.accDrag && s.accDrag.id === a.id) ? 'none' : 'transform 0.2s ease'),
         dragDown: (e) => {
           e.preventDefault(); e.stopPropagation();
@@ -2417,9 +2455,9 @@ class Component extends DCLogic {
           const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.setState({ accDrag: null }); };
           window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
         },
-        nameVal: (s.accNames || {})[a.id] !== undefined ? s.accNames[a.id] : a.name,
+        
         onName: (e) => this.setState({ accNames: Object.assign({}, s.accNames, { [a.id]: e.target.value }) }),
-        baseVal: (s.accBaseEd || {})[a.id] !== undefined ? s.accBaseEd[a.id] : this.money2((s.accBase || {})[a.id] || 0),
+        
         onBase: (e) => this.setState({ accBaseEd: Object.assign({}, s.accBaseEd, { [a.id]: e.target.value }) }),
         onBaseBlur: (e) => { const ed = Object.assign({}, s.accBaseEd); delete ed[a.id]; this.setState({ accBase: Object.assign({}, s.accBase, { [a.id]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEd: ed }); },
         style: 'min-height: 72px; border-radius: 22px; padding: 14px 18px 14px 14px; text-align: left; color: #F3EFEB; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.09)') + '; background: ' + (on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)')
@@ -2432,28 +2470,7 @@ class Component extends DCLogic {
       income: ['Príjem', '#D8D2CC', 'rgba(255,255,255,0.08)'],
       manual: ['Ručne', '#D8D2CC', 'rgba(255,255,255,0.08)']
     };
-    const shown = txList.filter((t) => selAcc === 'all' || t.acc === selAcc)
-      .sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || b.day - a.day);
-    const txs = shown.map((t) => {
-      const a = accById[t.acc];
-      const b = badges[t.kind];
-      return {
-        title: t.title, date: t.day + '. 12.', accName: t.sub ? a.name + ' · ' + t.sub : a.name, tint: a.tint, color: a.color,
-        initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
-        amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
-        badge: b[0], badgeStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + b[1] + '; background: ' + b[2],
-        open: () => this.openTx(t, s.tab)
-      };
-    });
     // Dnes
-    const today = txList.filter((t) => t.day === TODAY && fa(t.acc)).map((t) => {
-      const a = accById[t.acc];
-      return {
-        title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: a.tint, color: a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
-        amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
-        open: () => { if (t.rid || (t.src || '').indexOf('t:') === 0) this.openTx(t, s.tab); else this.setState({ tab: 'accs', acc: t.acc }); }
-      };
-    });
     const chips = accDefs.map((a) => ({ name: a.name, color: a.color, balanceFmt: this.fmt(balOf(a)), open: () => this.setState({ tab: 'accs', acc: a.id }) }));
     // Karusel účtov: karta 0 = všetky, potom jednotlivé skupiny
     const CARD = 104;
@@ -2473,7 +2490,6 @@ class Component extends DCLogic {
           tap: () => { const open = !!(c.id && accById[c.id] && subsOf(accById[c.id]).length); if (!on) { scrollToIdx(i); if (open) this.setState({ subOpen: c.id, homeSub: { acc: c.id, i: 0 } }); } else if (open) this.setState(this.state.subOpen === c.id ? { subOpen: null, homeSub: null } : { subOpen: c.id, homeSub: { acc: c.id, i: 0 } }); }
         };
       });
-    const carDots = carIds.map((id, i) => ({ style: 'width: ' + (i === selIdx ? 16 : 6) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s; background: ' + (i === selIdx ? '#F5D3BC' : 'rgba(255,255,255,0.2)') }));
     const carScroll = (e) => {
       const i = Math.max(0, Math.min(carIds.length - 1, Math.round(e.target.scrollLeft / CARD)));
       if (carIds[i] !== (this.state.homeAcc || null)) this.setState({ homeAcc: carIds[i] });
@@ -2545,12 +2561,9 @@ class Component extends DCLogic {
     const planned = plannedSorted.map((p) => {
       const a = accById[p.acc] || accById.cash;
       const parts = this.dayParts(p.day);
-      const diff = p.day - TODAY;
-      const when = diff < 0 ? 'Po termíne' : diff === 0 ? 'Dnes' : diff === 1 ? 'Zajtra' : 'o ' + diff + (diff < 5 ? ' dni' : ' dní');
-      const late = diff < 0;
       return {
-        title: p.title, accName: a.name, repeat: repeatNames[p.repeat], dayNum: parts.d, mon: parts.mon, when: when,
-        whenStyle: 'padding: 2px 8px; border-radius: 999px; font-weight: 600; color: ' + (late ? '#F0C35A' : '#D8D2CC') + '; background: ' + (late ? 'rgba(240,195,90,0.14)' : 'rgba(255,255,255,0.08)'),
+        title: p.title, accName: a.name, repeat: repeatNames[p.repeat], dayNum: parts.d, mon: parts.mon, 
+        
         amtFmt: (p.amt > 0 ? '+' : '−') + this.fmt(Math.abs(p.amt)), amtColor: p.amt > 0 ? '#8FD9B4' : '#F3EFEB',
         done: () => {
           const nd = nextDay(p);
@@ -2613,7 +2626,7 @@ class Component extends DCLogic {
       ieLabel = monShort[dt.getUTCMonth()].toUpperCase() + (dt.getUTCFullYear() !== (LIVE ? curY : 2026) ? ' ' + dt.getUTCFullYear() : '');
     } else {
       const y = (LIVE ? curY : 2026) + ieOff;
-      if (LIVE) { income = incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((x, t) => x + t.amt, 0); iExp = spend.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a2, x) => a2 + x.amt, 0); }
+      if (LIVE) { income = incTx.filter((t) => yearOf(t.day) === y).reduce((x, t) => x + t.amt, 0); iExp = spend.filter((x) => yearOf(x.day) === y).reduce((a2, x) => a2 + x.amt, 0); }
       else { income = incBase * 12; iExp = (ySample[y] || 5300) * share; }
       ieLabel = String(y);
     }
@@ -2675,27 +2688,21 @@ class Component extends DCLogic {
       pu: (e) => { if (e.pointerType === 'mouse') ieEnd(); }
     };
     const assetsSegs = ringSegs(accDefs.map((a) => ({ v: balOf(a), color: a.color })), 'gas');
-    let acc0 = 0;
-    const posTotal = accDefs.reduce((x, a) => x + Math.max(0, balOf(a)), 0) || 1;
-    const assetsRing = 'conic-gradient(' + accDefs.map((a) => {
-      const from = acc0; acc0 += Math.max(0, balOf(a)) / posTotal * 100;
-      return a.color + ' ' + from + '% ' + acc0 + '%';
-    }).join(', ') + ')';
     const goals = (LIVE ? [] : [['Dovolenka 2027', 420, 1500, 'Hotovosť bokom · do júla'], ['Nový notebook', 180, 900, 'Revolut · do marca']].map((g) => ({
       name: g[0], label: this.fmt(g[1]) + ' z ' + this.fmt(g[2]), pct: Math.round(g[1] / g[2] * 100) + '%', sub: Math.round(g[1] / g[2] * 100) + ' % · ' + g[3]
     })));
     // Výdavky: posuvné pohľady pod grafom
     const SV = inMode ? [['cats', 'Kategórie'], ['agents', 'Agenti']] : [['cats', 'Kategórie'], ['agents', 'Agenti'], ['incexp', 'Príjmy/výdavky'], ['flow', 'Peňažný tok'], ['budget', 'Rozpočet'], ['goals', 'Ciele']];
     const svI = Math.max(0, SV.findIndex((v) => v[0] === (s.spendView || 'cats')));
-    const svK = SV[svI][0], VCARD = 130;
+    const svK = SV[svI][0];
     const incFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return incTx.filter((t) => t.day === dd).reduce((a2, t) => a2 + t.amt, 0); }
       if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return incTx.filter((t) => monthOffOf(t.day) === CUR_OFF + m).reduce((a2, t) => a2 + t.amt, 0); return m === 0 ? incTx.reduce((a2, t) => a2 + t.amt, 0) : incBase; }
-      const y = series[i].y; if (LIVE) return incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
+      const y = series[i].y; if (LIVE) return incTx.filter((t) => yearOf(t.day) === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
-    let svRows = [], svScope = this.fmt(cTot), svEmpty = inMode ? 'Žiadne príjmy' : 'Žiadne výdavky', svAction = null;
+    let svRows = [], svEmpty = inMode ? 'Žiadne príjmy' : 'Žiadne výdavky', svAction = null;
     const drillCat = svK === 'cats' && s.spendCatOpen ? chartCats.find((c) => c.id === s.spendCatOpen) || null : null;
     if (drillCat) {
       const cd = cats.find((x) => x.id === drillCat.id) || { subs: [] };
@@ -2706,7 +2713,7 @@ class Component extends DCLogic {
     if (svK === 'cats' && inMode) {
       const by = {}; entries.forEach((x) => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
       Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = catByIdRaw[k], kk = cd ? k : 'inc'; svRows.push(svRow(cd ? cd.name : 'Bez kategórie', by[k], cTot, cd ? cd.color : '#8D8781', { pct: (cTot ? Math.round(by[k] / cTot * 100) : 0) + '%', op: fCat && fCat !== kk ? '0.4' : '1', tap: () => this.setState(fCat === kk ? { spendCat: null, chartSel: null } : { spendCat: kk, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) })); });
-    } else if (svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    } else if (svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)); if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
@@ -2716,23 +2723,22 @@ class Component extends DCLogic {
       const idx = bSel == null ? series.map((x, i) => i) : [bSel];
       const inc = idx.reduce((a2, i) => a2 + incFor(i), 0), ex = cTot, mx = Math.max(inc, ex), nt = inc - ex;
       svRows = [svRow('Príjmy', inc, mx, '#6CC59A'), svRow('Výdavky', ex, mx, '#E8705A'), svRow('Rozdiel', nt, mx, nt >= 0 ? '#8FD9B4' : '#F3A08F', { amountFmt: (nt >= 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: nt >= 0 ? '#8FD9B4' : '#F3A08F' })];
-      svScope = selLabel || rangeLabel; svEmpty = '';
+      svEmpty = '';
     } else if (svK === 'flow') {
       const nets = series.map((x, i) => incFor(i) - x.v), mx = Math.max.apply(null, nets.map(Math.abs).concat([1]));
       svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period === 'week' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
-      const tot = nets.reduce((a2, x) => a2 + x, 0); svScope = (tot >= 0 ? '+' : '−') + this.fmt(Math.abs(tot)); svEmpty = '';
+      svEmpty = '';
     } else if (svK === 'budget') {
       const bc = cats.filter((c) => c.budget > 0);
       svRows = bc.map((c) => { const sp = spendByCat[c.id] || 0, over = sp > c.budget; return svRow(c.name, sp, c.budget, over ? '#E8705A' : c.color, { share: 'z ' + this.fmt(c.budget), amtColor: over ? '#F3A08F' : '#F3EFEB' }); });
-      const bs = bc.reduce((a2, c) => a2 + c.budget, 0), sp2 = bc.reduce((a2, c) => a2 + (spendByCat[c.id] || 0), 0);
-      svScope = bs ? 'Tento mesiac ' + this.fmt(sp2) + ' z ' + this.fmt(bs) : 'Tento mesiac'; svEmpty = 'Zatiaľ nemáš nastavený rozpočet';
+      svEmpty = 'Zatiaľ nemáš nastavený rozpočet';
       svAction = { label: bc.length ? 'Upraviť rozpočet' : 'Nastaviť rozpočet', go: () => this.setState({ prevTab: 'spend', tab: 'budget' }) };
     } else {
       svRows = goals.map((g, i) => svRow(g.name, 0, 0, svPal[i % svPal.length], { amountFmt: g.label, pct: g.pct, share: '' }));
-      svScope = ''; svEmpty = 'Zatiaľ nemáš žiadne ciele';
+      svEmpty = 'Zatiaľ nemáš žiadne ciele';
     }
     const spendViews = {
-      title: SV[svI][1], scope: svScope,
+      title: SV[svI][1], 
       drill: !!drillCat, drillName: drillCat ? drillCat.name : '', drillColor: drillCat ? drillCat.color : 'transparent', drillAmt: drillCat ? drillCat.amountFmt : '', drillBack: () => this.setState({ spendCatOpen: null, svDir: 'R', svN: (s.svN || 0) + 1 }),
       anim: s.svDir ? 'animation: sv' + s.svDir + ((s.svN || 0) % 2) + ' 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);' : '', rows: svRows, empty: svRows.length === 0 && !!svEmpty, emptyTxt: svEmpty,
       hasAction: !!svAction, actionLabel: svAction ? svAction.label : '', action: svAction ? svAction.go : null,
@@ -2797,7 +2803,6 @@ class Component extends DCLogic {
     const firstIdx = idxOf(mStart);
     const monthsNom = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
     const monthsGen = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
-    const dows = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota'];
     const weeks = Math.ceil((lead + dim) / 7);
     const cells = [];
     for (let k = 0; k < weeks * 7; k++) {
@@ -2822,8 +2827,6 @@ class Component extends DCLogic {
     const allMonth = s.calSel == null;
     const lastIdx = firstIdx + dim - 1;
     const inRange = (d) => (allMonth ? d >= firstIdx - (s.calMore || 45) && d <= lastIdx : d === s.calSel); // zobrazený mesiac a pod ním staršie – ďalšie sa dočítajú pri posúvaní
-    const dLabel = (d) => { const x = new Date(Date.UTC(2026, 11, d)); return x.getUTCDate() + '. ' + (x.getUTCMonth() + 1) + '. · '; };
-    const selDt = new Date(Date.UTC(2026, 11, allMonth ? TODAY : s.calSel));
     // vymazanie položky (potiahnutím doľava v zozname)
     const delSrc = (src) => {
       const ty = src.slice(0, 1), id = src.slice(2);
@@ -2854,7 +2857,8 @@ class Component extends DCLogic {
         }
       };
     };
-    const dayTx = txList.filter((t) => inRange(t.day) && fa(t.acc)).sort((a, b) => b.day - a.day).map((t) => {
+    const calShown = s.calOn && s.tab === 'home'; // riadky Záznamov sa skladajú len keď sú na obrazovke
+    const dayTx = (calShown ? txList : []).filter((t) => inRange(t.day) && fa(t.acc)).sort((a, b) => b.day - a.day).map((t) => {
       const a = accById[t.acc]; const b = badges[t.kind];
       let cid = null, sid = null;
       if (t.rid && rById[t.rid] && rById[t.rid].items && rById[t.rid].items[0]) { cid = rById[t.rid].items[0].catId; sid = rById[t.rid].items[0].subId || null; }
@@ -2879,7 +2883,7 @@ class Component extends DCLogic {
         ...swRow(t.src || ('x:' + t.day + t.title), () => this.openTx(t, 'home'))
       };
     });
-    const dayPlan = s.planned.filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {
+    const dayPlan = (calShown ? s.planned : []).filter((p) => inRange(p.day) && fa(p.acc)).sort((a, b) => a.day - b.day).map((p) => {
       const a = accById[p.acc] || accById.cash;
       return {
         noAgent: false, showMeta: false,
@@ -2890,7 +2894,6 @@ class Component extends DCLogic {
         ...swRow('p:' + p.id, () => {})
       };
     });
-    const daySpent = dayTx.filter((t) => t.amt < 0 && t.badge !== 'Presun' && !t.isTr && t.day >= firstIdx).reduce((x, t) => x - t.amt, 0);
     const calModeM = s.calMode === 'months';
     const pickYear = s.calYear || mDate.getUTCFullYear();
     const goYear = (d) => this.setState({ calYear: pickYear + d, calDir: d > 0 ? 'L' : 'R', calN: (s.calN || 0) + 1 });
@@ -3014,17 +3017,17 @@ class Component extends DCLogic {
       };
     });
     const cal = {
-      spyLabel: (dayGroups[0] || {}).label || '',
-      spySum: (dayGroups[0] || {}).sum || '',
+      
+      
       groups: dayGroups, hdrTop: (calModeM ? headH : headH + RH + 24) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (calRowsAll.length * RH - 14) + 'px)', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + RH,
-      fullH: weeks * RH - 4,
+      
       collapseRoom: calModeM ? 0 : calTotal + 1, // len toľko, aby sa kalendár zbalil – pri krátkom zozname dátum nezájde pod kalendár
-      wrapRef: (el) => { this.calWrap = el; },
-      clipRef: (el) => { this.calClip = el; },
-      gridRef: (el) => { this.calGrid = el; if (el) this.applyCalScroll(this.calList ? this.calList.scrollTop : 0); },
+      
+      
+      
       listRef: (el) => { this.calList = el; if (el && this.calSaveTop != null) { const v = this.calSaveTop; this.calSaveTop = null; requestAnimationFrame(() => requestAnimationFrame(() => { el.scrollTop = v; })); } },
-      labelRef: (el) => { this.calLabel = el; },
-      spacerRef: (el) => { this.calSpacer = el; if (el) this.applyCalScroll(this.calList ? this.calList.scrollTop : 0); },
+      
+      
       listScroll: (e) => {
         if (e.target !== e.currentTarget) return;
         const y = e.target.scrollTop;
@@ -3036,9 +3039,9 @@ class Component extends DCLogic {
         clearTimeout(this.calSnapT);
         this.calSnapT = setTimeout(() => this.calSnap(), 110);
       },
-      listTouchStart: () => { this.calTouching = true; clearTimeout(this.calSnapT); },
-      listTouchEnd: () => { this.calTouching = false; clearTimeout(this.calSnapT); this.calSnapT = setTimeout(() => this.calSnap(), 160); },
-      monthLabel: monthsNom[mDate.getUTCMonth()] + ' ' + mDate.getUTCFullYear(),
+      
+      
+      
       prev: () => (calModeM ? goYear(-1) : goMonth(-1)),
       next: () => (calModeM ? goYear(1) : goMonth(1)),
       isDays: !calModeM, isMonths: calModeM,
@@ -3057,8 +3060,8 @@ class Component extends DCLogic {
       pm: (e) => { if (e.pointerType === 'mouse') calMove(e.clientX, e.clientY); },
       pu: (e) => { if (e.pointerType === 'mouse') calEnd(); },
       cells: cells,
-      dayLabel: allMonth ? 'Celý ' + monthsNom[mDate.getUTCMonth()].toLowerCase() : (s.calSel === TODAY ? 'Dnes, ' : '') + selDt.getUTCDate() + '. ' + monthsGen[selDt.getUTCMonth()],
-      daySum: daySpent ? 'Minuté ' + this.fmt(daySpent) : '',
+      
+      
       hint: allMonth ? 'Ťukni na deň pre jeho platby' : 'Ďalším ťuknutím na deň zobrazíš celý mesiac',
       rows: dayPlan.concat(dayTx), empty: dayPlan.length + dayTx.length === 0
     };
@@ -3102,7 +3105,6 @@ class Component extends DCLogic {
       }))
     };
 
-    const unmatched = txList.filter((t) => t.kind === 'none').length;
     const selDef = accById[selAcc];
 
     // Formulár Nový pohyb
@@ -3113,7 +3115,6 @@ class Component extends DCLogic {
     const isPlanned = addIsBank || s.addRepeat !== 'never' || addDay > TODAY;
     const addTotal = s.addLines.reduce((a, l) => a + this.num(l.amt), 0);
     const setLine = (i, patch) => this.setState({ addLines: s.addLines.map((l, j) => (j === i ? Object.assign({}, l, patch) : l)), addError: false });
-    const knownMerchants = ['Lidl', 'Billa', 'Kaufland', 'Trh', 'Kaderníctvo', 'Pekáreň'];
     const q = s.addMerchant.trim().toLowerCase();
     const add = {
       saveBg: addTotal > 0 && q ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : 'rgba(255,255,255,0.18)',
@@ -3147,8 +3148,8 @@ class Component extends DCLogic {
       repeats: [['never', 'Nikdy'], ['week', 'Týždenne'], ['month', 'Mesačne'], ['year', 'Ročne']].map((r) => ({
         name: r[1], style: this.pill(r[0] === s.addRepeat), pick: () => this.setState({ addRepeat: r[0] })
       })),
-      isPlanned: isPlanned,
-      plannedNote: 'Uloží sa medzi plánované' + (addDay > TODAY ? ' na ' + this.dayParts(addDay).d + '. ' + this.dayParts(addDay).mon : '') + '.',
+      
+      
       merchantLabel: s.addType === 'out' ? 'Obchodník (napr. Lidl, trh)' : 'Od koho',
       merchant: s.addMerchant,
       onMerchant: (e) => this.setState({ addMerchant: e.target.value, addError: false }),
@@ -3233,7 +3234,7 @@ class Component extends DCLogic {
     });
     const d = Object.assign({}, sel, {
       vatFmt: this.fmt(typeof sel.vat === 'number' ? sel.vat : sel.total - sel.total / 1.23),
-      isSplit: split.length > 1, split: split,
+      split: split,
       // lišta účtov hore vedľa šípky (ako na Prehľade): vybraný účet = z ktorého sa platilo
       payCar: accDefs.map((a, i) => {
         const on = a.id === payOf(sel.id);
@@ -3252,13 +3253,8 @@ class Component extends DCLogic {
         if (el && el !== this.payElLast) { this.payElLast = el; el.scrollLeft = Math.max(0, accDefs.findIndex((a) => a.id === payOf(sel.id))) * 104; }
         if (el) this.payEl = el;
       },
-      payOptions: accDefs.map((a) => ({
-        name: a.name, style: this.pill(a.id === payOf(sel.id)),
-        pick: () => this.setState({ pay: Object.assign({}, s.pay, { [sel.id]: a.id }) })
-      })),
-      catPick: catPicker('r:' + sel.id, split.length === 1 ? sel.items[0].catId : null, split.length === 1 ? sel.items[0].subId : null,
-        (m) => this.setState({ cat: Object.assign({}, s.cat, { [sel.id]: m }), itemCat: delKeys(s.itemCat, sel.id + ':'), subCat: Object.assign(delKeys(s.subCat, sel.id + ':'), { [sel.id]: null }) }),
-        (m, sb) => this.setState({ cat: Object.assign({}, s.cat, { [sel.id]: m }), itemCat: delKeys(s.itemCat, sel.id + ':'), subCat: Object.assign(delKeys(s.subCat, sel.id + ':'), { [sel.id]: sb }) })),
+      
+      
       // ťuknutie na obchod: vyhľadávanie medzi agentmi (firmy aj osoby)
       shopEdit: !!s.shopEdit,
       // výdavok alebo príjem (napr. vrátenie tovaru)
@@ -3272,7 +3268,7 @@ class Component extends DCLogic {
       totalColor: sel.isIncome ? '#8FD9B4' : sel.isTransfer ? '#8DA9F0' : '#F3EFEB',
       isTransfer: !!sel.isTransfer,
       bankInfo: (() => { const u = (s.userRcpts || []).find((x) => x.id === sel.id); if (!u || !u.bankTid) return ''; const bt = this.bankTxs().find((x) => x.id === u.bankTid || x.id === 'b' + u.bankTid); return bt && bt.bk ? 'Banka: ' + bt.bk : ''; })(),
-      fromName: accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '',
+      
       trLabel: inMap[sel.id] ? 'Na ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' z' : 'Z ' + (accById[payOf(sel.id)] ? accById[payOf(sel.id)].name : '') + ' na',
       toOptions: accDefs.filter((a) => a.id !== payOf(sel.id)).map((a) => ({
         name: a.name, color: a.color, style: this.pill((s.rcptTo || {})[sel.id] === a.id) + '; display: flex; align-items: center; gap: 8px',
@@ -3309,14 +3305,14 @@ class Component extends DCLogic {
       chooseManual: () => this.setState({ addChoose: false, dSheet: null, shopQ: '' }),
       chooseScan: () => this.setState({ addChoose: false, dSheet: null, shopQ: '', pendCat: s.cat[sel.id] ? { cat: s.cat[sel.id], sub: s.subCat[sel.id] || null } : null, userRcpts: (s.userRcpts || []).filter((x) => x.id !== sel.id), tab: 'scan', prevTab: s.backTo || 'home' }),
       searchLabel: s.dSheet === 'catpick' ? 'Hľadať kategóriu' : 'Hľadať firmu alebo osobu',
-      catHits: catHits,
+      
       catGrid: s.dSheet === 'catpick' || s.dSheet === 'catbar' ? catPicker('slide:' + (s.catTarget || ''), curMain, curSub, (m) => applyCat(m, null, true), (m, sb) => applyCat(m, sb, !!(s.addChoose && (s.userRcpts || []).find((u) => u.id === sel.id && u.draft && !u.ekasa))), s.shopQ, sel.isIncome ? incCats : cats) : { rows: [] },
       // neaktívna strana sa po dojazde zbalí, aby rámček mal výšku aktívnej strany
-      pane1Fx: s.dSheet === 'agent' ? 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s' : 'max-height: 3000px; transition: opacity 0.25s',
-      pane2Fx: s.dSheet === 'agent' ? 'max-height: 3000px; transition: opacity 0.25s' : 'max-height: 0; padding-top: 0; padding-bottom: 0; transition: opacity 0.25s, max-height 0s linear 0.32s, padding 0s linear 0.32s',
+      
+      
       // spodná lišta: Opis, Fotka, Kategória, Agent, Skupina – ťuknutím sa otvorí panel nad lištou
       sheet: s.dSheet,
-      closeSheet: () => this.setState({ dSheet: null, pickOpen: null }),
+      
       isNote: s.dSheet === 'note', isCatBar: s.dSheet === 'catbar', isWarranty: s.dSheet === 'warranty',
       war: (() => {
         const w = (s.rcptWarranty || {})[sel.id] || null, base = dayDate(sel.day);
@@ -3352,7 +3348,7 @@ class Component extends DCLogic {
           leftTxt: until ? (left < 0 ? 'záruka skončila' : left === 0 ? 'končí dnes' : 'zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
           leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4'
         };
-      })(), isPhoto: s.dSheet === 'photo', isCat: s.dSheet === 'cat', isAgent: s.dSheet === 'agent', isGroup: s.dSheet === 'group', sheetOpen: !!s.dSheet && !slid,
+      })(), isPhoto: s.dSheet === 'photo', isAgent: s.dSheet === 'agent', sheetOpen: !!s.dSheet && !slid,
       bar: [
         ['note', 'Opis', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', !!(s.rcptNote[sel.id] || '').trim()],
         ['photo', 'Fotka', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', !!s.rcptPhoto[sel.id]],
@@ -3401,17 +3397,7 @@ class Component extends DCLogic {
         const n = s.shopQ.trim() || newShopName; if (!n) return;
         const id = 'a-' + Date.now().toString(36);
         this.setState({ agents: withAlias(agentsList.concat([{ id: id, name: n, aliases: [], cat: sel.catId, sub: null, acc: payOf(sel.id) || null, note: '' }]), id, sel.rawShop), rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: id }), dSheet: null, shopQ: '' });
-      },
-      openAgent: () => { const id = s.rcptAgent[sel.id] || ensureAgent(sel.rawShop, { cat: sel.catId }); this.setState({ tab: 'agentEdit', editAgent: id, agentBack: 'detail', pickOpen: null, dSheet: null }); },
-      catOptions: cats.map((c) => ({
-        name: c.name, style: this.pill(c.id === sel.catId && split.length === 1),
-        pick: () => {
-          const ic = Object.assign({}, s.itemCat);
-          Object.keys(ic).forEach((k) => { if (k.indexOf(sel.id + ':') === 0) delete ic[k]; });
-          this.setState({ cat: Object.assign({}, s.cat, { [sel.id]: c.id }), itemCat: ic });
-        }
-      }))
-    });
+      }});
 
     // Správa kategórií
     const cmIn = s.catKind === 'in';
@@ -3433,7 +3419,7 @@ class Component extends DCLogic {
         this.setState({ tab: 'catEdit', editCat: id, newSub: '', catBack: 'catMgr' });
       }
     };
-    const openCal = () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0, fabMenu: false } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null, fabMenu: false }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; };
+    const openCal = () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, calMore: 0, fabMenu: false } : { calOn: true, calMore: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null, fabMenu: false }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; };
     const profName = (LIVE && window.BLOCKY.user && window.BLOCKY.user.name) || 'Tomáš Pekár';
     const profEmail = (LIVE && window.BLOCKY.user && window.BLOCKY.user.email) || 'tomas@arspreuge.sk';
     const profInitials = profName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
@@ -3462,7 +3448,7 @@ class Component extends DCLogic {
       { label: 'Kategórie', sub: cats.length + ' kategórií a podkategórie', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', go: () => this.setState({ tab: 'catMgr', mgrBack: 'settings' }) },
       { label: 'Agenti', sub: 'Obchodníci a ľudia', d: 'M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 11.5a3 3 0 0 0 0-6M20.5 20c0-2.6-1.4-4.6-3.5-5.5', go: () => this.setState({ tab: 'agents', subBack: 'settings' }) },
       { label: 'Účty a peňaženky', sub: 'VÚB, Revolut, hotovosť a skupiny', d: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2', go: () => this.setState({ tab: 'accs', acc: 'all', subBack: 'settings' }) },
-    ].map((x) => Object.assign({ isLink: false, href: '' }, x));
+    ].map((x) => Object.assign({ href: '' }, x));
     const moreRows = [
       { label: 'Plánované', sub: 'Nadchádzajúce a opakované platby', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 13v3l2 1', go: () => this.setState({ tab: 'planned', subBack: 'more' }) },
       { label: 'Záruky', sub: 'Veci v záruke a koľko jej zostáva', d: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5', go: () => this.setState({ tab: 'warr', subBack: 'more' }) },
@@ -3515,7 +3501,7 @@ class Component extends DCLogic {
         onName: (e) => updCat(ec.id, { subs: ec.subs.map((x) => (x.id === sb.id ? { id: x.id, name: e.target.value } : x)) }),
         remove: () => updCat(ec.id, { subs: ec.subs.filter((x) => x.id !== sb.id) })
       })),
-      hasSubs: ec.subs.length > 0,
+      
       newSub: s.newSub,
       onNewSub: (e) => this.setState({ newSub: e.target.value }),
       addSub: () => { const n = s.newSub.trim(); if (!n) return; updCat(ec.id, { subs: ec.subs.concat([{ id: ec.id + '-' + Date.now().toString(36), name: n }]) }); this.setState({ newSub: '' }); },
@@ -3525,7 +3511,7 @@ class Component extends DCLogic {
 
     // Agenti
     const agentTx = {};
-    txList.forEach((t) => { const a = agentOf(t.title); if (a) (agentTx[a.id] = agentTx[a.id] || []).push(t); });
+    if (s.tab === 'agents' || s.tab === 'agentEdit') txList.forEach((t) => { const a = agentOf(t.title); if (a) (agentTx[a.id] = agentTx[a.id] || []).push(t); });
     const aq = (s.agentQ || '').trim().toLowerCase();
     const ag = {
       q: s.agentQ || '',
@@ -3564,7 +3550,7 @@ class Component extends DCLogic {
       pick: catPicker('ag:' + ea.id, ea.cat, ea.sub, (m) => updAgent(ea.id, { cat: m, sub: null }), (m, sb) => updAgent(ea.id, { cat: m, sub: sb })),
       accs: [{ id: null, name: 'Žiadny' }].concat(accDefs).map((a) => ({ name: a.name, style: this.pill((ea.acc || null) === a.id), pick: () => updAgent(ea.id, { acc: a.id }) })),
       hasTx: eaTx.length > 0,
-      statLabel: eaTx.length ? eaTx.length + (eaTx.length === 1 ? ' platba' : eaTx.length < 5 ? ' platby' : ' platieb') + ' · spolu ' + this.fmt(eaTx.reduce((x, t) => x + Math.abs(t.amt), 0)) : 'Zatiaľ žiadne platby',
+      
       tx: eaTx.slice(0, 6).map((t) => ({ date: t.day + '. 12.', acc: accById[t.acc] ? accById[t.acc].name : '', amtFmt: (t.amt > 0 ? '+' : '−') + this.fmt(Math.abs(t.amt)), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB' })),
       remove: () => { setAgents(agentsList.filter((a) => a.id !== ea.id)); this.setState({ tab: s.agentBack === 'detail' ? 'detail' : 'agents', editAgent: null }); }
     };
@@ -3598,11 +3584,9 @@ class Component extends DCLogic {
     const navStyle = (t) => 'border: 0; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 500; background: ' + (navOn === t ? 'rgba(0,0,0,0.5)' : 'transparent') + '; color: ' + (navOn === t ? '#FFFFFF' : '#CFC8C2');
     const go = (t) => () => this.setState({ tab: t, openItem: null });
     return {
-      accent: accent,
-      isHome: tab === 'home', isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isMore: tab === 'more', moreRows: moreRows, profRows: profRows, hasProfRows: profRows.length > 0, isPlannedTab: tab === 'planned', isWarr: tab === 'warr', isGoals: tab === 'goals', warrList: warrList, warrEmpty: warrList.length === 0, goalsEmpty: goals.length === 0, avatar: s.avatar || '', hasAvatar: !!s.avatar, noAvatar: !s.avatar, avatarLabel: s.avatar ? 'Zmeniť fotku' : 'Nahrať fotku',
+      accent: accent, isList: tab === 'list', isScan: tab === 'scan', isDetail: tab === 'detail', isCats: tab === 'cats', isAccs: tab === 'accs', isAdd: tab === 'add', hideImg: (e) => { if (e && e.target) e.target.style.display = 'none'; }, isCatMgr: tab === 'catMgr', isBudget: tab === 'budget', isMore: tab === 'more', moreRows: moreRows, profRows: profRows, hasProfRows: profRows.length > 0, isPlannedTab: tab === 'planned', isWarr: tab === 'warr', isGoals: tab === 'goals', warrList: warrList, warrEmpty: warrList.length === 0, goalsEmpty: goals.length === 0, avatar: s.avatar || '', hasAvatar: !!s.avatar, noAvatar: !s.avatar,
       avatarInputRef: (el) => { this.avatarInput = el; },
       pickAvatar: () => { if (this.avatarInput) { this.avatarInput.value = ''; this.avatarInput.click(); } },
-      removeAvatar: () => this.setState({ avatar: null }),
       onAvatar: (e) => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         const url = URL.createObjectURL(f), img = new Image();
@@ -3615,7 +3599,7 @@ class Component extends DCLogic {
         };
         img.onerror = () => URL.revokeObjectURL(url);
         img.src = url;
-      }, profSet: profSet, profOut: profOut, hasProfOut: profOut.length > 0, isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae, openCatMgr: () => this.setState({ tab: 'catMgr', mgrBack: 'home' }), openAgents: () => this.setState({ tab: 'agents' }),
+      }, profSet: profSet, profOut: profOut, hasProfOut: profOut.length > 0, isSettings: tab === 'settings', bud: bud, setRows: setRows, isCatEdit: tab === 'catEdit', isAgents: tab === 'agents', isAgentEdit: tab === 'agentEdit', cm: cm, ce: ce, ag: ag, ae: ae,
       tabBar: [
         { k: 'home', label: 'Prehľad', d: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z' },
         { k: 'cal', label: 'Záznamy', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
@@ -3625,17 +3609,16 @@ class Component extends DCLogic {
       ].map((b) => {
         const on = b.k === (tab === 'spend' || tab === 'more' ? tab : tab === 'home' && s.calOn ? 'cal' : 'home');
         return { ...b, isGap: b.k === 'gap', notGap: b.k !== 'gap', color: on ? '#F3EFEB' : '#A39C96', bg: on ? 'rgba(255,255,255,0.10)' : 'transparent', weight: on ? 600 : 500,
-          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false, calOn: false, sy: 0 } : { tab: b.k, fabMenu: false }) };
+          go: () => b.k === 'cal' ? (tab === 'home' && s.calOn ? null : (this.setState({ tab: 'home' }), !s.calOn && openCal())) : b.k === 'home' && tab === 'home' && s.calOn ? openCal() : this.setState(b.k === 'home' ? { tab: 'home', fabMenu: false } : b.k === 'spend' ? { tab: 'spend', chartSel: null, fabMenu: false, calOn: false, calMore: 0 } : { tab: b.k, fabMenu: false }) };
       }),
       showTitle: tab !== 'add' && tab !== 'widgets' && tab !== 'home' && tab !== 'spend' && tab !== 'detail' && tab !== 'scan' && tab !== 'accEdit', showNav: tab === 'home' || tab === 'spend' || tab === 'more', showBack: tab === 'catMgr' || tab === 'catEdit' || tab === 'agents' || tab === 'agentEdit' || tab === 'detail' || tab === 'scan' || tab === 'list' || tab === 'cats' || tab === 'cal' || tab === 'accs' || tab === 'search' || tab === 'profile' || tab === 'budget' || tab === 'settings' || tab === 'planned' || tab === 'warr' || tab === 'goals',
       goBack: () => this.setState({ scanTarget: null, userRcpts: (s.userRcpts || []).filter((u) => !(u.id === s.sel && tab === 'detail' && u.draft)), tab: tab === 'scan' ? (s.prevTab && s.prevTab !== 'scan' ? s.prevTab : 'home') : tab === 'detail' ? (s.backTo && s.backTo !== 'detail' ? s.backTo : 'home') : tab === 'catEdit' ? (s.catBack || 'catMgr') : tab === 'catMgr' ? (s.mgrBack && s.mgrBack !== 'catMgr' && s.mgrBack !== 'catEdit' ? s.mgrBack : 'home') : tab === 'agentEdit' ? (s.agentBack || 'agents') : tab === 'settings' ? 'profile' : tab === 'agents' || tab === 'accs' || tab === 'budget' || tab === 'planned' || tab === 'warr' || tab === 'goals' ? (s.subBack || 'home') : 'home', openItem: null, pickOpen: null, dSheet: null }),
-      showAdd: tab === 'home' || tab === 'list' || tab === 'accs',
       screenTitle: titles[tab][0], screenSub: tab === 'home' ? hName : titles[tab][1],
       totalFmt: this.fmt(total), budgetFmt: this.fmt(budget),
       remainFmt: this.fmt(Math.max(0, budget - total)),
       budgetPct: Math.min(100, Math.round(total / budget * 100)) + '%',
       periods: periods, chart: chart,
-      catStats: catStats, recent: all.slice(0, 3), all: all, d: d,
+      catStats: catStats, all: all, d: d,
       acx: (() => {
         const dr = s.accDraft || {}, a = accById[dr.id];
         if (tab !== 'accEdit' || !a) return { on: false };
@@ -3703,13 +3686,13 @@ class Component extends DCLogic {
             .catch((e) => { const cp = this.state.bankPick; if (cp) this.setState({ bankPick: Object.assign({}, cp, { busy: false, err: e.message }) }); });
         };
         return {
-          on: true, fio: !!p.fio, noFio: !p.fio, token: p.token || '', onToken: (e) => this.setState({ bankPick: Object.assign({}, p, { token: e.target.value, err: '' }) }), fioGo: fioGo, fioLabel: p.busy ? 'Pripájam…' : 'Pripojiť', fioBack: () => (s.bankOn ? this.setState({ bankPick: Object.assign({}, p, { fio: false, err: '', busy: false }) }) : this.setState({ bankPick: null })), title: p.fio ? 'Fio banka' : 'Vyber banku', q: p.q || '', onQ: (e) => this.setState({ bankPick: Object.assign({}, p, { q: e.target.value }) }), list: list,
+          on: true, fio: !!p.fio, noFio: !p.fio, token: p.token || '', onToken: (e) => this.setState({ bankPick: Object.assign({}, p, { token: e.target.value, err: '' }) }), fioGo: fioGo, fioLabel: p.busy ? 'Pripájam…' : 'Pripojiť', title: p.fio ? 'Fio banka' : 'Vyber banku', q: p.q || '', onQ: (e) => this.setState({ bankPick: Object.assign({}, p, { q: e.target.value }) }), list: list,
           loading: !p.banks && !p.err && !p.fio, err: p.err || '', hasErr: !!p.err, busy: !!p.busy && !p.fio,
           countries: ['SK', 'CZ', 'LT', 'AT', 'DE'].map((c) => ({ code: c, style: this.pill(c === p.country), pick: () => { this.setState({ bankPick: Object.assign({}, p, { country: c, banks: null, err: '' }) }); this.loadBanks(c); } })),
           close: () => (p.fio && s.bankOn ? this.setState({ bankPick: Object.assign({}, p, { fio: false, err: '', busy: false }) }) : this.setState({ bankPick: null }))
         };
       })(),
-      groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
+      groups: groups, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
       syncAll: () => {
         if (!LIVE) { this.setState({ syncDemo: true }); setTimeout(() => this.setState({ syncDemo: false }), 900); return; }
         const ids = Object.keys(s.bankLinks || {});
@@ -3717,8 +3700,7 @@ class Component extends DCLogic {
         ids.forEach((id) => { if (!(s.bankBusy || {})[id]) this.bankSync(id); });
       },
       syncSpin: !!s.syncDemo || Object.keys(s.bankBusy || {}).some((k) => s.bankBusy[k]) ? 'emSpin 0.9s linear infinite' : 'none',
-      cal: cal, isCal: tab === 'home' && !!s.calOn,
-      openCal: openCal, openProfile: () => { if (this.lpFired) { this.lpFired = false; return; } this.setState({ tab: 'profile' }); },
+      cal: cal, isCal: tab === 'home' && !!s.calOn, openProfile: () => { if (this.lpFired) { this.lpFired = false; return; } this.setState({ tab: 'profile' }); },
       profDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpFired = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {} this.acctRemember(); this.setState({ acctMenu: true }); }, 450); },
       profUp: () => clearTimeout(this.lpT),
       noMenu: (e) => e.preventDefault(),
@@ -3769,14 +3751,10 @@ class Component extends DCLogic {
           add: () => {}
         };
       })(), profInitials: profInitials, isProfile: tab === 'profile', profName: profName, profEmail: profEmail,
-      openCalOld: () => { if (this.mainEl) this.mainEl.scrollTop = 0; this.setState(s.calOn ? { calOn: false, sy: 0 } : { calOn: true, sy: 0, calMonth: 0, calSel: null, calMode: 'days', calWeekK: null }); this.calSpyDay = undefined; if (this.calList) this.calList.scrollTop = 0; },
-      calPressed: s.calOn ? 'true' : 'false', calIconColor: s.calOn ? '#1B1715' : '#F3EFEB',
-      calBtnFx: s.calOn ? 'background: linear-gradient(135deg, #F5D3BC, ' + accent + '); border-color: transparent; box-shadow: 0 6px 20px rgba(224,104,62,0.45)' : '',
       showWidgetsBtn: !s.calOn && tab === 'home',
       noCal: !s.calOn && tab !== 'spend', mainOverflow: (s.calOn && tab === 'home') || tab === 'spend' ? 'hidden' : 'auto', mainPadB: (s.calOn && tab === 'home') || tab === 'spend' ? '0' : '120px', stripMargin: s.calOn || tab === 'spend' ? '-54px -16px 0' : '-40px -16px 0',
-      carousel: carousel, hBalFmt: hBalFmt, hName: hName,
+      carousel: carousel, hName: hName,
       swipe: swipe,
-      sumFx: 'filter: blur(' + Math.min(s.sy / 12, 10).toFixed(1) + 'px); opacity: ' + Math.max(0, 1 - s.sy / 140).toFixed(2) + ';',
       stripBg: 'transparent',
       stripBlur: 'none',
       stickTop: (s.calOn && s.tab === 'home') || s.tab === 'spend' ? '-54px' : '-157px',
@@ -3785,25 +3763,16 @@ class Component extends DCLogic {
         if (e.target !== e.currentTarget) return;
         this.navTrack(e.target.scrollTop, 'main:' + this.state.tab);
         this.paintHomeSoon();
-        const y = Math.max(0, Math.round(e.target.scrollTop));
-        const cur = this.state.sy || 0;
-        if (y > 240 && cur >= 240) return;
-        if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: (s.calOn && tab === 'home') || tab === 'spend' ? (subChips.length > 0 ? '40px' : '10px') : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: (s.calOn && tab === 'home') || tab === 'spend' ? (subChips.length > 0 ? '40px' : '10px') : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky', sv: spendViews,
       toggleSpend: () => this.setState({ tab: 'spend', chartSel: null }),
-      w: (s.calOn && tab === 'home') || tab === 'spend' ? { balance: true } : s.widgets, homeLike: tab === 'home' || tab === 'spend', ord: ord, assetsSegs: assetsSegs, incexp: incexp, assetsRing: assetsRing, goals: goals, widgetList: widgetList,
-      isWidgets: tab === 'widgets', openWidgets: () => this.setState({ tab: 'widgets' }),
-      today: today, todayEmpty: today.length === 0, chips: chips,
+      w: (s.calOn && tab === 'home') || tab === 'spend' ? { balance: true } : s.widgets, homeLike: tab === 'home' || tab === 'spend', ord: ord, assetsSegs: assetsSegs, incexp: incexp, goals: goals, widgetList: widgetList,
+      isWidgets: tab === 'widgets', openWidgets: () => this.setState({ tab: 'widgets' }), chips: chips,
       planned: planned, plannedEmpty: planned.length === 0, plannedSum: plannedSum,
       accTotalFmt: this.fmt(accTotal),
-      unmatchedLabel: unmatched ? unmatched + (unmatched === 1 ? ' pohyb' : (unmatched < 5 ? ' pohyby' : ' pohybov')) + ' bez bločku na roztriedenie' : 'Všetko spárované',
-      txScope: selDef ? selDef.name : 'Všetky skupiny',
-      addLabel: selDef && selDef.manual ? 'Pridať pohyb · ' + selDef.name : 'Pridať pohyb',
-      addGroup: () => this.setState({ extra: s.extra + 1, acc: 'g' + (s.extra + 1) }),
       openAdd: () => {
         const id = 'u' + Date.now().toString(36), now = new Date();
         const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -3824,8 +3793,6 @@ class Component extends DCLogic {
       fabScan: () => this.setState({ fabMenu: false, tab: 'scan', prevTab: tab }),
       photoInputRef: (el) => { this.photoInput = el; },
       onScanPhoto: (e) => this.scanPhoto(e.target.files && e.target.files[0]),
-      takePhoto: () => { if (this.photoInput) { this.stopScan(); this.photoInput.value = ''; this.photoInput.click(); } },
-      startLive: () => this.startScan(),
       fabManual: () => {
         const id = 'u' + Date.now().toString(36), now = new Date();
         const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -3835,7 +3802,7 @@ class Component extends DCLogic {
       closeAdd: () => this.setState(Object.assign({ tab: s.prevTab }, resetAdd)),
       saveAdd: saveAdd,
       nav: { home: navStyle('home'), list: navStyle('list'), scan: navStyle('scan'), accs: navStyle('accs'), cats: navStyle('cats') },
-      goHome: go('home'), goList: go('list'), goScan: go('scan'), goCats: go('cats'), goAccs: go('accs'), goAccsAll: () => this.setState({ tab: 'accs', acc: 'all' }),
+      goHome: go('home'), goCats: go('cats'),
       scan: () => this.setState({ scanned: true, tab: 'detail', sel: 'r0', openItem: null, backTo: 'home' }),
       isLive: LIVE, notLive: !LIVE,
       scanVideoRef: (el) => { this.scanVideo = el; },
@@ -3843,13 +3810,7 @@ class Component extends DCLogic {
       scanCode: s.scanCode || '',
       onScanCode: (e) => this.setState({ scanCode: e.target.value }),
       loadCode: () => this.loadReceipt(s.scanCode),
-      saveErr: !!s.saveErr,
-      // počiatočný zostatok vybranej skupiny (v živom režime)
-      accSel: LIVE && s.acc && s.acc !== 'all' && !!accById[s.acc],
-      accSelName: accById[s.acc] ? accById[s.acc].name : '',
-      accBaseInput: s.accBaseEdit !== undefined && s.accBaseEdit !== null ? s.accBaseEdit : this.money2((s.accBase || {})[s.acc] || 0),
-      onAccBase: (e) => this.setState({ accBaseEdit: e.target.value }),
-      onAccBaseBlur: (e) => this.setState({ accBase: Object.assign({}, s.accBase, { [s.acc]: this.num(String(e.target.value).replace(/[\s\u00a0€]/g, '')) || 0 }), accBaseEdit: null })
+      saveErr: !!s.saveErr
     };
   }
 }
