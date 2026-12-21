@@ -2241,11 +2241,11 @@ class Component extends DCLogic {
     const chEls = () => (this.chEls || []).filter((e) => e && e.isConnected);
     // stĺpce a popisy sa pri okrajoch grafu rozmažú a stratia (podľa skutočnej polohy, aj počas dobiehania)
     const chEdge = () => chEls().forEach((e) => {
-      const box = e.parentElement.getBoundingClientRect();
+      const box = e.parentElement.getBoundingClientRect(), all0 = (1 - parseFloat(getComputedStyle(e).opacity || '1')) * 4; // jemné rozmazanie všetkých podľa toho, ako ďaleko je graf potiahnutý
       Array.prototype.forEach.call(e.children, (k) => {
         const r = k.getBoundingClientRect(), c = r.left + r.width / 2;
         const t = Math.min(1, Math.max(0, (14 - Math.min(c - 8 - box.left, box.right - c - 8)) / 28));
-        k.style.filter = t > 0.01 ? 'blur(' + (t * 6).toFixed(1) + 'px)' : '';
+        { const bl = Math.max(t * 6, all0); k.style.filter = bl > 0.05 ? 'blur(' + bl.toFixed(1) + 'px)' : ''; }
         k.style.opacity = t > 0.01 ? String(1 - t) : '';
       });
     });
