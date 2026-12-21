@@ -2199,11 +2199,12 @@ class Component extends DCLogic {
     const synthWho = inMode ? 'Zamestnávateľ' : 'Nezaradené';
     const incDemo = (!hAcc || hAcc === 'vub') ? 1450 : 0;
     // Graf (po ťuknutí na kategóriu len výdavky tej kategórie)
-    const fCat = s.spendCat && cats.find((c) => c.id === s.spendCat) ? s.spendCat : null;
+    const catList0 = inMode ? incCats : cats;
+    const fCat = s.spendCat && (catList0.find((c) => c.id === s.spendCat) || s.spendCat === 'none' || s.spendCat === 'inc') ? s.spendCat : null;
     const whoPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const whoColor = (n) => { let h2 = 0; String(n).split('').forEach((ch) => { h2 = (h2 * 31 + ch.charCodeAt(0)) % 9973; }); return whoPal[h2 % whoPal.length]; };
     const fWho = !fCat && s.spendWho ? s.spendWho : null;
-    const fCatDef = fCat ? cats.find((c) => c.id === fCat) : fWho ? { id: null, name: fWho, color: whoColor(fWho) } : null;
+    const fCatDef = fCat ? (catList0.find((c) => c.id === fCat) || { id: fCat, name: 'Bez kategórie', color: '#8D8781' }) : fWho ? { id: null, name: fWho, color: whoColor(fWho) } : null;
     const spendC = fCat ? spendX.filter((x) => x.cat === fCat) : fWho ? spendX.filter((x) => (x.who || 'Nezaradené') === fWho) : spendX;
     const fShare = inMode && fCat ? 0 : fCat ? ({ food: 0.42, fuel: 0.2, home: 0.13, eat: 0.11, drug: 0.08, other: 0.06 })[fCat] || 0 : fWho && !LIVE ? (fWho === synthWho ? 1 : 0) : fWho ? (() => { const all2 = spendX.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF), t2 = all2.reduce((a, x) => a + x.amt, 0); return t2 ? all2.filter((x) => (x.who || 'Nezaradené') === fWho).reduce((a, x) => a + x.amt, 0) / t2 : 0; })() : 1;
     const totalC = fCat || fWho ? spendC.filter((x) => !LIVE || monthOffOf(x.day) === CUR_OFF).reduce((a, x) => a + x.amt, 0) : totalX;
@@ -2688,7 +2689,7 @@ class Component extends DCLogic {
     }
     if (svK === 'cats' && inMode) {
       const by = {}; entries.forEach((x) => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
-      Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = catByIdRaw[k]; svRows.push(svRow(cd ? cd.name : 'Bez kategórie', by[k], cTot, cd ? cd.color : '#8D8781')); });
+      Object.keys(by).filter((k) => by[k] > 0.004).sort((a2, b2) => by[b2] - by[a2]).forEach((k) => { const cd = catByIdRaw[k], kk = cd ? k : 'inc'; svRows.push(svRow(cd ? cd.name : 'Bez kategórie', by[k], cTot, cd ? cd.color : '#8D8781', { pct: (cTot ? Math.round(by[k] / cTot * 100) : 0) + '%', op: fCat && fCat !== kk ? '0.4' : '1', tap: () => this.setState(fCat === kk ? { spendCat: null, chartSel: null } : { spendCat: kk, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) })); });
     } else if (svK === 'cats') chartCats.concat((() => { const na = entries.filter((x) => x.cat === 'none').reduce((a2, x) => a2 + x.amt, 0); return na > 0.004 ? [{ id: 'none', name: 'Bez kategórie', color: '#8D8781', amount: na, amountFmt: this.fmt(na), pct: (cTot ? Math.round(na / cTot * 100) : 0) + '%' }] : []; })()).sort((a2, b2) => b2.amount - a2.amount).forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0 && entries.some((x) => x.cat === c.id && x.sub && cd.subs.some((sb) => sb.id === x.sub)), isOpen = false; if (drillCat) return; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: c.id, svDir: 'L', svN: (s.svN || 0) + 1 }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
     });
     else if (svK === 'agents') {
