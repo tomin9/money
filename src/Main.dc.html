@@ -1850,6 +1850,18 @@ class Component extends DCLogic {
     const agentByKey = {};
     agentsList.forEach((a) => { (a.aliases || []).concat([a.name]).forEach((n) => { agentByKey[String(n).toLowerCase()] = a; }); });
     const agentOf = (n) => agentByKey[String(n || '').toLowerCase()] || null;
+    // všeobecné popisy z banky (dobitie, prevod, výmena…) sa nepriraďujú k firme pre všetky pohyby
+    const genericTitle = (n) => /(top-?up|^platba\b|^platby\b|^prevod|^transfer|^to [a-z]{3}\b|exchang|^from |\$|\*\s*\d|^payment|^refund|^poplat|^fee\b|^úrok|^interest|^výber|^vklad|bankomat|\batm\b|^card |^cashback|^vratka)/i.test(String(n || '').trim());
+    // pridá názov z banky ako alias firmy, aby sa rovnaké pohyby zobrazovali pod touto firmou
+    const withAlias = (list, agentId, raw) => {
+      const r = String(raw || '').trim(), rl = r.toLowerCase();
+      if (!r || genericTitle(r)) return list;
+      return list.map((a) => {
+        const al = (a.aliases || []).filter((x) => String(x).toLowerCase() !== rl);
+        if (a.id === agentId && a.name.toLowerCase() !== rl) al.push(r);
+        return al.length === (a.aliases || []).length && a.id !== agentId ? a : Object.assign({}, a, { aliases: al });
+      });
+    };
     const agentName = (n) => { const a = agentOf(n); return a ? a.name : n; };
     const agentById = {};
     agentsList.forEach((a) => { agentById[a.id] = a; });
@@ -2087,7 +2099,7 @@ class Component extends DCLogic {
       if (!r && t.bank && t.amt < 0) r = all.find((x) => payOf(x.id) === t.acc && !x.isIncome && Math.abs((x.total || 0) + t.amt) < 0.005 && Math.abs(x.day - t.day) <= 3 && !usedR[x.id]) || null;
       if (r) usedR[r.id] = true;
       const matched = r && payOf(r.id) === t.acc;
-      txList.push({ acc: t.acc, day: t.day, title: matched && r.shop ? r.shop : t.title, amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
+      txList.push({ acc: t.acc, day: t.day, title: matched && r.shop ? r.shop : (genericTitle(t.title) ? t.title : agentName(t.title)), amt: t.amt, kind: t.kind || (matched ? 'matched' : 'none'), rid: matched ? r.id : null, src: 't:' + t.id }); // po priradení firmy sa ukáže jej názov
     });
     if (!LIVE && !hid['t:atm']) txList.push({ acc: 'cash', day: 12, title: 'Vklad z bankomatu', amt: 100, kind: 'transfer', src: 't:atm' });
     all.forEach((r) => {
@@ -2984,7 +2996,7 @@ class Component extends DCLogic {
             return {
               name: a.name, initial: a.name.charAt(0).toUpperCase(), color: c ? c.color : '#D8D2CC', tint: c ? c.tint : 'rgba(255,255,255,0.08)',
               sub: c ? catLabel(a.cat, a.sub) : 'bez kategórie', check: on ? '✓' : '',
-              pick: () => this.setState({ rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: a.id }), dSheet: null, shopQ: '' })
+              pick: () => this.setState({ agents: withAlias(agentsList, a.id, sel.rawShop), rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: a.id }), dSheet: null, shopQ: '' })
             };
           });
       })(),
@@ -2993,7 +3005,7 @@ class Component extends DCLogic {
       createShop: () => {
         const n = s.shopQ.trim() || newShopName; if (!n) return;
         const id = 'a-' + Date.now().toString(36);
-        this.setState({ agents: agentsList.concat([{ id: id, name: n, aliases: [], cat: sel.catId, sub: null, acc: payOf(sel.id) || null, note: '' }]), rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: id }), dSheet: null, shopQ: '' });
+        this.setState({ agents: withAlias(agentsList.concat([{ id: id, name: n, aliases: [], cat: sel.catId, sub: null, acc: payOf(sel.id) || null, note: '' }]), id, sel.rawShop), rcptAgent: Object.assign({}, s.rcptAgent, { [sel.id]: id }), dSheet: null, shopQ: '' });
       },
       openAgent: () => { const id = s.rcptAgent[sel.id] || ensureAgent(sel.rawShop, { cat: sel.catId }); this.setState({ tab: 'agentEdit', editAgent: id, agentBack: 'detail', pickOpen: null, dSheet: null }); },
       catOptions: cats.map((c) => ({
