@@ -2198,7 +2198,7 @@ class Component extends DCLogic {
       pu: (e) => { if (e.pointerType === 'mouse') swipeEnd(e.clientX); }
     };
     const hSubs = hAcc && accById[hAcc] ? subsOf(accById[hAcc]) : [];
-    const subOpen = !!(hSubs.length && s.subOpen === hAcc);
+    const subOpen = !!(hSubs.length && s.subOpen === hAcc && !s.calOn && s.tab !== 'spend'); // v Kalendári a Výdavkoch sa podúčty neukazujú
     const hSubI = subOpen && s.homeSub && s.homeSub.acc === hAcc && hSubs[s.homeSub.i] ? s.homeSub.i : -1;
     const hSub = hSubI >= 0 ? hSubs[hSubI] : null;
     const hName = hAcc ? accById[hAcc].name + (hSub ? ' · ' + ((hSub.name || '').trim() || 'Účet ' + (hSubI + 1)) : '') : 'Všetky účty';
