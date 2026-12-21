@@ -245,8 +245,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 
 <sc-if value="{{isSpend}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 18px">
 
-<section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 16px 18px 18px; display: flex; flex-direction: column; gap: 18px">
+<section data-chart="1" onTouchStart="{{chart.ts}}" onTouchEnd="{{chart.te}}" onPointerDown="{{chart.pd}}" onPointerUp="{{chart.pu}}" style="flex: none; touch-action: pan-y; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 14px 16px 18px 18px; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px">
 <div style="flex: 1 1 auto; min-width: 0; position: relative"><span style="display: block; max-width: 100%; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chart.range}}</span><sc-if value="{{chart.catOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{chart.catClear}}" aria-label="Zrušiť filter kategórie" style="position: absolute; left: 0; top: 100%; margin-top: 2px; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; white-space: nowrap; color: {{chart.catColor}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{chart.catColor}}"></span>{{chart.catName}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{chart.catColor}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div>
 <div style="flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04)">
@@ -281,7 +282,8 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-for>
 </div>
 </section>
-<div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 65px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 65px); flex: none"></div></div>
+<div class="noscroll" ref="{{sv.ref}}" onScroll="{{sv.scroll}}" style="flex: none; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -16px -4px; padding: 2px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 90px, #000 calc(100% - 90px), transparent 100%)"><div style="width: calc(50% - 65px); flex: none"></div><sc-for list="{{sv.chips}}" as="v" hint-placeholder-count="6"><button onClick="{{v.tap}}" style="{{v.style}}">{{v.name}}</button></sc-for><div style="width: calc(50% - 65px); flex: none"></div></div>
+<div class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 0 16px 110px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px); mask-image: linear-gradient(180deg, transparent 0, #000 10px)">
 <section style="border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); padding: 20px 18px; display: flex; flex-direction: column; gap: 16px">
 <sc-if value="{{sv.empty}}" hint-placeholder-val="{{ false }}">
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
@@ -303,6 +305,8 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <button onClick="{{sv.action}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.06); color: #F5D3BC; font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 18px">{{sv.actionLabel}}</button>
 </sc-if>
 </section>
+</div>
+</div>
 </sc-if>
 
 <sc-if value="{{homeLike}}" hint-placeholder-val="{{ true }}">
@@ -3501,7 +3505,7 @@ class Component extends DCLogic {
       calPressed: s.calOn ? 'true' : 'false', calIconColor: s.calOn ? '#1B1715' : '#F3EFEB',
       calBtnFx: s.calOn ? 'background: linear-gradient(135deg, #F5D3BC, ' + accent + '); border-color: transparent; box-shadow: 0 6px 20px rgba(224,104,62,0.45)' : '',
       showWidgetsBtn: !s.calOn && tab === 'home',
-      noCal: !s.calOn && tab !== 'spend', mainOverflow: s.calOn && tab === 'home' ? 'hidden' : 'auto', mainPadB: s.calOn && tab === 'home' ? '0' : '120px', stripMargin: s.calOn || tab === 'spend' ? '-54px -16px 0' : '-40px -16px 0',
+      noCal: !s.calOn && tab !== 'spend', mainOverflow: (s.calOn && tab === 'home') || tab === 'spend' ? 'hidden' : 'auto', mainPadB: (s.calOn && tab === 'home') || tab === 'spend' ? '0' : '120px', stripMargin: s.calOn || tab === 'spend' ? '-54px -16px 0' : '-40px -16px 0',
       carousel: carousel, hBalFmt: hBalFmt, hName: hName,
       swipe: swipe,
       sumFx: 'filter: blur(' + Math.min(s.sy / 12, 10).toFixed(1) + 'px); opacity: ' + Math.max(0, 1 - s.sy / 140).toFixed(2) + ';',
