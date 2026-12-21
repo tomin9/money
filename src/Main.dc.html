@@ -2813,7 +2813,7 @@ class Component extends DCLogic {
       if (rT) { // prevod: odkiaľ → kam
         const p0 = payOf(rT.id), to0 = s.rcptTo && s.rcptTo[rT.id], other = t.acc === p0 ? to0 : p0;
         const nm = (id) => (accById[id] ? accById[id].name : '?');
-        trTxt = other && accById[other] ? (t.amt < 0 ? 'Z ' + nm(t.acc) + ' na ' + nm(other) : 'Z ' + nm(other) + ' na ' + nm(t.acc)) : 'Prevod';
+        trTxt = other && accById[other] ? (t.amt < 0 ? nm(t.acc) + ' → ' + nm(other) : nm(other) + ' → ' + nm(t.acc)) : 'Prevod';
       } else if (t.kind === 'transfer') trTxt = 'Prevod';
       const catTxt = trTxt || (cdef && !rT ? cdef.name + (sn ? ' · ' + sn : '') : (t.amt < 0 && t.kind !== 'transfer' ? 'Bez kategórie' : ''));
       const rr = t.rid ? rById[t.rid] : null;
