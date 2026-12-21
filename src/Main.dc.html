@@ -2074,12 +2074,12 @@ class Component extends DCLogic {
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: String(y), sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
       : s.period === 'month' ? months[0].label + (months[0].sub !== months[5].sub ? ' ' + months[0].sub : '') + ' – ' + months[5].label + ' ' + months[5].sub
-      : years[0].label + ' – ' + years[5].label;
+      : years[0].y + ' – ' + years[5].y;
     const cAccent = fCatDef ? fCatDef.color : accent;
     const chart = s.period === 'week' ? this.buildChart(week, 'deň', cAccent)
       : s.period === 'month' ? this.buildChart(months, 'mesiac', cAccent) : this.buildChart(years, 'rok', cAccent);
@@ -2116,7 +2116,7 @@ class Component extends DCLogic {
         pick: () => this.setState({ chartSel: on ? null : i })
       });
     });
-    const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : series[bSel].label;
+    const selLabel = bSel == null ? '' : s.period === 'week' ? series[bSel].label + ' ' + series[bSel].sub : s.period === 'month' ? series[bSel].label + ' ' + series[bSel].sub : String(series[bSel].y);
     Object.assign(chart, {
       cats: chartCats, catEmpty: chartCats.length === 0,
       avgColor: fCatDef ? fCatDef.color : '#F0A27A',
@@ -2483,7 +2483,7 @@ class Component extends DCLogic {
     const incFor = (i) => {
       if (s.period === 'week') { const dd = firstDay + i; return incTx.filter((t) => t.day === dd).reduce((a2, t) => a2 + t.amt, 0); }
       if (s.period === 'month') { const m = off * 6 + i - 5; if (LIVE) return incTx.filter((t) => monthOffOf(t.day) === CUR_OFF + m).reduce((a2, t) => a2 + t.amt, 0); return m === 0 ? incTx.reduce((a2, t) => a2 + t.amt, 0) : incBase; }
-      const y = Number(series[i].label); if (LIVE) return incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
+      const y = series[i].y; if (LIVE) return incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
     const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
@@ -2500,7 +2500,7 @@ class Component extends DCLogic {
       svScope = selLabel || rangeLabel; svEmpty = '';
     } else if (svK === 'flow') {
       const nets = series.map((x, i) => incFor(i) - x.v), mx = Math.max.apply(null, nets.map(Math.abs).concat([1]));
-      svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow(x.label + (x.sub && s.period !== 'month' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
+      svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period !== 'month' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
       const tot = nets.reduce((a2, x) => a2 + x, 0); svScope = (tot >= 0 ? '+' : '−') + this.fmt(Math.abs(tot)); svEmpty = '';
     } else if (svK === 'budget') {
       const bc = cats.filter((c) => c.budget > 0);
