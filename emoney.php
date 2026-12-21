@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.86
+ * Version:           1.4.87
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.86' );
+define( 'EMONEY_VERSION', '1.4.87' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -112,6 +112,23 @@ function emoney_template_redirect() {
 		exit;
 	}
 
+	/* odhlásenie vo vlastnom okne eMoney (nie cez wp-login.php) */
+	if ( isset( $_GET['emoney_logout'] ) ) {
+		$home = home_url( '/' . emoney_slug() . '/' );
+		if ( ! is_user_logged_in() ) {
+			wp_safe_redirect( $home );
+			exit;
+		}
+		$n = isset( $_REQUEST['_n'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_n'] ) ) : '';
+		if ( '' !== $n && wp_verify_nonce( $n, 'emoney_logout' ) ) {
+			wp_logout();
+			wp_safe_redirect( add_query_arg( 'odhlaseny', '1', $home ) );
+			exit;
+		}
+		emoney_login_page( '', false, 'logout' );
+		exit;
+	}
+
 	if ( ! is_user_logged_in() ) {
 		emoney_login_page();
 		exit;
@@ -137,7 +154,11 @@ function emoney_client_ip() {
 	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
 }
 
-function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
+function emoney_logout_url() {
+	return add_query_arg( array( 'emoney_logout' => '1', '_n' => wp_create_nonce( 'emoney_logout' ) ), home_url( '/' . emoney_slug() . '/' ) );
+}
+
+function emoney_login_page( $notice = '', $logged_in_without_access = false, $mode = 'login' ) {
 	$error    = $notice;
 	$username = '';
 	$key      = 'emoney_login_fail_' . md5( emoney_client_ip() );
@@ -172,7 +193,8 @@ function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
 	$slug   = emoney_slug();
 	$action = home_url( '/' . $slug . '/' );
 	$lost   = wp_lostpassword_url( $action );
-	$logout = wp_logout_url( $action );
+	$logout = emoney_logout_url();
+	$info   = ( 'login' === $mode && isset( $_GET['odhlaseny'] ) && ! $error ) ? 'Bol si odhlásený.' : '';
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
 	?>
@@ -187,7 +209,7 @@ function emoney_login_page( $notice = '', $logged_in_without_access = false ) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="eMoney">
-<title>Prihlásenie · eMoney</title>
+<title><?php echo 'logout' === $mode ? 'Odhlásenie' : 'Prihlásenie'; ?> · eMoney</title>
 <link rel="manifest" href="<?php echo esc_url( home_url( '/' . $slug . '/manifest.json' ) ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( EMONEY_URL . 'assets/icon-180.png' ); ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -217,6 +239,10 @@ button{height:54px;border:0;border-radius:27px;background:linear-gradient(90deg,
 button:active{transform:scale(.99)}
 .err{border-radius:16px;background:rgba(238,107,91,.16);color:#F3B4A9;font-size:14px;padding:12px 16px;width:100%}
 .out{color:#A39C96;font-size:14px;text-decoration:none}
+.ok{border-radius:16px;background:rgba(108,197,154,.14);color:#A8E0C3;font-size:14px;padding:12px 16px;width:100%}
+.who{width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px}
+.who .av{width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:600}
+.who b{display:block;font-weight:500;font-size:16px}.who small{display:block;color:#A39C96;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -227,7 +253,18 @@ button:active{transform:scale(.99)}
 <?php if ( $error ) : ?>
 <div class="err" role="alert"><?php echo esc_html( $error ); ?></div>
 <?php endif; ?>
-<?php if ( $logged_in_without_access ) : ?>
+<?php if ( $info ) : ?>
+<div class="ok" role="status"><?php echo esc_html( $info ); ?></div>
+<?php endif; ?>
+<?php if ( 'logout' === $mode ) : ?>
+<?php $me = wp_get_current_user(); ?>
+<div class="card who"><span class="av"><?php echo esc_html( strtoupper( mb_substr( $me->display_name, 0, 1 ) ) ); ?></span><span><b><?php echo esc_html( $me->display_name ); ?></b><small><?php echo esc_html( $me->user_email ); ?></small></span></div>
+<form method="post" action="<?php echo esc_url( add_query_arg( 'emoney_logout', '1', $action ) ); ?>">
+<input type="hidden" name="_n" value="<?php echo esc_attr( wp_create_nonce( 'emoney_logout' ) ); ?>">
+<button type="submit">Odhlásiť sa</button>
+</form>
+<a class="out" href="<?php echo esc_url( $action ); ?>">Zrušiť</a>
+<?php elseif ( $logged_in_without_access ) : ?>
 <a class="out" href="<?php echo esc_url( $logout ); ?>">Odhlásiť sa a prihlásiť iným účtom</a>
 <?php else : ?>
 <form method="post" action="<?php echo esc_url( $action ); ?>">
@@ -271,8 +308,8 @@ function emoney_output_app() {
 			'name'  => wp_get_current_user()->display_name,
 			'email' => wp_get_current_user()->user_email,
 		),
-		'logout'  => wp_logout_url( home_url( '/' . emoney_slug() . '/' ) ),
-		'addAccount' => wp_logout_url( home_url( '/' . emoney_slug() . '/' ) ), // po odhlásení vlastné prihlasovacie okno eMoney
+		'logout'  => emoney_logout_url(),
+		'addAccount' => emoney_logout_url(), // po odhlásení vlastné prihlasovacie okno eMoney
 		'bank'    => emoney_bank_public( $user_id ),
 	);
 	$slug     = emoney_slug();
