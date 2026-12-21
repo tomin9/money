@@ -398,7 +398,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-for list="{{g.rows}}" as="t" hint-placeholder-count="2">
 <div data-rowswipe="1" style="position: relative; border-top: {{t.sep}}; will-change: filter; transform: translateZ(0)">
 <button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: -58px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
-<button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
+<button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: {{t.rowBg}}; opacity: {{t.rowOp}}; border-radius: {{t.rad}}; transition: opacity 0.2s, background 0.2s; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover"></sc-if></span>
 <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
@@ -2463,7 +2463,7 @@ class Component extends DCLogic {
     const swRow = (src, open) => {
       const on = s.swOpen === src;
       return {
-        key: src, trashOp: on ? '1' : '0', trashSc: on ? '1' : '0.6', trashPe: on ? 'auto' : 'none',
+        key: src, trashOp: on ? '1' : '0', trashSc: on ? '1' : '0.6', trashPe: on ? 'auto' : 'none', rowOp: s.swOpen && !on ? '0.35' : '1', rowBg: on ? 'rgba(217,87,63,0.12)' : 'transparent',
         del: () => delSrc(src),
         sws: (e) => this.rowSwStart(e, src),
         swm: (e) => this.rowSwMove(e),
@@ -2613,7 +2613,7 @@ class Component extends DCLogic {
         label: gl,
         sum: gs,
         cardMR: rs.some((r) => r.key && r.key === s.swOpen) ? '64px' : '0px',
-        rows: rs.map((r, i) => Object.assign({}, r, { sep: i ? '1px solid rgba(255,255,255,0.07)' : '0' }))
+        rows: rs.map((r, i) => Object.assign({}, r, { sep: i ? '1px solid rgba(255,255,255,0.07)' : '0', rad: (i === 0 ? '21px 21px ' : '0 0 ') + (i === rs.length - 1 ? '21px 21px' : '0 0') }))
       };
     });
     const cal = {
