@@ -1753,7 +1753,7 @@ class Component extends DCLogic {
   bankTxs() {
     if (LIVE) {
       const out = [], bt = this.state.bankTx || {};
-      Object.keys(bt).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, amt: t.amt, bank: true })));
+      Object.keys(bt).filter((acc) => !(this.state.accHid || {})[acc]).forEach((acc) => (bt[acc] || []).forEach((t) => out.push({ id: 'b' + t.id, acc: acc, day: this.dayFromDate(t.date), title: t.title, amt: t.amt, bank: true })));
       return out;
     }
     return [
@@ -3258,7 +3258,12 @@ class Component extends DCLogic {
           hasBank: !!(dr.bank || dr.iban || dr.showIban), noBank: !(dr.bank || dr.iban || dr.showIban),
           connect: () => this.setState({ accDraft: Object.assign({}, s.accDraft, { showIban: true }) }),
           canDel: visible > 1,
-          del: () => { if (!window.confirm('Odstrániť účet ' + a.name + '?')) return; this.setState({ tab: 'accs', accDraft: null, accHid: Object.assign({}, s.accHid, { [a.id]: true }), acc: s.acc === a.id ? 'all' : s.acc }); }
+          del: () => {
+            if (!window.confirm('Odstrániť účet ' + a.name + '? Vymažú sa aj pohyby stiahnuté z banky.')) return;
+            if (LIVE && (s.bankLinks || {})[a.id]) this.bankApi('unlink', { acc: a.id }).catch(() => {});
+            const drop = (o) => { const n = Object.assign({}, o || {}); delete n[a.id]; return n; };
+            this.setState({ tab: 'accs', accDraft: null, accHid: Object.assign({}, s.accHid, { [a.id]: true }), acc: s.acc === a.id ? 'all' : s.acc, bankTx: drop(s.bankTx), bankBal: drop(s.bankBal), bankSub: drop(s.bankSub), bankLinks: drop(s.bankLinks) });
+          }
         };
       })(),
       bp: (() => {
