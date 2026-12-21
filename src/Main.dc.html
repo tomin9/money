@@ -16,6 +16,7 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 section>button:last-of-type{border-bottom-color:transparent!important}
 [data-band]>*{pointer-events:auto}
+@keyframes subIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 button{font:inherit;cursor:pointer}
 main *{flex-shrink:0}
 @keyframes calL0{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calL1{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR0{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}@keyframes calR1{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
@@ -425,7 +426,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </button>
 <div style="height: 30px"></div>
 </sc-if>
-<div class="noscroll" ref="{{carRef}}" onScroll="{{carScroll}}" style="display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
+<div class="noscroll" ref="{{carRef}}" onScroll="{{carScroll}}" style="transform: {{carShift}}; transition: transform 0.25s ease; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
 <div style="width: 139px; flex: none"></div>
 <sc-for list="{{carousel}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.tap}}" style="{{c.style}}">
@@ -435,7 +436,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="width: 139px; flex: none"></div>
 </div>
 <sc-if value="{{hasSubChips}}" hint-placeholder-val="{{ false }}">
-<div class="noscroll" style="position: absolute; left: 0; right: 0; top: calc(100% - 31px); z-index: 2; display: flex; justify-content: center; gap: 6px; overflow-x: auto; padding: 0 16px"><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for></div>
+<div class="noscroll" style="position: absolute; left: 0; right: 0; top: calc(100% - 46px); z-index: 2; animation: subIn 0.25s ease; display: flex; justify-content: center; gap: 6px; overflow-x: auto; padding: 0 16px"><sc-for list="{{subChips}}" as="u" hint-placeholder-count="3"><button onClick="{{u.tap}}" style="{{u.style}}">{{u.name}}</button></sc-for></div>
 </sc-if>
 </div>
 </sc-if>
@@ -2072,7 +2073,7 @@ class Component extends DCLogic {
         return {
           name: c.name, balFmt: this.fmt(c.bal), color: c.color,
           style: 'width: 96px; height: 44px; flex: none; scroll-snap-align: center; border-radius: 22px; padding: 0 12px; color: ' + (on ? '#FFFFFF' : '#CFC8C2') + '; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transform: scale(' + (on ? 1 : 0.8) + '); opacity: ' + (on ? 1 : 0.75) + '; transition: transform 0.2s, opacity 0.2s, border-color 0.2s, background 0.2s; border: 1px solid ' + (on ? 'rgba(245,211,188,0.6)' : 'rgba(255,255,255,0.1)') + '; background: ' + (on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)'),
-          tap: () => { if (!on) scrollToIdx(i); }
+          tap: () => { const open = !!(c.id && accById[c.id] && subsOf(accById[c.id]).length); if (!on) { scrollToIdx(i); if (open) this.setState({ subOpen: c.id, homeSub: null }); } else if (open) this.setState({ subOpen: this.state.subOpen === c.id ? null : c.id, homeSub: null }); }
         };
       });
     const carDots = carIds.map((id, i) => ({ style: 'width: ' + (i === selIdx ? 16 : 6) + 'px; height: 6px; border-radius: 3px; transition: width 0.2s; background: ' + (i === selIdx ? '#F5D3BC' : 'rgba(255,255,255,0.2)') }));
@@ -2109,7 +2110,7 @@ class Component extends DCLogic {
       i = Math.max(0, Math.min(carIds.length - 1, i));
       el.style.scrollSnapType = 'x mandatory';
       el.scrollTo({ left: i * CARD, behavior: 'smooth' });
-      if (carIds[i] !== (this.state.homeAcc || null)) this.setState({ homeAcc: carIds[i] });
+      if (carIds[i] !== (this.state.homeAcc || null)) this.setState(carIds[i] === this.state.subOpen ? { homeAcc: carIds[i] } : { homeAcc: carIds[i], subOpen: null, homeSub: null });
     };
     const swipe = {
       ts: (e) => { const t = e.touches && e.touches[0]; if (t) swipeStart(t.clientX, t.clientY, e.target); },
@@ -2120,14 +2121,15 @@ class Component extends DCLogic {
       pu: (e) => { if (e.pointerType === 'mouse') swipeEnd(e.clientX); }
     };
     const hSubs = hAcc && accById[hAcc] ? subsOf(accById[hAcc]) : [];
-    const hSubI = s.homeSub && s.homeSub.acc === hAcc && hSubs[s.homeSub.i] ? s.homeSub.i : -1;
+    const subOpen = !!(hSubs.length && s.subOpen === hAcc);
+    const hSubI = subOpen && s.homeSub && s.homeSub.acc === hAcc && hSubs[s.homeSub.i] ? s.homeSub.i : -1;
     const hSub = hSubI >= 0 ? hSubs[hSubI] : null;
     const hName = hAcc ? accById[hAcc].name + (hSub ? ' · ' + ((hSub.name || '').trim() || 'Účet ' + (hSubI + 1)) : '') : 'Všetky účty';
     const hBalFmt = this.fmt(hSub && hSub.balance !== null && hSub.balance !== undefined ? hSub.balance : (hAcc ? balOf(accById[hAcc]) : accTotal));
-    const subChips = hSubs.length ? [{ name: 'Všetky', on: hSubI < 0, i: -1 }].concat(hSubs.map((x, i) => ({ name: (x.name || '').trim() || 'Účet ' + (i + 1), on: hSubI === i, i: i }))).map((c) => ({
+    const subChips = subOpen ? [].concat(hSubs.map((x, i) => ({ name: (x.name || '').trim() || 'Účet ' + (i + 1), on: hSubI === i, i: i }))).map((c) => ({
       name: c.name,
       style: 'height: 28px; padding: 0 12px; border-radius: 14px; flex: none; font-size: 12px; font-weight: ' + (c.on ? 600 : 500) + '; white-space: nowrap; color: ' + (c.on ? '#F3EFEB' : '#A39C96') + '; border: 1px solid ' + (c.on ? 'rgba(245,211,188,0.55)' : 'rgba(255,255,255,0.10)') + '; background: ' + (c.on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.03)'),
-      tap: () => this.setState({ homeSub: c.i < 0 ? null : { acc: hAcc, i: c.i } })
+      tap: () => this.setState({ homeSub: c.on ? null : { acc: hAcc, i: c.i } })
     })) : [];
 
     // Plánované
@@ -3146,7 +3148,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, hasSubChips: subChips.length > 0, hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
