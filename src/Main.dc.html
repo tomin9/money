@@ -312,9 +312,9 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="order: -40; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column">
 <div ref="{{cal.listRef}}" onScroll="{{cal.listScroll}}" data-chart="1" onTouchStart="{{cal.ts}}" onTouchMove="{{cal.tm}}" onTouchEnd="{{cal.te}}" onTouchCancel="{{cal.te}}" onPointerDown="{{cal.pd}}" onPointerMove="{{cal.pm}}" onPointerUp="{{cal.pu}}" class="noscroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; overscroll-behavior: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; touch-action: pan-y">
 <div style="min-height: calc(100% + {{cal.collapseRoom}}px); box-sizing: border-box; padding-bottom: 76px; display: flex; flex-direction: column">
-<div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px">
+<div data-calhead="1" style="position: sticky; top: 0; z-index: 5; flex: none; height: {{cal.headH}}px; box-sizing: border-box; background: rgb(44,37,33); border: 1px solid rgba(255,255,255,0.09); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 14px 12px 4px; display: flex; flex-direction: column; gap: 4px">
 <div data-ncap="1" aria-hidden="true" style="display: {{cal.ncapDisp}}; position: absolute; left: -1px; right: -1px; top: 100%; height: 28px; box-sizing: border-box;  pointer-events: none; transform: {{cal.ncapY}}; z-index: 6"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="position: absolute; top: 0; left: 0; overflow: visible"><path d="M28 13 L3.2 13 A28 28 0 0 0 28 28 Z" fill="rgb(44,37,33)"></path><path d="M0.5 0 A27.5 27.5 0 0 0 28 27.5" fill="none" stroke="rgb(63,57,53)" stroke-width="1"></path></svg><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="position: absolute; top: 0; right: 0; transform: scaleX(-1); overflow: visible"><path d="M28 13 L3.2 13 A28 28 0 0 0 28 28 Z" fill="rgb(44,37,33)"></path><path d="M0.5 0 A27.5 27.5 0 0 0 28 27.5" fill="none" stroke="rgb(63,57,53)" stroke-width="1"></path></svg><div style="position: absolute; left: 28px; right: 28px; top: 13px; bottom: 0; background: rgb(44,37,33); border-bottom: 1px solid rgb(63,57,53)"></div></div>
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 2px">
 <button onClick="{{cal.prev}}" aria-label="{{cal.prevAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 </button>
@@ -332,11 +332,11 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 </div>
 <sc-if value="{{cal.isDays}}" hint-placeholder-val="{{ true }}">
-<div data-slot="1" style="position: sticky; top: {{cal.headH}}px; z-index: 4; height: 54px; margin-bottom: -54px; flex: none; pointer-events: none; opacity: 0">
+<div data-slot="1" style="position: sticky; top: {{cal.headH}}px; z-index: 4; height: 46px; margin-bottom: -46px; flex: none; pointer-events: none; opacity: 0">
 <sc-for list="{{cal.slotRow}}" as="w" hint-placeholder-count="1">
 <div style="{{w.style}}">
 <sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7">
-<button onClick="{{c.pick}}" aria-label="{{c.aria}}" data-row="{{c.row}}" data-day="{{c.dayIdx}}" data-calcell="1" style="translate: var(--calx, 0px) 0; height: 50px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" data-row="{{c.row}}" data-day="{{c.dayIdx}}" data-calcell="1" style="translate: var(--calx, 0px) 0; height: 42px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
 <span style="{{c.style}}">{{c.d}}</span>
 <span style="display: flex; gap: 3px; height: 5px">
 <span style="{{c.dot1}}"></span><span style="{{c.dot2}}"></span>
@@ -350,7 +350,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <sc-for list="{{cal.allRows}}" as="w" hint-placeholder-count="5">
 <div data-week="{{w.i}}" style="{{w.style}}">
 <sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7">
-<button onClick="{{c.pick}}" aria-label="{{c.aria}}" data-row="{{c.row}}" data-day="{{c.dayIdx}}" data-calcell="1" style="translate: var(--calx, 0px) 0; height: 50px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" data-row="{{c.row}}" data-day="{{c.dayIdx}}" data-calcell="1" style="translate: var(--calx, 0px) 0; height: 42px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
 <span style="{{c.style}}">{{c.d}}</span>
 <span style="display: flex; gap: 3px; height: 5px">
 <span style="{{c.dot1}}"></span><span style="{{c.dot2}}"></span>
@@ -1201,6 +1201,7 @@ Odfotiť alebo vybrať fotku
 const BLOCKY_CFG = (typeof window !== 'undefined' && window.BLOCKY) || null;
 const LIVE = !!(BLOCKY_CFG && BLOCKY_CFG.live);
 const EPOCH = Date.UTC(2026, 11, 1);
+const RH = 46; // výška riadku týždňa v kalendári
 const TODAY = LIVE ? (() => { const n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - EPOCH) / 86400000) + 1; })() : 16;
 const dayDate = (d) => new Date(EPOCH + (d - 1) * 86400000);
 const monthOffOf = (d) => { const x = dayDate(d); return (x.getUTCFullYear() - 2026) * 12 + x.getUTCMonth() - 11; };
@@ -1507,22 +1508,22 @@ class Component extends DCLogic {
     // 1. fáza: spodná hrana ide hore po cieľový týždeň, týždne pod ním sa rozmazávajú
     // 2. fáza: týždne nad cieľovým sa zasúvajú pod hlavičku a rozmazávajú
     const yy = Math.max(0, Math.min(g.total, y));
-    const p1 = (g.W - 1 - g.k) * 54;
+    const p1 = (g.W - 1 - g.k) * RH;
     const t = Math.max(0, yy - p1);
-    const eRel = g.W * 54 - yy + t;
+    const eRel = g.W * RH - yy + t;
     const body = list.querySelector('[data-calbody]');
     if (body) body.style.transform = t > 0 ? 'translateY(' + (-t) + 'px)' : 'none';
     // kalendár končí na spodnej hrane – pod ňou je vidno pôvodné pozadie
-    const cbot = Math.max(0, g.W * 54 - eRel);
+    const cbot = Math.max(0, g.W * RH - eRel);
     if (body) {
       // orezanie s oblúkom presne podľa spodného okraja (kruh s polomerom 28 px), aby bočné čiary plynulo prešli do oblúka
-      const vb = g.W * 54 - cbot, ct = vb - 14, tp = Math.max(0, t), R = 28;
+      const vb = g.W * RH - cbot, ct = vb - 14, tp = Math.max(0, t), R = 28;
       const pts = [];
       for (let i = 0; i <= 7; i++) { const yy2 = i * 2; pts.push([R - Math.sqrt(R * R - yy2 * yy2), ct + yy2]); }
       const right = pts.map((p) => 'calc(100% - ' + p[0].toFixed(2) + 'px) ' + p[1].toFixed(2) + 'px');
       const left = pts.slice().reverse().map((p) => p[0].toFixed(2) + 'px ' + p[1].toFixed(2) + 'px');
       body.style.clipPath = 'polygon(0 ' + tp + 'px, 100% ' + tp + 'px, ' + right.join(', ') + ', ' + left.join(', ') + ')';
-      // vrstva so zbaleným týždňom – rovnaký oblúk dole (54 px vysoká, oblúk od 40 px)
+      // vrstva so zbaleným týždňom – rovnaký oblúk dole (RH px vysoká, oblúk od 40 px)
       const slotEl = list.querySelector('[data-slot]');
       if (slotEl && !slotEl.__clip) {
         const sp = []; for (let i = 0; i <= 7; i++) { const yy2 = i * 2; sp.push([R - Math.sqrt(R * R - yy2 * yy2), 40 + yy2]); }
@@ -1532,7 +1533,7 @@ class Component extends DCLogic {
     } // hore orezať, čo sa zasunulo pod hlavičku
     // spodný oblúk kreslí hlavička (je pevná) – posúva sa v tom istom snímku ako orezanie, takže sa nikdy neoddelí
     const ncap = list.querySelector('[data-ncap]');
-    if (ncap) ncap.style.transform = 'translateY(' + (g.W * 54 - t - cbot - 14) + 'px)';
+    if (ncap) ncap.style.transform = 'translateY(' + (g.W * RH - t - cbot - 14) + 'px)';
     // položky miznú pod riadkom s dátumom (zoznam je priehľadný)
     const cut = lt + g.hdrTop + 8;
     const dEdge = lt + g.hdrTop - 10; // spodná hrana kalendára
@@ -1558,7 +1559,7 @@ class Component extends DCLogic {
     });
     list.querySelectorAll('[data-week]').forEach((el) => {
       const i = +el.getAttribute('data-week');
-      let cov = i > g.k ? Math.min(1, Math.max(0, (i * 54 + 54 - eRel) / 54)) : i < g.k ? Math.min(1, Math.max(0, (t - i * 54) / 54)) : 0;
+      let cov = i > g.k ? Math.min(1, Math.max(0, (i * RH + RH - eRel) / RH)) : i < g.k ? Math.min(1, Math.max(0, (t - i * RH) / RH)) : 0;
       const op = String(1 - cov), fl = cov > 0.01 ? 'blur(' + (cov * 6).toFixed(1) + 'px)' : 'none';
       for (const bt of el.children) { bt.style.opacity = op; bt.style.filter = fl; }
     });
@@ -2432,7 +2433,7 @@ class Component extends DCLogic {
         row: Math.floor(k / 7), dayIdx: idx,
         d: dt.getUTCDate(),
         aria: dt.getUTCDate() + '. ' + monthsGen[dt.getUTCMonth()] + (hasTx ? ', platby' : '') + (hasPlan ? ', plánované' : ''),
-        style: 'width: 38px; height: 38px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: ' + (isToday || isSel ? 600 : 400) + '; color: ' + color + '; background: ' + (isSel ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : isSpy ? 'rgba(245,211,188,0.22)' : 'transparent') + '; box-shadow: ' + (isSpy ? 'inset 0 0 0 1.5px rgba(245,211,188,0.9)' : isToday && !isSel ? 'inset 0 0 0 1.5px rgba(245,211,188,0.7)' : 'none'),
+        style: 'width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: ' + (isToday || isSel ? 600 : 400) + '; color: ' + color + '; background: ' + (isSel ? 'linear-gradient(135deg, #F5D3BC, ' + accent + ')' : isSpy ? 'rgba(245,211,188,0.22)' : 'transparent') + '; box-shadow: ' + (isSpy ? 'inset 0 0 0 1.5px rgba(245,211,188,0.9)' : isToday && !isSel ? 'inset 0 0 0 1.5px rgba(245,211,188,0.7)' : 'none'),
         dot1: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasTx ? '#F5D3BC' : 'transparent'),
         dot2: 'width: 5px; height: 5px; border-radius: 3px; background: ' + (hasPlan ? '#F0C35A' : 'transparent'),
         pick: () => (isSel ? this.setState({ calSel: null, calWeekK: null }) : this.setState({ calWeekK: null, calSel: idx, calMonth: s.calMonth + (k < lead ? -1 : k >= lead + dim ? 1 : 0) }))
@@ -2584,14 +2585,14 @@ class Component extends DCLogic {
     const todayCell = cells.findIndex((c0, k0) => firstIdx - lead + k0 === TODAY);
     let weekK = Math.floor((selCell >= 0 ? selCell : (todayCell >= 0 ? todayCell : 0)) / 7);
     if (s.calWeekK != null && s.calWeekK >= 0 && s.calWeekK < weeks) weekK = s.calWeekK;
-    const headH = calModeM ? 70 : 100;
+    const headH = calModeM ? 70 : 88;
     const CARDC = 'rgb(44,37,33)', BRD = 'rgba(255,255,255,0.09)';
-    const rowStyle = 'overflow: hidden; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); flex: none; height: 54px; box-sizing: border-box; padding: 2px 12px; background: ' + CARDC + '; border-left: 1px solid ' + BRD + '; border-right: 1px solid ' + BRD + '; pointer-events: auto';
+    const rowStyle = 'overflow: hidden; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); flex: none; height: RHpx; box-sizing: border-box; padding: 2px 12px; background: ' + CARDC + '; border-left: 1px solid ' + BRD + '; border-right: 1px solid ' + BRD + '; pointer-events: auto';
     const mkRow = (wi) => ({ i: wi, cells: cells.slice(wi * 7, wi * 7 + 7), style: rowStyle });
     const calRowsAll = [];
     for (let wi = 0; wi < weeks; wi++) calRowsAll.push(mkRow(wi));
-    const calTotal = (weeks - 1) * 54;
-    this.calGeom = calModeM ? null : { W: weeks, k: weekK, first: firstIdx, lead: lead, dim: dim, headH: headH, hdrTop: headH + 78, total: calTotal };
+    const calTotal = (weeks - 1) * RH;
+    this.calGeom = calModeM ? null : { W: weeks, k: weekK, first: firstIdx, lead: lead, dim: dim, headH: headH, hdrTop: headH + RH + 24, total: calTotal };
     // Skupiny po dňoch (vzostupne), hlavička dňa sa lepí pod kalendár
     const allRows = dayPlan.concat(dayTx);
     const gDays = Array.from(new Set(allRows.map((r) => r.day))).sort((a2, b2) => a2 - b2);
@@ -2614,8 +2615,8 @@ class Component extends DCLogic {
     const cal = {
       spyLabel: (dayGroups[0] || {}).label || '',
       spySum: (dayGroups[0] || {}).sum || '',
-      groups: dayGroups, hdrTop: (calModeM ? headH : headH + 78) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (calRowsAll.length * 54 - 14) + 'px)', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + 54,
-      fullH: weeks * 54 - 4,
+      groups: dayGroups, hdrTop: (calModeM ? headH : headH + RH + 24) + 'px', headH: headH, ncapDisp: calModeM ? 'none' : 'block', ocapVis: calModeM ? 'visible' : 'hidden', ncapY: 'translateY(' + (calRowsAll.length * RH - 14) + 'px)', allRows: calRowsAll, slotRow: [mkRow(weekK)], capTop: headH + RH,
+      fullH: weeks * RH - 4,
       collapseRoom: calModeM ? 0 : calTotal + 1, // len toľko, aby sa kalendár zbalil – pri krátkom zozname dátum nezájde pod kalendár
       wrapRef: (el) => { this.calWrap = el; },
       clipRef: (el) => { this.calClip = el; },
@@ -3287,7 +3288,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: subChips.length > 0 && (s.calOn || tab === 'spend') ? '52px' : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: (s.calOn && tab === 'home') ? (subChips.length > 0 ? '44px' : '26px') : subChips.length > 0 && tab === 'spend' ? '52px' : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
