@@ -1712,7 +1712,7 @@ class Component extends DCLogic {
       pay: Object.assign({}, s.pay, { [id]: t.acc }),
       rcptType: t.amt > 0 ? Object.assign({}, s.rcptType, { [id]: 'in' }) : s.rcptType,
       bankRid: Object.assign({}, s.bankRid, { [tid]: id }),
-      tab: 'detail', sel: id, backTo: back, addChoose: false, pendCat: null, dSheet: 'catpick', catTarget: 'rcpt', shopQ: '', openItem: null
+      tab: 'detail', sel: id, backTo: back, addChoose: false, pendCat: null, dSheet: null, shopEdit: false, catTarget: 'rcpt', shopQ: '', openItem: null
     });
   }
   bankTxs() {
