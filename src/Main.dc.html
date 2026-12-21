@@ -1236,10 +1236,10 @@ class Component extends DCLogic {
   }
   acctRemember() {
     const B = window.BLOCKY || {}, me = B.user || {};
-    if (!B.live || !me.id) return;
+    if (!B.live || !me.id) return Promise.resolve();
     const l = this.acctList(), cur = l.find((a) => a.id === me.id);
-    if (cur && cur.token) { if (cur.name !== me.name || cur.email !== me.email || cur.avatar !== (this.state.avatar || '')) { cur.name = me.name; cur.email = me.email; cur.avatar = this.state.avatar || ''; this.acctSave(l); } return; }
-    this.acctPost('switch/remember').then((j) => {
+    if (cur && cur.token) { if (cur.name !== me.name || cur.email !== me.email || cur.avatar !== (this.state.avatar || '')) { cur.name = me.name; cur.email = me.email; cur.avatar = this.state.avatar || ''; this.acctSave(l); } return Promise.resolve(); }
+    return this.acctPost('switch/remember').then((j) => {
       const l2 = this.acctList().filter((a) => a.id !== j.id);
       l2.push({ id: j.id, token: j.token, name: j.name, email: j.email, avatar: this.state.avatar || '' });
       this.acctSave(l2);
@@ -3025,9 +3025,8 @@ class Component extends DCLogic {
     const profSet = setRows.filter((x) => x.label !== 'Účty a peňaženky').map((x) => Object.assign({}, x, { go: x.label === 'Rozpočet' ? () => this.setState({ tab: 'budget', subBack: 'profile' }) : x.label === 'Kategórie' ? () => this.setState({ tab: 'catMgr', mgrBack: 'profile' }) : x.label === 'Agenti' ? () => this.setState({ tab: 'agents', subBack: 'profile' }) : x.go }));
     const acctAdd = () => {
       if (!LIVE) { window.alert('V náhľade sa ďalší účet pridať nedá – funguje to v appke na webe.'); return; }
-      if (!window.confirm('Prihlásiš sa ďalším účtom. Tento účet ostane uložený a prepneš sa naň podržaním profilovej ikonky.')) return;
-      this.acctRemember();
-      window.location.href = window.BLOCKY.addAccount || window.BLOCKY.logout;
+      const go = () => { window.location.href = window.BLOCKY.addAccount || window.BLOCKY.logout; };
+      Promise.resolve(this.acctRemember()).then(go, go);
     };
     const profOut = [{ label: 'Pridať účet', sub: 'Prihlásiť ďalší účet na tomto zariadení', d: 'M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6', go: acctAdd }].concat(LIVE && window.BLOCKY.logout ? [{ label: 'Odhlásiť sa', sub: 'Ukončí prihlásenie na tomto zariadení', d: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11', go: () => {
       const B = window.BLOCKY, meId = (B.user || {}).id, all = this.acctList(), me = all.find((a) => a.id === meId), others = all.filter((a) => a.id !== meId && a.token);
