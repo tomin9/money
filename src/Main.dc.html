@@ -787,7 +787,7 @@ Upraviť widgety
 </sc-if>
 <sc-if value="{{d.isWarranty}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 12px; padding: 2px 6px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 16px; color: #F3EFEB">Sledovať záruku</span><button onClick="{{d.war.toggle}}" role="switch" aria-checked="{{d.war.on}}" aria-label="Sledovať záruku" style="{{d.war.sw}}"><span style="{{d.war.knob}}"></span></button></div>
+<button onClick="{{d.war.toggle}}" role="checkbox" aria-checked="{{d.war.on}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0"><span style="{{d.war.box}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{d.war.chk}}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="font-size: 12px; color: #A39C96">Sledovať záruku</span></button>
 <sc-if value="{{d.war.on}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 3px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 12px">
 <input aria-label="Názov" value="{{d.war.name}}" onInput="{{d.war.onName}}" placeholder="Názov, napr. práčka" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; width: 100%">
@@ -3020,8 +3020,8 @@ class Component extends DCLogic {
         const left = until ? Math.round((until.getTime() - now) / 86400000) : 0;
         return {
           on: !!w, off: !w,
-          sw: 'position: relative; width: 50px; height: 30px; flex: none; border-radius: 15px; border: 0; padding: 0; background: ' + (w ? '#8FD9B4' : 'rgba(255,255,255,0.16)') + '; transition: background 0.2s',
-          knob: 'position: absolute; top: 3px; left: ' + (w ? '23px' : '3px') + '; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.2s',
+          box: 'width: 16px; height: 16px; flex: none; box-sizing: border-box; border-radius: 5px; display: flex; align-items: center; justify-content: center; border: 1.5px solid ' + (w ? '#8FD9B4' : 'rgba(255,255,255,0.3)') + '; background: ' + (w ? '#8FD9B4' : 'transparent'),
+          chk: w ? '1' : '0',
           toggle: () => { if (w) { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); } else upd({ months: 24, name: (sel.items[0] && sel.items[0].name) || sel.shop || '' }); },
           name: w ? (w.name || '') : '',
           onName: (e) => upd({ name: e.target.value }),
