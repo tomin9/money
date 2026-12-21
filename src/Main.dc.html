@@ -2239,8 +2239,24 @@ class Component extends DCLogic {
     const chartGo = (d) => { const n = Math.min(0, off + d); if (n !== off) this.setState({ chartSel: null, chartOff: n, chartDir: d > 0 ? 'L' : 'R', chartN: (s.chartN || 0) + 1 }); };
     // potiahnutie grafu ako v kalendári: stĺpce idú s prstom, po pustení vyjdú von a nové prídu z druhej strany
     const chEls = () => (this.chEls || []).filter((e) => e && e.isConnected);
-    const chSet = (tx, op, tr) => chEls().forEach((e) => { e.style.transition = tr || 'none'; e.style.transform = 'translateX(' + tx + 'px)'; e.style.opacity = String(op); });
-    const chClear = () => chEls().forEach((e) => { e.style.transition = ''; e.style.transform = ''; e.style.opacity = ''; });
+    // stĺpce a popisy sa pri okrajoch grafu rozmažú a stratia (podľa skutočnej polohy, aj počas dobiehania)
+    const chEdge = () => chEls().forEach((e) => {
+      const box = e.parentElement.getBoundingClientRect();
+      Array.prototype.forEach.call(e.children, (k) => {
+        const r = k.getBoundingClientRect(), c = r.left + r.width / 2;
+        const t = Math.min(1, Math.max(0, (14 - Math.min(c - 8 - box.left, box.right - c - 8)) / 28));
+        k.style.filter = t > 0.01 ? 'blur(' + (t * 6).toFixed(1) + 'px)' : '';
+        k.style.opacity = t > 0.01 ? String(1 - t) : '';
+      });
+    });
+    const chLoop = () => {
+      this.chUntil = performance.now() + 320;
+      if (this.chRaf) return;
+      const step = () => { chEdge(); this.chRaf = performance.now() < this.chUntil ? requestAnimationFrame(step) : 0; };
+      this.chRaf = requestAnimationFrame(step);
+    };
+    const chSet = (tx, op, tr) => { chEls().forEach((e) => { e.style.transition = tr || 'none'; e.style.transform = 'translateX(' + tx + 'px)'; e.style.opacity = String(op); }); chEdge(); if (tr) chLoop(); };
+    const chClear = () => chEls().forEach((e) => { e.style.transition = ''; e.style.transform = ''; e.style.opacity = ''; Array.prototype.forEach.call(e.children, (k) => { k.style.filter = ''; k.style.opacity = ''; }); });
     const chartMove = (x, y) => {
       const st = this.chs; if (!st || this.chBusy) return;
       const dx = x - st.x, dy = y - st.y;
