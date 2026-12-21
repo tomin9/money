@@ -2515,7 +2515,7 @@ class Component extends DCLogic {
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
-        .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: (cTot ? Math.round(x[1] / cTot * 100) : 0) + ' %', op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
+        .map((x) => svRow(x[0], x[1], cTot, whoColor(x[0]), { share: '', op: fWho && fWho !== x[0] ? '0.4' : '1', tap: () => this.setState(fWho === x[0] ? { spendWho: null, chartSel: null } : { spendWho: x[0], spendCat: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }) }));
     } else if (svK === 'incexp') {
       const idx = bSel == null ? series.map((x, i) => i) : [bSel];
       const inc = idx.reduce((a2, i) => a2 + incFor(i), 0), ex = cTot, mx = Math.max(inc, ex), nt = inc - ex;
