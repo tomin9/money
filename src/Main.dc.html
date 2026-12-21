@@ -1132,15 +1132,15 @@ Odfotiť alebo vybrať fotku
 </main>
 <input type="file" accept="image/*" capture="environment" ref="{{photoInputRef}}" onChange="{{onScanPhoto}}" aria-hidden="true" tabindex="-1" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; top: -10px">
 <sc-if value="{{showAccEdit}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{toggleAccEdit}}" style="position: absolute; top: 40px; right: 16px; z-index: 6; height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); color: #F3EFEB; font-size: 15px; font-weight: 500">{{accEditLabel}}</button>
+<button onClick="{{toggleAccEdit}}" style="position: absolute; top: 46px; right: 16px; z-index: 6; height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); color: #F3EFEB; font-size: 15px; font-weight: 500">{{accEditLabel}}</button>
 </sc-if>
 <sc-if value="{{d.isDraft}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 40px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
+<button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 46px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1715" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </button>
 </sc-if>
 <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
-<div class="noscroll" ref="{{d.payRef}}" onScroll="{{d.payScroll}}" aria-label="Zaplatené z" style="position: absolute; top: 42px; left: 0; right: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
+<div class="noscroll" ref="{{d.payRef}}" onScroll="{{d.payScroll}}" aria-label="Zaplatené z" style="position: absolute; top: 48px; left: 0; right: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, transparent 44px, #000 112px, #000 calc(100% - 112px), transparent calc(100% - 44px), transparent 100%)">
 <div style="width: 139px; flex: none"></div>
 <sc-for list="{{d.payCar}}" as="c" hint-placeholder-count="3">
 <button onClick="{{c.tap}}" style="{{c.style}}">
@@ -1151,7 +1151,7 @@ Odfotiť alebo vybrať fotku
 </div>
 </sc-if>
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{goBack}}" aria-label="Späť" style="position: absolute; top: 40px; left: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center">
+<button onClick="{{goBack}}" aria-label="Späť" style="position: absolute; top: 46px; left: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 </button>
 </sc-if>
