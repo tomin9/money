@@ -793,7 +793,8 @@ Upraviť widgety
 <input aria-label="Názov" value="{{d.war.name}}" onInput="{{d.war.onName}}" placeholder="Názov, napr. práčka" style="border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 0; outline: none; width: 100%">
 <span style="font-size: 12px; color: #A39C96">{{d.war.untilTxt}} · <span style="color: {{d.war.leftColor}}">{{d.war.leftTxt}}</span></span>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.name}}</button></sc-for></div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px"><span style="font-size: 12px; color: #A39C96">Dĺžka záruky</span>
+<span style="position: relative; display: flex; align-items: center"><select aria-label="Dĺžka záruky" value="{{d.war.months}}" onChange="{{d.war.onMonths}}" style="appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 16px; padding: 4px 22px 4px 4px; text-align: right; outline: none"><sc-for list="{{d.war.opts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.name}}</option></sc-for></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; right: 2px; pointer-events: none"><path d="M6 9l6 6 6-6"/></svg></span></label>
 </sc-if>
 </div>
 </sc-if>
@@ -3025,7 +3026,9 @@ class Component extends DCLogic {
           toggle: () => { if (w) { const n = Object.assign({}, s.rcptWarranty); delete n[sel.id]; this.setState({ rcptWarranty: n }); } else upd({ months: 24, name: (sel.items[0] && sel.items[0].name) || sel.shop || '' }); },
           name: w ? (w.name || '') : '',
           onName: (e) => upd({ name: e.target.value }),
-          opts: [6, 12, 24, 36, 60].map((m) => ({ name: m < 12 ? m + ' mes.' : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov'), style: this.pill(!!w && (w.months || 24) === m), pick: () => upd({ months: m }) })),
+          months: String(w ? (w.months || 24) : 24),
+          onMonths: (e) => upd({ months: +e.target.value }),
+          opts: [3, 6, 12, 24, 36, 48, 60, 120].map((m) => ({ v: String(m), name: m < 12 ? m + ' mesiace'.replace('3 mesiace', '3 mesiace') : (m / 12) + (m === 12 ? ' rok' : m < 60 ? ' roky' : ' rokov') })).map((o) => (o.v === '6' ? Object.assign(o, { name: '6 mesiacov' }) : o)),
           untilTxt: until ? 'Platí do ' + fmtD(until) : '',
           leftTxt: until ? (left < 0 ? 'záruka skončila' : left === 0 ? 'končí dnes' : 'zostáva ' + left + (left === 1 ? ' deň' : left < 5 ? ' dni' : ' dní')) : '',
           leftColor: left < 0 ? '#EE8E8E' : left <= 30 ? '#F0C35A' : '#8FD9B4'
