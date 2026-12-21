@@ -416,7 +416,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 </sc-if>
 
 <sc-if value="{{w.balance}}" hint-placeholder-val="{{ true }}">
-<div data-band="1" style="pointer-events: none; isolation: isolate; order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; margin-bottom: -18px; padding: 40px 0 36px; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
+<div data-band="1" style="pointer-events: none; isolation: isolate; order: -50; position: sticky; top: {{stickTop}}; z-index: 4; margin: {{stripMargin}}; margin-bottom: -18px; padding: 40px 0 {{bandPadB}}; transition: padding 0.25s ease; display: flex; flex-direction: column; background: {{stripBg}}; -webkit-backdrop-filter: {{stripBlur}}; backdrop-filter: {{stripBlur}}; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 100%)">
 <sc-if value="{{noCal}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{goAccsSel}}" aria-label="Zobraziť pohyby" style="{{sumFx}} align-self: center; border: 0; background: transparent; color: #F3EFEB; padding: 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px">
 <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #A39C96">{{hName}}
@@ -3157,7 +3157,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: subChips.length > 0 && (s.calOn || tab === 'spend') ? '52px' : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
