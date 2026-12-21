@@ -872,7 +872,6 @@ Upraviť widgety
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="font-size: 15px; color: #A39C96">Mena</span><span style="font-size: 15px; color: #A39C96">EUR</span>
 </div>
-<sc-if value="{{acx.hasBank}}" hint-placeholder-val="{{ true }}">
 <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid rgba(255,255,255,0.06)">
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; color: #A39C96">IBAN</span>
@@ -880,7 +879,6 @@ Upraviť widgety
 </span>
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D8D2CC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>
 </label>
-</sc-if>
 <label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0 12px">
 <span style="font-size: 12px; color: #A39C96">Opis</span>
 <input aria-label="Opis" value="{{acx.note}}" onInput="{{acx.onNote}}" placeholder="Napr. banka, na čo slúži" style="height: 30px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; padding: 0; outline: none">
@@ -890,9 +888,6 @@ Upraviť widgety
 <input aria-label="Web stránka" value="{{acx.web}}" onInput="{{acx.onWeb}}" inputmode="url" autocapitalize="none" placeholder="napr. vub.sk – podľa nej sa zobrazí logo" style="height: 30px; border: 0; background: transparent; color: #F3EFEB; font: inherit; font-size: 15px; padding: 0; outline: none">
 </label>
 </section>
-<sc-if value="{{acx.noBank}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{acx.connect}}" style="min-height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: #F3EFEB; font-size: 16px; text-align: left; padding: 0 18px; display: flex; align-items: center; justify-content: space-between">Pripojiť bankový účet<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-</sc-if>
 <sc-if value="{{acx.notLinked}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{acx.openPick}}" style="min-height: 64px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: #F3EFEB; text-align: left; padding: 0 18px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Pripojiť účet</span><span style="font-size: 12px; color: #A39C96">Pohyby sa budú sťahovať priamo z banky</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D8781" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </sc-if>
@@ -3822,8 +3817,6 @@ class Component extends DCLogic {
             if (!s.bankOn) { this.setState({ bankPick: { country: 'SK', q: '', banks: [], err: '', fio: true, token: '' } }); return; }
             this.setState({ bankPick: { country: 'SK', q: '', banks: null, err: '' } }); this.loadBanks('SK');
           },
-          hasBank: !!(dr.bank || dr.iban || dr.showIban), noBank: !(dr.bank || dr.iban || dr.showIban),
-          connect: () => this.setState({ accDraft: Object.assign({}, s.accDraft, { showIban: true }) }),
           canDel: visible > 1,
           del: () => {
             if (!window.confirm('Odstrániť účet ' + a.name + '? Vymažú sa aj pohyby stiahnuté z banky.')) return;
