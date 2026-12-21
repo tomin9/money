@@ -2777,7 +2777,7 @@ class Component extends DCLogic {
     }
     const allMonth = s.calSel == null;
     const lastIdx = firstIdx + dim - 1;
-    const inRange = (d) => (allMonth ? d >= firstIdx && d <= lastIdx : d === s.calSel);
+    const inRange = (d) => (allMonth ? d >= firstIdx - 366 && d <= lastIdx : d === s.calSel); // zobrazený mesiac a pod ním všetko staršie (rok dozadu)
     const dLabel = (d) => { const x = new Date(Date.UTC(2026, 11, d)); return x.getUTCDate() + '. ' + (x.getUTCMonth() + 1) + '. · '; };
     const selDt = new Date(Date.UTC(2026, 11, allMonth ? TODAY : s.calSel));
     // vymazanie položky (potiahnutím doľava v zozname)
@@ -2843,7 +2843,7 @@ class Component extends DCLogic {
         ...swRow('p:' + p.id, () => {})
       };
     });
-    const daySpent = dayTx.filter((t) => t.amt < 0 && t.badge !== 'Presun').reduce((x, t) => x - t.amt, 0);
+    const daySpent = dayTx.filter((t) => t.amt < 0 && t.badge !== 'Presun' && !t.isTr && t.day >= firstIdx).reduce((x, t) => x - t.amt, 0);
     const calModeM = s.calMode === 'months';
     const pickYear = s.calYear || mDate.getUTCFullYear();
     const goYear = (d) => this.setState({ calYear: pickYear + d, calDir: d > 0 ? 'L' : 'R', calN: (s.calN || 0) + 1 });
