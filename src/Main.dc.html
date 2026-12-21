@@ -1859,7 +1859,7 @@ class Component extends DCLogic {
     const guessWeb = (n) => { const k = String(n || '').trim().toLowerCase(); return knownWeb[k] || (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(k) ? k : ''); };
     const webOf = (n) => { const a = agentOf(n); return a && typeof a.web === 'string' ? a.web.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') : guessWeb(n); };
     const logoOf = (n) => { const w = webOf(n); return w ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(w) + '&sz=128' : ''; };
-    const logoSOf = (n) => { const w = webOf(n), z = w ? (s.logoZoom || {})[w] : 0; if (!z || z === 1) return ''; return z < 1 ? 'padding: ' + ((1 - z) * 50).toFixed(1) + '%; background: transparent; border-radius: 0' : 'transform: scale(' + z + ')'; }; // veľkosť loga v kruhu
+    const logoSOf = (n) => { const w = webOf(n), z = w ? (s.logoZoom || {})[w] : 0; if (!z || z === 1) return ''; return z < 1 ? 'padding: ' + ((1 - z) * 50).toFixed(1) + '%; border-radius: 0' : 'transform: scale(' + z + ')'; }; // veľkosť loga v kruhu
     const setAgents = (list) => this.setState({ agents: list });
     const updAgent = (id, patch) => setAgents(agentsList.map((a) => (a.id === id ? Object.assign({}, a, patch) : a)));
     const ensureAgent = (name, extra) => {
@@ -3289,7 +3289,7 @@ class Component extends DCLogic {
         const L = s.logoEdit || {};
         const setZ = (z) => this.setState({ logoEdit: Object.assign({}, this.state.logoEdit, { z: Math.max(0.4, Math.min(3, Math.round(z * 100) / 100)) }) });
         return {
-          on: !!s.logoEdit, logo: L.logo || '', z: String(L.z || 1), tf: (L.z || 1) < 1 ? 'none' : 'scale(' + (L.z || 1) + ')', circBg: (L.z || 1) < 1 ? 'rgba(255,255,255,0.06)' : '#FFFFFF', pad: (L.z || 1) < 1 ? ((1 - L.z) * 50).toFixed(1) + '%' : '0', pct: Math.round((L.z || 1) * 100) + ' %',
+          on: !!s.logoEdit, logo: L.logo || '', z: String(L.z || 1), tf: (L.z || 1) < 1 ? 'none' : 'scale(' + (L.z || 1) + ')', circBg: '#FFFFFF', pad: (L.z || 1) < 1 ? ((1 - L.z) * 50).toFixed(1) + '%' : '0', pct: Math.round((L.z || 1) * 100) + ' %',
           onZ: (e) => setZ(+e.target.value),
           tStart: (e) => { if (e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; this.pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: (this.state.logoEdit || {}).z || 1 }; } },
           tMove: (e) => { const p = this.pinch; if (p && e.touches && e.touches.length === 2) { const a = e.touches[0], b = e.touches[1]; setZ(p.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / p.d); } },
