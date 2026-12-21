@@ -1238,6 +1238,7 @@ class Component extends DCLogic {
     }).catch(() => {});
   }
   componentDidMount() {
+    if (LIVE) { const d0 = window.BLOCKY && window.BLOCKY.data; const bl0 = (window.BLOCKY.bank || {}).links || {}; if (!d0 || (!d0.accHid && !(d0.userRcpts || []).length && !d0.accBase && !d0.accNames && !Object.keys(bl0).length)) this.setState({ accHid: { vub: true, rev: true } }); } // nový používateľ začína len s Hotovosťou
     setTimeout(() => this.acctRemember(), 1500);
     if (LIVE && BLOCKY_CFG.data && typeof BLOCKY_CFG.data === 'object') {
       const pd = {};
