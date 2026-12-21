@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.4.90
+ * Version:           1.4.91
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.4.90' );
+define( 'EMONEY_VERSION', '1.4.91' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -217,11 +217,11 @@ function emoney_login_page( $notice = '', $logged_in_without_access = false, $mo
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#111}
-body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(32px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#F3EFEB;-webkit-font-smoothing:antialiased;
-background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111 100%)}
-.wrap{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
-.logo{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 40px rgba(224,104,62,.28)}
+html{min-height:100%;background:#111}
+body{margin:0;min-height:100%;padding:calc(9vh + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#F3EFEB;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+html{background:radial-gradient(90% 45% at 100% 38%,rgba(140,84,56,.38),rgba(140,84,56,0) 70%),radial-gradient(70% 35% at 0% 0%,rgba(90,70,60,.35),rgba(90,70,60,0) 70%),linear-gradient(175deg,#2A221E 0%,#1B1715 45%,#111 100%)}
+.wrap{width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:24px}
+.logo{width:64px;height:64px;border-radius:22px;box-shadow:0 14px 40px rgba(224,104,62,.28)}
 h1{margin:0;font-size:30px;font-weight:300;letter-spacing:-.02em}
 .sub{margin:-18px 0 0;font-size:14px;color:#A39C96}
 form{width:100%;display:flex;flex-direction:column;gap:12px}
