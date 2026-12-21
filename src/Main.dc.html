@@ -289,14 +289,16 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="text-align: center; font-size: 14px; color: #8D8781; padding: 4px 0 6px">{{sv.emptyTxt}}</div>
 </sc-if>
 <sc-for list="{{sv.rows}}" as="c" hint-placeholder-count="4">
-<div onClick="{{c.tap}}" style="display: flex; flex-direction: column; gap: 7px; padding: 0 4px; opacity: {{c.op}}; transition: opacity 0.2s">
-<div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+<div onClick="{{c.tap}}" style="display: flex; flex-direction: column; gap: 7px; padding: 0 4px 0 {{c.pad}}; opacity: {{c.op}}; transition: opacity 0.2s">
+<div style="display: flex; align-items: center; gap: 8px; font-size: {{c.fs}}">
 <span style="width: 8px; height: 8px; border-radius: 4px; flex: none; background: {{c.color}}"></span>
-<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span>
+<span style="flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{c.nameColor}}">{{c.name}}</span>
+<sc-if value="{{c.hasArrow}}" hint-placeholder-val="{{ false }}"><button onClick="{{c.arrowTap}}" aria-label="Podkategórie" style="flex: none; border: 0; background: transparent; padding: 4px; margin: -4px 0 -4px -4px; display: flex; align-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A39C96" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: rotate({{c.arrowRot}}); transition: transform 0.2s"><path d="M9 6l6 6-6 6"/></svg></button></sc-if>
+<span style="flex: 1"></span>
 <span style="color: #8D8781; font-size: 13px">{{c.share}}</span>
 <span style="min-width: 76px; text-align: right; font-weight: 500; color: {{c.amtColor}}">{{c.amountFmt}}</span>
 </div>
-<div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden">
+<div style="height: {{c.barH}}; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden">
 <div style="height: 100%; width: {{c.pct}}; border-radius: 4px; background: {{c.color}}; opacity: 0.85"></div>
 </div>
 </div>
@@ -1996,7 +1998,7 @@ class Component extends DCLogic {
 
     // Výdavky po kategóriách: položky bločkov + ručné výdavky
     const spendAll = [];
-    all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
+    all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
     // Výber kategórie (ako v MoneyPro): kruhy s ikonou a krúžkom čerpania rozpočtu, pod riadkom sa rozbalia podkategórie
     const spendByCat = {};
@@ -2492,9 +2494,15 @@ class Component extends DCLogic {
       const y = series[i].y; if (LIVE) return incTx.filter((t) => dayDate(t.day).getUTCFullYear() === y).reduce((a2, t) => a2 + t.amt, 0); return incBase * 12;
     };
     const svPal = ['#F5B38A', '#8DA9F0', '#6CC59A', '#F0C35A', '#C3A1EE', '#7FD0D8', '#E89AB8', '#B9B2AC'];
-    const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
+    const svRow = (name, amt, max, color, extra) => Object.assign({ op: '1', tap: null, hasArrow: false, arrowTap: null, arrowRot: '0deg', pad: '4px', fs: '14px', barH: '8px', nameColor: '#F3EFEB', name: name, color: color, amountFmt: this.fmt(amt), amtColor: '#F3EFEB', share: '', pct: (max > 0 ? Math.min(100, Math.round(Math.abs(amt) / max * 100)) : 0) + '%' }, extra || {});
     let svRows = [], svScope = this.fmt(cTot), svEmpty = 'Žiadne výdavky', svAction = null;
-    if (svK === 'cats') svRows = chartCats.map((c) => svRow(c.name, c.amount, cTot, c.color, { share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+    if (svK === 'cats') chartCats.forEach((c) => { const cd = cats.find((x) => x.id === c.id) || { subs: [] }, hasSubs = (cd.subs || []).length > 0, isOpen = hasSubs && s.spendCatOpen === c.id; svRows.push(svRow(c.name, c.amount, cTot, c.color, { hasArrow: hasSubs, arrowRot: isOpen ? '90deg' : '0deg', arrowTap: (e) => { if (e) e.stopPropagation(); this.setState({ spendCatOpen: isOpen ? null : c.id }); }, share: '', pct: c.pct, op: fCat && fCat !== c.id ? '0.4' : '1', tap: () => { this.setState(fCat === c.id ? { spendCat: null, chartSel: null } : { spendCat: c.id, spendWho: null, period: 'month', chartOff: 0, chartSel: null, chartDir: null }); const m = document.querySelector('main'); if (m && fCat !== c.id) m.scrollTo({ top: 0, behavior: 'smooth' }); } }));
+      if (isOpen) {
+        const xs = entries.filter((x) => x.cat === c.id), rest = xs.filter((x) => !x.sub || !cd.subs.find((sb) => sb.id === x.sub)).reduce((a2, x) => a2 + x.amt, 0);
+        cd.subs.map((sb) => [sb.name, xs.filter((x) => x.sub === sb.id).reduce((a2, x) => a2 + x.amt, 0)]).concat([['Bez podkategórie', rest]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1])
+          .forEach((x) => svRows.push(svRow(x[0], x[1], c.amount, c.color, { pad: '20px', fs: '13px', barH: '5px', nameColor: '#CFC8C2', op: fCat && fCat !== c.id ? '0.4' : '1' })));
+      }
+    });
     else if (svK === 'agents') {
       const by = {}; entries.forEach((x) => { const k = x.who || 'Nezaradené'; by[k] = (by[k] || 0) + x.amt; });
       svRows = Object.keys(by).map((k) => [k, by[k]]).filter((x) => x[1] > 0.004).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12)
