@@ -2167,8 +2167,9 @@ class Component extends DCLogic {
     // potiahnutie grafu ako v kalendári: stĺpce idú s prstom, po pustení vyjdú von a nové prídu z druhej strany
     const chEls = () => (this.chEls || []).filter((e) => e && e.isConnected);
     const chSet = (tx, op, tr) => chEls().forEach((e) => { e.style.transition = tr || 'none'; e.style.transform = 'translateX(' + tx + 'px)'; e.style.opacity = String(op); });
+    const chClear = () => chEls().forEach((e) => { e.style.transition = ''; e.style.transform = ''; e.style.opacity = ''; });
     const chartMove = (x, y) => {
-      const st = this.chs; if (!st) return;
+      const st = this.chs; if (!st || this.chBusy) return;
       const dx = x - st.x, dy = y - st.y;
       if (!st.axis) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; st.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
       if (st.axis !== 'x') return;
@@ -2176,19 +2177,25 @@ class Component extends DCLogic {
       chSet(st.dx, Math.max(0.3, 1 - Math.abs(st.dx) / 320));
     };
     const chartSwipe = () => {
-      const st = this.chs; this.chs = null; if (!st || st.axis !== 'x') return;
+      const st = this.chs; this.chs = null; if (!st || st.axis !== 'x' || this.chBusy) return;
       const dx = st.dx || 0, els = chEls();
       if (Math.abs(dx) > 60 && !(dx < 0 && off >= 0) && els.length) {
         const W = els[0].offsetWidth || 300, sign = dx < 0 ? -1 : 1, n = Math.min(0, off + (dx < 0 ? 1 : -1));
+        this.chBusy = true;
         chSet(sign * W, 0, 'transform 0.18s ease-in, opacity 0.18s');
         setTimeout(() => {
-          this.setState({ chartSel: null, chartOff: n, chartDir: null });
-          chSet(-sign * W, 0);
-          requestAnimationFrame(() => requestAnimationFrame(() => chSet(0, 1, 'transform 0.22s ease-out, opacity 0.22s')));
+          this.setState({ chartSel: null, chartOff: n, chartDir: null }, () => {
+            chSet(-sign * W, 0);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              chSet(0, 1, 'transform 0.22s ease-out, opacity 0.22s');
+              setTimeout(() => { chClear(); this.chBusy = false; }, 260); // vždy skončí presne na mieste
+            }));
+          });
         }, 180);
         return;
       }
       chSet(0, 1, 'transform 0.2s ease-out, opacity 0.2s');
+      setTimeout(chClear, 240);
     };
     // Kategórie pod grafom: za celé zobrazené obdobie alebo za ťuknutý stĺpec
     const mix = [['food', 0.42], ['fuel', 0.2], ['home', 0.13], ['eat', 0.11], ['drug', 0.08], ['other', 0.06]];
