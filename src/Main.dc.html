@@ -258,7 +258,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <div style="position: relative; height: 182px; margin: 8px 0 0 46px">
 <sc-for list="{{chart.ticks}}" as="t" hint-placeholder-count="5">
 <div style="position: absolute; left: 0; right: 0; bottom: {{t.pos}}; border-top: 1px solid rgba(255,255,255,0.07)"></div>
-<div style="position: absolute; left: -48px; width: 42px; text-align: right; bottom: {{t.labelPos}}; font-size: 11px; color: #8D8781">{{t.label}}</div>
+<div style="position: absolute; left: -48px; width: 42px; text-align: right; bottom: {{t.labelPos}}; font-size: 11px; color: #8D8781; white-space: nowrap">{{t.label}}</div>
 </sc-for>
 <sc-if value="{{chart.hasAvg}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; right: 0; bottom: {{chart.avgPos}}; border-top: 2px dashed rgba(150, 200, 210, 0.5); z-index: 2"></div>
@@ -2074,12 +2074,12 @@ class Component extends DCLogic {
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 3 + k; return { label: String(y), sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: String(y), sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
       : s.period === 'month' ? months[0].label + (months[0].sub !== months[5].sub ? ' ' + months[0].sub : '') + ' – ' + months[5].label + ' ' + months[5].sub
-      : years[0].label + ' – ' + years[2].label;
+      : years[0].label + ' – ' + years[5].label;
     const cAccent = fCatDef ? fCatDef.color : accent;
     const chart = s.period === 'week' ? this.buildChart(week, 'deň', cAccent)
       : s.period === 'month' ? this.buildChart(months, 'mesiac', cAccent) : this.buildChart(years, 'rok', cAccent);
