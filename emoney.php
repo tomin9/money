@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.15
+ * Version:           1.6.16
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.15' );
+define( 'EMONEY_VERSION', '1.6.16' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
@@ -820,6 +820,13 @@ function emoney_eb_request( $method, $path, $body = null ) {
 	$json = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( $code < 200 || $code >= 300 ) {
 		$msg = is_array( $json ) && ! empty( $json['message'] ) ? (string) $json['message'] : 'Chyba ' . $code;
+		$err = is_array( $json ) ? strtoupper( (string) ( $json['error'] ?? '' ) ) : '';
+		if ( 429 === $code || false !== strpos( $err, 'RATE_LIMIT' ) || false !== stripos( $msg, 'rate limit' ) || false !== stripos( $msg, 'too many' ) ) {
+			return new WP_Error( 'emoney_bank_limit', 'Banka dnes už ďalšie sťahovanie nepovolila – bez tvojho prihlásenia dovoľuje len pár sťahovaní denne. Skús to zajtra, alebo v detaile účtu ťukni „Znovu pripojiť“ a prihlás sa do banky.', array( 'status' => 429 ) );
+		}
+		if ( false !== strpos( $err, 'SESSION' ) || false !== strpos( $err, 'EXPIRED' ) || false !== stripos( $msg, 'expired' ) ) {
+			return new WP_Error( 'emoney_bank_expired', 'Prístup k banke vypršal. V detaile účtu ťukni „Znovu pripojiť“ a prihlás sa do banky.', array( 'status' => 401 ) );
+		}
 		return new WP_Error( 'emoney_bank_http', 'Banka vrátila chybu: ' . $msg, array( 'status' => 502 ) );
 	}
 	return is_array( $json ) ? $json : array();
