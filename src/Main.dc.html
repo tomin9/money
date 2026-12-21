@@ -3288,7 +3288,7 @@ class Component extends DCLogic {
         if (y > 240 && cur >= 240) return;
         if (Math.abs(y - cur) >= 4 || (y === 0 && cur !== 0)) this.setState({ sy: Math.min(y, 240) });
       },
-      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: (s.calOn && tab === 'home') ? (subChips.length > 0 ? '44px' : '26px') : subChips.length > 0 && tab === 'spend' ? '52px' : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
+      subChips: subChips, subRef: subRef, subScroll: subScroll, hasSubChips: subChips.length > 0, carShift: subChips.length > 0 && !s.calOn && tab !== 'spend' ? 'translateY(-16px)' : 'none', bandPadB: (s.calOn && tab === 'home') ? (subChips.length > 0 ? '40px' : '20px') : subChips.length > 0 && tab === 'spend' ? '52px' : '36px', hBalMain: hBalFmt.split(',')[0], hBalCents: ',' + hBalFmt.split(',')[1], carDots: carDots, carScroll: carScroll, carRef: carRef,
       goAccsSel: () => this.setState({ tab: 'accs', acc: hAcc || 'all' }),
       search: search, isSearch: tab === 'search', openSearch: () => this.setState({ tab: 'search', q: '' }),
       isSpend: tab === 'spend', spendHint: 'Výdavky',
