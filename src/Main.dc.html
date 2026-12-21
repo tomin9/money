@@ -16,6 +16,7 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 section>button:last-of-type{border-bottom-color:transparent!important}
 [data-band]>*{pointer-events:auto}
+@keyframes emSpin{to{transform:rotate(360deg)}}
 @keyframes subIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 button{font:inherit;cursor:pointer}
 main *{flex-shrink:0}
@@ -1132,7 +1133,10 @@ Odfotiť alebo vybrať fotku
 </main>
 <input type="file" accept="image/*" capture="environment" ref="{{photoInputRef}}" onChange="{{onScanPhoto}}" aria-hidden="true" tabindex="-1" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; top: -10px">
 <sc-if value="{{showAccEdit}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{toggleAccEdit}}" style="position: absolute; top: 46px; right: 16px; z-index: 6; height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); color: #F3EFEB; font-size: 15px; font-weight: 500">{{accEditLabel}}</button>
+<div style="position: absolute; top: 46px; right: 16px; z-index: 6; display: flex; gap: 8px">
+<button onClick="{{syncAll}}" aria-label="Stiahnuť nové platby" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; padding: 0"><svg style="animation: {{syncSpin}}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3EFEB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/></svg></button>
+<button onClick="{{toggleAccEdit}}" style="height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); background: rgba(46,40,37,0.72); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); color: #F3EFEB; font-size: 15px; font-weight: 500">{{accEditLabel}}</button>
+</div>
 </sc-if>
 <sc-if value="{{d.isDraft}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{d.saveDraft}}" aria-label="Uložiť bloček" style="position: absolute; top: 46px; right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; border: 0; background: linear-gradient(135deg, #F5D3BC, {{accent}}); box-shadow: 0 6px 18px rgba(224,104,62,0.4); display: flex; align-items: center; justify-content: center">
@@ -3232,6 +3236,13 @@ class Component extends DCLogic {
         };
       })(),
       groups: groups, txs: txs, add: add, accEditing: !!s.accEditMode, accNoEdit: !s.accEditMode, accNewAcc: () => { const n = s.extra + 1, id = 'g' + n; this.setState({ extra: n, tab: 'accEdit', accDraft: { id: id, name: '', base: '0,00', note: '', iban: '', bank: false, isNew: true } }); }, accEditLabel: s.accEditMode ? 'Hotovo' : 'Upraviť', toggleAccEdit: () => this.setState({ accEditMode: !s.accEditMode, accBaseEd: {} }), showAccEdit: tab === 'accs',
+      syncAll: () => {
+        if (!LIVE) { this.setState({ syncDemo: true }); setTimeout(() => this.setState({ syncDemo: false }), 900); return; }
+        const ids = Object.keys(s.bankLinks || {});
+        if (!ids.length) { window.alert('Žiadny účet nie je pripojený k banke. Pripojíš ho v detaile účtu.'); return; }
+        ids.forEach((id) => { if (!(s.bankBusy || {})[id]) this.bankSync(id); });
+      },
+      syncSpin: !!s.syncDemo || Object.keys(s.bankBusy || {}).some((k) => s.bankBusy[k]) ? 'emSpin 0.9s linear infinite' : 'none',
       cal: cal, isCal: tab === 'home' && !!s.calOn,
       openCal: openCal, openProfile: () => { if (this.lpFired) { this.lpFired = false; return; } this.setState({ tab: 'profile' }); },
       profDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpFired = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {} this.acctRemember(); this.setState({ acctMenu: true }); }, 450); },
