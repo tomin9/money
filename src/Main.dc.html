@@ -2074,7 +2074,7 @@ class Component extends DCLogic {
     });
     const ySample = { 2020: 5420, 2021: 5610, 2022: 5890, 2023: 6150, 2024: 6412, 2025: 6980, 2026: 6505 };
     const curY = dayDate(TODAY).getUTCFullYear();
-    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
+    const years = [-5, -4, -3, -2, -1, 0].map((k) => { const y = (LIVE ? curY : 2026) + off * 6 + k; return { label: '’' + String(y).slice(2), y: y, sub: '\u00a0', v: LIVE ? spendC.filter((x) => dayDate(x.day).getUTCFullYear() === y).reduce((a, x) => a + x.amt, 0) : (ySample[y] || 5300) * share * fShare }; });
     const wFirst = new Date(Date.UTC(2026, 11, firstDay)), wLast = new Date(Date.UTC(2026, 11, firstDay + 6));
     const rangeLabel = s.period === 'week'
       ? wFirst.getUTCDate() + '. ' + (wFirst.getUTCMonth() !== wLast.getUTCMonth() ? monShort[wFirst.getUTCMonth()] + ' ' : '') + '– ' + wLast.getUTCDate() + '. ' + monShort[wLast.getUTCMonth()] + ' ' + wLast.getUTCFullYear()
@@ -2500,7 +2500,7 @@ class Component extends DCLogic {
       svScope = selLabel || rangeLabel; svEmpty = '';
     } else if (svK === 'flow') {
       const nets = series.map((x, i) => incFor(i) - x.v), mx = Math.max.apply(null, nets.map(Math.abs).concat([1]));
-      svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period !== 'month' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
+      svRows = series.map((x, i) => { const nt = nets[i], z = Math.abs(nt) < 0.005; return svRow((x.y ? String(x.y) : x.label) + (x.sub && s.period === 'week' ? ' ' + x.sub : ''), nt, mx, z ? '#6E6863' : nt > 0 ? '#6CC59A' : '#E8705A', { amountFmt: z ? this.fmt(0) : (nt > 0 ? '+' : '−') + this.fmt(Math.abs(nt)), amtColor: z ? '#8D8781' : nt > 0 ? '#8FD9B4' : '#F3A08F', share: bSel === i ? '•' : '' }); });
       const tot = nets.reduce((a2, x) => a2 + x, 0); svScope = (tot >= 0 ? '+' : '−') + this.fmt(Math.abs(tot)); svEmpty = '';
     } else if (svK === 'budget') {
       const bc = cats.filter((c) => c.budget > 0);
