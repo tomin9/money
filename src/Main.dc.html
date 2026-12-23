@@ -413,7 +413,7 @@ a{color:#F0B48E}a:hover{color:#F5CBAE}
 <button data-trash="1" onClick="{{t.del}}" aria-label="Vymazať {{t.title}}" style="position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #D9573F; box-shadow: 0 4px 12px rgba(217,87,63,0.35); display: flex; align-items: center; justify-content: center; opacity: {{t.trashOp}}; pointer-events: {{t.trashPe}}; transform: translateY(-50%) scale({{t.trashSc}}); transition: opacity 0.22s, transform 0.22s ease-out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
 <button onClick="{{t.open}}" onTouchStart="{{t.sws}}" onTouchMove="{{t.swm}}" onTouchEnd="{{t.swe}}" onTouchCancel="{{t.swe}}" style="position: relative; width: 100%; border: 0; background: transparent; transform: translateX({{t.rowX}}); transition: transform 0.22s ease-out; text-align: left; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #F3EFEB; touch-action: pan-y">
 <span style="position: relative; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{t.tint}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; color: {{t.color}}">{{t.initial}}<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ false }}"><img loading="lazy" decoding="async" src="{{t.logo}}" alt="" onError="{{hideImg}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: cover; {{t.logoS}}"></sc-if></span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span><sc-if value="{{t.showMeta}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px"><sc-if value="{{t.hasCat}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; color: {{t.catColor}}"><span style="width: 7px; height: 7px; flex: none; border-radius: 4px; background: {{t.catColor}}"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.catTxt}}</span></span></sc-if><sc-if value="{{t.noAgent}}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 16px; color: #F0925F; background: rgba(240,138,90,0.16)">bez agenta</span></sc-if></span></sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span><sc-if value="{{t.hasBlok}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FD9B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bloček načítaný" style="flex: none"><path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.500-1.600L5 21zM9 8h6M9 12h6"/></svg></sc-if></span><sc-if value="{{t.showMeta}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px"><sc-if value="{{t.hasCat}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0; color: {{t.catColor}}"><span style="width: 7px; height: 7px; flex: none; border-radius: 4px; background: {{t.catColor}}"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.catTxt}}</span></span></sc-if><sc-if value="{{t.noAgent}}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 16px; color: #F0925F; background: rgba(240,138,90,0.16)">bez agenta</span></sc-if></span></sc-if></span>
 <span style="font-size: 15px; font-weight: 500; color: {{t.amtColor}}; white-space: nowrap">{{t.amtFmt}}</span>
 </button>
 </div>
@@ -1594,16 +1594,37 @@ class Component extends DCLogic {
         const dup = (st.userRcpts || []).find((u) => u.code && u.code === rc.code);
         if (dup) { this.setState({ scanBusy: false, scanMsg: '', tab: 'detail', sel: dup.id, backTo: 'home', dSheet: null }); return; }
         const ag0 = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
-        if (st.scanTarget && (st.userRcpts || []).some((u) => u.id === st.scanTarget)) {
+        // platba z banky už má záznam (napr. s priradenou firmou) → bloček sa doplní k nemu
+        const total = (rc.items || []).reduce((x, y) => x + (+y.price || 0), 0), rcDay = this.dayFromDate(rc.date);
+        const same = st.scanTarget ? null : (st.userRcpts || []).find((u) => u.bankTid && !u.ekasa && u.bankAmt < 0 && Math.abs(-u.bankAmt - total) < 0.005 && Math.abs(u.day - rcDay) <= 3);
+        const target = st.scanTarget || (same && same.id);
+        if (target && (st.userRcpts || []).some((u) => u.id === target)) {
           // bloček k existujúcej platbe – doplnia sa položky z eKasy, účet a prepojenie s bankou ostanú
-          const tid = st.scanTarget;
+          const tid = target, old = st.userRcpts.find((u) => u.id === tid);
+          const low = (n) => String(n || '').toLowerCase(), byName = (n) => (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((x) => low(x) === low(n)));
+          const kept = (st.agents || []).find((a) => a.id === (st.rcptAgent || {})[tid]) || byName(old.shop);
+          if (kept) this.setState({ rcptAgent: Object.assign({}, st.rcptAgent, { [tid]: kept.id }), agents: byName(rc.shop) || !rc.shop ? st.agents : st.agents.map((a) => (a.id === kept.id ? Object.assign({}, a, { aliases: (a.aliases || []).concat([rc.shop]) }) : a)) });
           this.setState({ scanBusy: false, scanMsg: '', scanCode: '', scanTarget: null, userRcpts: st.userRcpts.map((u) => (u.id === tid ? Object.assign({}, u, { shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', code: rc.code, ekasa: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat, cat: (ag0 && ag0.cat) || u.cat }) : u)), tab: 'detail', sel: tid, dSheet: null, openItem: null });
           return;
         }
         const id = 'k' + Date.now().toString(36);
         const ag = (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(rc.shop).toLowerCase()));
         const rec = { id: id, shop: rc.shop, ico: rc.ico || '', day: this.dayFromDate(rc.date), time: rc.time || '', cat: (ag && ag.cat) || 'other', code: rc.code, ekasa: true, draft: true, items: (rc.items || []).map((x) => [x.name, x.qty, x.price]), vat: rc.vat };
-        const acc = (ag && ag.acc) || 'cash';
+        // zaplatené kartou: rovnaká suma v pohyboch z banky (±3 dni) → bloček patrí k tej platbe (účet aj priradená firma)
+        const br = st.bankRid || {};
+        const bt = this.bankTxs().filter((t) => t.bank && t.amt < 0 && !t.rid && !br[t.id] && !br[String(t.id).replace(/^b/, '')] && Math.abs(-t.amt - total) < 0.005 && Math.abs(t.day - rcDay) <= 3)
+          .sort((x, y) => Math.abs(x.day - rcDay) - Math.abs(y.day - rcDay))[0];
+        const bag = bt && (st.agents || []).find((a) => (a.aliases || []).concat([a.name]).some((n) => String(n).toLowerCase() === String(bt.title).toLowerCase()));
+        if (bt) {
+          const patch = { bankRid: Object.assign({}, br, { [bt.id]: id }) };
+          if (bag) {
+            patch.rcptAgent = Object.assign({}, st.rcptAgent, { [id]: bag.id });
+            if (!ag && rc.shop) patch.agents = st.agents.map((a) => (a.id === bag.id ? Object.assign({}, a, { aliases: (a.aliases || []).concat([rc.shop]) }) : a));
+            if (!ag && bag.cat) rec.cat = bag.cat;
+          }
+          this.setState(patch);
+        }
+        const acc = bt ? bt.acc : (ag && ag.acc) || 'cash';
         const pc = st.pendCat; if (pc && pc.cat) rec.cat = pc.cat;
         this.setState({ scanBusy: false, scanMsg: '', scanCode: '', pendCat: null, subCat: pc && pc.sub ? Object.assign({}, st.subCat, { [id]: pc.sub }) : st.subCat, userRcpts: [rec].concat(st.userRcpts || []), pay: Object.assign({}, st.pay, { [id]: acc }), tab: 'detail', sel: id, backTo: 'home', dSheet: null, openItem: null });
       })
@@ -2192,13 +2213,31 @@ class Component extends DCLogic {
       if (!rIdx0) { rIdx0 = {}; all.forEach((x) => { if (x.isIncome) return; const k = payOf(x.id) + '|' + Math.round((x.total || 0) * 100); (rIdx0[k] = rIdx0[k] || []).push(x); }); }
       return (rIdx0[acc + '|' + Math.round(-amt * 100)] || []).find((x) => Math.abs(x.day - day) <= 3 && !used[x.id]) || null;
     };
+    // podpis bločkov: čo z nich ovplyvňuje párovanie s bankou (aby sa prechod cez všetky pohyby robil len pri zmene)
+    const allSig = all.map((x) => x.id + '|' + payOf(x.id) + '|' + Math.round((x.total || 0) * 100) + '|' + x.day + '|' + (x.isIncome ? 1 : 0) + (x.isTransfer ? 1 : 0) + '|' + x.shop).join('\n');
+    // firma priradená k platbe z banky platí aj pre bloček, ktorý k nej patrí
+    const bankAg = this.memo('bankAg', [btAll, s.bankRid, allSig, agentByKey], () => {
+      const out = {}, used = {}, br = s.bankRid || {}, ids = {};
+      all.forEach((x) => { ids[x.id] = x; });
+      btAll.forEach((t) => {
+        const rk = br[t.id] || br[String(t.id).replace(/^b/, '')];
+        const r = ids[rk] || (t.bank && t.amt < 0 ? rMatch(t.acc, t.amt, t.day, used) : null);
+        if (!r) return;
+        used[r.id] = true;
+        const a = agentOf(t.title); if (a) out[r.id] = a.id;
+      });
+      return out;
+    });
+    all.forEach((r) => {
+      const a = agentById[bankAg[r.id]];
+      if (!a || (s.rcptAgent[r.id] && agentById[s.rcptAgent[r.id]]) || agentOf(r.rawShop)) return;
+      r.shop = a.name; r.noShop = false; r.logo = logoOf(a.name); r.logoS = logoSOf(a.name); r.hasLogo = !!r.logo; r.initial = r.logoS.indexOf('padding') === 0 ? '' : a.name.charAt(0).toUpperCase();
+    });
     const spendAll = [];
     all.forEach((r) => !r.isIncome && !r.isTransfer && r.items.forEach((it) => spendAll.push({ cat: it.catId, sub: it.subId || null, n: it.name, amt: it.price, day: r.day, rid: r.id, acc: payOf(r.id), who: rShop(r) })));
     s.manual.forEach((m) => { if (m.type === 'out') m.lines.forEach((l) => spendAll.push({ cat: l.cat, amt: l.amt, day: m.day, acc: m.acc, who: m.merchant })); });
     // pohyby z banky bez bločku: tiež výdavky (bez kategórie), okrem prevodov medzi vlastnými účtami
     const ownMove = (n) => /(exchang|^to [a-z]{3}\b|top-?up|^prevod|^transfer|^výber|bankomat|\batm\b|^vklad)/i.test(String(n || '').trim());
-    // podpis bločkov: čo z nich ovplyvňuje párovanie s bankou (aby sa prechod cez všetky pohyby robil len pri zmene)
-    const allSig = all.map((x) => x.id + '|' + payOf(x.id) + '|' + Math.round((x.total || 0) * 100) + '|' + x.day + '|' + (x.isIncome ? 1 : 0) + (x.isTransfer ? 1 : 0) + '|' + x.shop).join('\n');
     this.memo('spendBank', [btAll, s.hidden, s.bankRid, allSig, agentByKey], () => {
       const out = [], br1 = s.bankRid || {}, used1 = {};
       btAll.forEach((t) => {
@@ -2454,7 +2493,7 @@ class Component extends DCLogic {
     if (s.accOrder && s.accOrder.length) { const ix = (id) => { const k = s.accOrder.indexOf(id); return k < 0 ? 999 : k; }; accDefs.sort((x, y) => ix(x.id) - ix(y.id)); }
     const rById = {};
     all.forEach((r) => { rById[r.id] = r; });
-    const txList = this.memo('txBank', [btAll, s.hidden, s.bankRid, allSig, agentByKey], () => {
+    const txList = this.memo('txBank', [btAll, s.hidden, s.bankRid, allSig, agentByKey, s.rcptAgent], () => {
       const out = [], usedR = {}, br = s.bankRid || {};
       btAll.forEach((t) => {
         if (hid['t:' + t.id]) return;
@@ -3022,7 +3061,7 @@ class Component extends DCLogic {
       const rr = t.rid ? rById[t.rid] : null;
       const noAgent = t.kind !== 'transfer' && !ownMove(t.raw || t.title) && !(rr && rr.isTransfer) && t.title !== 'Prevod' && !(rr ? (s.rcptAgent[rr.id] || agentOf(rr.shop)) : agentOf(t.title));
       return {
-        isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
+        hasBlok: !!(rr && rr.isEkasa), isTr: !!trTxt, noAgent: noAgent, showMeta: !!catTxt || noAgent,
         catTxt: catTxt, hasCat: !!catTxt, catColor: '#8D8781',
         day: t.day, title: t.title, accName: a.name + (t.sub ? ' · ' + t.sub : ''), tint: noAgent ? 'rgba(240,138,90,0.18)' : a.tint, color: noAgent ? '#F0925F' : a.color, initial: logoSOf(t.title).indexOf('padding') === 0 ? '' : t.title.charAt(0).toUpperCase(), logo: logoOf(t.title), logoS: logoSOf(t.title), hasLogo: !!logoOf(t.title),
         amt: t.amt, amtFmt: (t.amt > 0 ? '+' : '−') + (t.cur && t.cur !== 'EUR' && t.oamt != null ? this.fmtCur(Math.abs(t.oamt), t.cur) : this.fmt(Math.abs(t.amt))), amtColor: t.amt > 0 ? '#8FD9B4' : '#F3EFEB',
@@ -3526,7 +3565,7 @@ class Component extends DCLogic {
       onShopQ: (e) => this.setState({ shopQ: e.target.value }),
       shopHits: (() => {
         const qq = s.shopQ.trim().toLowerCase();
-        const cur = s.rcptAgent[sel.id] || (agentOf(sel.rawShop) || {}).id;
+        const cur = s.rcptAgent[sel.id] || (agentOf(sel.rawShop) || {}).id || bankAg[sel.id];
         return agentsList.filter((a) => a.name && (!qq || a.name.toLowerCase().indexOf(qq) >= 0))
           .sort((a, b) => (qq ? a.name.toLowerCase().indexOf(qq) - b.name.toLowerCase().indexOf(qq) : 0) || a.name.localeCompare(b.name, 'sk')).slice(0, qq ? 30 : 500)
           .map((a) => {
