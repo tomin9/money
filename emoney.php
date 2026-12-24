@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       eMoney
  * Description:       Osobná appka na výdavky: sken QR kódu bločku z eKasy, kategórie, agenti a účty. Appka beží na adrese /emoney/ a je prístupná len pre správcu webu.
- * Version:           1.6.40
+ * Version:           1.6.41
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Tomáš Pekár
@@ -14,12 +14,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMONEY_VERSION', '1.6.40' );
+define( 'EMONEY_VERSION', '1.6.41' );
 define( 'EMONEY_FILE', __FILE__ );
 define( 'EMONEY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMONEY_URL', plugin_dir_url( __FILE__ ) );
 define( 'EMONEY_META', 'emoney_data' );
 define( 'EMONEY_EKASA_URL', 'https://ekasa.financnasprava.sk/mdu/api/v1/opd/receipt/find' );
+
+require_once EMONEY_DIR . 'presun.php';
 
 /**
  * Adresa appky (bez lomiek), dá sa zmeniť filtrom.
@@ -840,6 +842,9 @@ function emoney_eb_request( $method, $path, $body = null ) {
 		if ( false !== strpos( $err, 'SESSION' ) || false !== strpos( $err, 'EXPIRED' ) || false !== stripos( $msg, 'expired' ) ) {
 			return new WP_Error( 'emoney_bank_expired', 'Prístup k banke vypršal. V detaile účtu ťukni „Znovu pripojiť“ a prihlás sa do banky.', array( 'status' => 401 ) );
 		}
+		if ( false !== strpos( $err, 'REDIRECT' ) || false !== stripos( $msg, 'redirect' ) ) {
+			return new WP_Error( 'emoney_bank_redirect', 'Enable Banking ešte nepozná adresu tohto webu. V Control Panel uprav svoju aplikáciu a k Redirect URLs pridaj ' . emoney_eb_redirect_url(), array( 'status' => 502 ) );
+		}
 		return new WP_Error( 'emoney_bank_http', 'Banka vrátila chybu: ' . $msg, array( 'status' => 502 ) );
 	}
 	return is_array( $json ) ? $json : array();
@@ -1330,7 +1335,7 @@ function emoney_bank_settings_page() {
 		<p>Pohyby z účtov sa sťahujú cez <a href="https://enablebanking.com" target="_blank" rel="noopener">Enable Banking</a> (PSD2). Na vlastné účty je to zadarmo:</p>
 		<ol>
 			<li>Zaregistruj sa na enablebanking.com a v Control Panel vytvor aplikáciu typu <b>Production</b>.</li>
-			<li>Ako Redirect URL zadaj: <code><?php echo esc_html( emoney_eb_redirect_url() ); ?></code></li>
+			<li>Ako Redirect URL zadaj: <code><?php echo esc_html( emoney_eb_redirect_url() ); ?></code>. Ak už aplikáciu máš z iného webu, novú nevytváraj: uprav ju (Edit) a túto adresu pridaj k doterajšej.</li>
 			<li>Stiahni si súkromný kľúč (.pem) a skopíruj ID aplikácie.</li>
 			<li>V Control Panel daj <b>Link accounts</b> a prepoj svoje banky (VÚB, Revolut…) – len tieto účty potom appka uvidí.</li>
 			<li>ID a kľúč vlož sem a v appke pri účte ťukni na „Pripojiť účet“.</li>
